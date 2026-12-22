@@ -3,3 +3,4 @@ node_modules/
 tools/ae-test/
 web/
 .claude/settings.local.json
+ref/

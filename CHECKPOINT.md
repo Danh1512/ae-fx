@@ -56,7 +56,22 @@ Chiêu thức:
 
 Thêm `effects-6.js` thì khai báo ở `src/index.html` và danh sách trong `tools/build.js`.
 
-## 4. Kết thúc
+## 4. Tutorial người dùng gửi
+
+Người dùng sẽ gửi link YouTube, đa phần là tutorial, có thể kèm file `.aep`, video hoặc ảnh. Bắt đầu làm thì hỏi xin link nếu chưa thấy gửi.
+
+- [ ] Mỗi link: đọc tiêu đề, mô tả, phụ đề, rút ra các bước, effect và thông số. Không xem được hình trong video, đừng đoán là đã xem.
+- [ ] Không lấy được phụ đề thì nhờ người dùng dán transcript. Video không lời thì xin ảnh bảng Effect Controls, timeline và kết quả cuối.
+- [ ] Trùng hiệu ứng đã có thì nâng cấp cái cũ, không trùng thì thêm mới.
+- [ ] Dựng lại theo cách riêng, không chép nguyên project hay footage của người khác.
+
+File tham khảo để trong `ref/` (đã có trong `.gitignore`), không commit vì repo công khai.
+
+Link (link, đoạn thích ở phút mấy, plugin):
+
+- (chưa có)
+
+## 5. Kết thúc
 
 - [ ] Sửa số lượng hiệu ứng trong `README.md`
 - [ ] `npm run build`, `npm test`, xem từng hiệu ứng mới bằng mắt, kiểm tra vết nối loop
