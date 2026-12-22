@@ -1,5 +1,7 @@
 # AE FX: ghi chú để làm tiếp
 
+**Đang làm dở:** đọc `CHECKPOINT.md` trước, làm tiếp từ mục chưa đánh dấu.
+
 Trang web tĩnh mô phỏng hiệu ứng After Effects bằng WebGL, mỗi hiệu ứng xuất ra một file `.jsx` dựng lại nó trong AE.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn. Chữ trên web cũng là tiếng Việt.
 
