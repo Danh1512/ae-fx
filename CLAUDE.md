@@ -1,0 +1,46 @@
+# AE FX: ghi chú để làm tiếp
+
+Trang web tĩnh mô phỏng hiệu ứng After Effects bằng WebGL, mỗi hiệu ứng xuất ra một file `.jsx` dựng lại nó trong AE.
+Trả lời người dùng bằng tiếng Việt, ngắn gọn. Chữ trên web cũng là tiếng Việt.
+
+Web chạy bằng GitHub Pages từ nhánh `main`, thư mục gốc: https://danh1512.github.io/ae-fx/
+Push lên `main` là lên web thật. Repo công khai, nên không commit thông tin riêng, đường dẫn máy hay key.
+
+## Quy trình
+
+1. `git pull` trước khi sửa (dự án được làm trên nhiều máy).
+2. Chỉ sửa trong `src/`. Không sửa tay `index.html` và `jsx/`, chúng do build sinh ra.
+3. `npm install` (lần đầu), `npm run build`, `npm test` (phải ra "Tat ca dat").
+4. Mở `index.html` xem hiệu ứng mới bằng mắt, kể cả từng bước dựng, và xem console có lỗi shader không.
+5. Commit cả `src/`, `index.html`, `jsx/` rồi push.
+
+Đổi tên hoặc xoá hiệu ứng thì xoá file `.jsx` cũ trong `jsx/`, build không tự dọn.
+Đổi số lượng hiệu ứng thì sửa con số trong `README.md`.
+
+## Mã nguồn
+
+- `src/js/ae-lib.js`: thư viện `FX` chèn vào đầu mọi `.jsx`. ExtendScript ES3: không `let`, arrow, template string.
+- `src/js/engine.js`: engine preview, các hàm GLSL dùng chung (`fbm`, `rdg`, `ev`, `turn`, `dsp`, `cn`, `tri`...).
+- `src/js/effects-1.js` tới `effects-5.js`: hiệu ứng (`FXS`), tag (`TAGS`), công thức trộn (`RECIPES`). `effects-5.js` là nhóm Saber và Trapcode.
+- `src/js/plugins.js`: trang "Copilot & Trapcode". `app.js`: giao diện. `export.js`: sinh `.jsx`. `panel.js`: panel trong AE.
+
+Thêm file js mới thì phải khai báo ở cả `src/index.html` và danh sách trong `tools/build.js`.
+
+## Một hiệu ứng
+
+Chép một mục có sẵn gần giống rồi sửa. Các trường:
+
+- `id`, `n` (tên, không được trùng tên file sau khi bỏ dấu), `tags`, `c` (2 màu), `D` (giây một vòng), `d` (mô tả), `ln` (giải thích cách loop).
+- `nat`: có loop gốc khít tuyệt đối không. `alpha`: đã trong suốt sẵn. `full`: phủ kín khung, không cần khử đen. `pre`: giây chạy đà cho hạt.
+- `need`: plugin bắt buộc, `alt`: id hiệu ứng thay thế bằng đồ có sẵn.
+- `st`: các bước dựng, khớp với `ST(n, màu)` trong shader.
+- `g`: thân hàm GLSL `vec3 fx(vec2 p)`. `ae(c, L)`: dựng thật trong AE, viết ES3.
+
+Preview và bản AE phải trông giống nhau và nhận cùng thông số `sp`, `sc`, `am`, `sd`, màu 1, màu 2.
+
+## Bài học khi test AE thật
+
+- Saber và Trapcode có nhiều tham số trùng tên hiển thị, nên `FX.plug` ghi bằng 4 số cuối của matchName.
+- Trapcode Form: Flow Loop chỉ khép khi Flow X khác 0 và đủ nhanh so với Loop Time (đã tính trong hiệu ứng Form ở `effects-5.js`).
+- `npm test` chỉ chạy trên AE giả lập: bắt lỗi cú pháp, expression và giá trị sai, không biết hình render ra sao. Máy không có AE thì nói rõ là chưa thử trong AE thật.
+- Máy có AE thì đối chiếu thêm tên tham số: `node tools/test.js acorn "<thư mục Support Files của AE>"`.

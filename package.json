@@ -1,0 +1,11 @@
+{
+  "name": "ae-fx",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tools/test.js acorn"
+  },
+  "devDependencies": {
+    "acorn": "^8.0.0"
+  }
+}

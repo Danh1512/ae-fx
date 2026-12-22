@@ -1,0 +1,5 @@
+node_modules/
+# test tren may co AE: render nang va ban sao cai dat AE, khong dua len mang
+tools/ae-test/
+web/
+.claude/settings.local.json
