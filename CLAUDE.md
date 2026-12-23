@@ -2,7 +2,7 @@
 
 Trang web tĩnh mô phỏng hiệu ứng After Effects bằng WebGL, mỗi hiệu ứng xuất ra một file `.jsx` dựng lại nó trong AE.
 Thư viện phục vụ **game slot**: khung sáng, thắng lớn, light sweep, lửa, Saber.
-Đã bỏ theo ý người dùng, đừng thêm lại: nền chung chung (sọc TV, kính vạn hoa), thời tiết và nền trời (mưa, mây, sương mù, vân nước, cánh hoa, bokeh, bay xuyên sao), khói bốc, xu, điện, khung lửa, reel quay mờ, chữ cháy / tan bụi / vỡ kính / nhảy từng ký tự / tỏa tia Shine / viền chạy đèn.
+Đã bỏ theo ý người dùng, đừng thêm lại: nền chung chung (sọc TV, kính vạn hoa), thời tiết và nền trời (mưa, mây, sương mù, vân nước, cánh hoa, bokeh, bay xuyên sao), khói bốc, xu, điện, khung lửa, reel quay mờ, symbol trúng thưởng, đường thắng, vòng quay, symbol rơi, nút spin, số tiền chạy, bóng đèn viền, pháo hoa, chữ cháy / tan bụi / vỡ kính / nhảy từng ký tự / tỏa tia Shine / viền chạy đèn.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn. Chữ trên web cũng là tiếng Việt.
 
 Web chạy bằng GitHub Pages từ nhánh `main`, thư mục gốc: https://danh1512.github.io/ae-fx/
@@ -37,7 +37,7 @@ Chép một mục có sẵn gần giống rồi sửa. Các trường:
 - `id`, `n` (tên, không được trùng tên file sau khi bỏ dấu), `tags`, `c` (2 màu), `D` (giây một vòng), `d` (mô tả), `ln` (giải thích cách loop).
 - `nat`: có loop gốc khít tuyệt đối không. `alpha`: đã trong suốt sẵn. `full`: phủ kín khung, không cần khử đen. `pre`: giây chạy đà cho hạt.
 - `txt`: có chữ. `art`: nhận layer người dùng đang chọn làm hình gốc (`FX.art`). `mau`: có sẵn hình mẫu, chỉ dùng chữ khi người dùng chọn. `noimg`: chỉ chạy với chữ (Saber Text). `hit`: cú nổ bắt đầu ngay frame đầu, không tính là giật.
-- `gold`: chữ vàng dập nổi, `'logo'` = chữ, `'num'` = số tiền. `say`: chữ mặc định của riêng hiệu ứng.
+- `gold`: chữ vàng dập nổi, `'logo'` = chữ. `say`: chữ mặc định của riêng hiệu ứng.
 - `need`: plugin bắt buộc, `alt`: id hiệu ứng thay thế bằng đồ có sẵn.
 - `st`: các bước dựng, khớp với `ST(n, màu)` trong shader.
 - `g`: thân hàm GLSL `vec3 fx(vec2 p)`. `ae(c, L)`: dựng thật trong AE, viết ES3.

@@ -51,6 +51,11 @@ if (!process.argv[3]) B.FXS.forEach(f => ['none', 'pingpong', 'cross'].concat('e
     if (k === 'img' && !f.noimg && (io.files.length !== 1 || !Buffer.from(io.files[0].data, 'latin1').equals(raw))) err(f.id, 'giai ma hinh sai');
     if (k !== 'img' && io.files.length !== (k === 'hoi' && !f.noimg ? 1 : 0)) err(f.id, k, 'so file import', io.files.length); })); }
 B.FXS.forEach(f => { const m = Math.max(0, ...[...f.g.matchAll(/ST\((\d+)/g)].map(a => +a[1])); if (m > f.st.length) err(f.id, 'ST', m, '>', f.st.length); f.tags.forEach(t => B.TAGS.some(q => q[0] === t) || err(f.id, t)); });
+/* link toi hieu ung da xoa */
+{ const has = i => B.FXS.some(f => f.id === i), S = ['app', 'plugins'].map(k => fs.readFileSync(path.join(__dirname, '../src/js', k + '.js'), 'utf8')).join('\n');
+  B.FXS.forEach(f => { if (f.alt && !has(f.alt)) err(f.id, 'alt', f.alt); });
+  for (const m of S.matchAll(/#\/fx\/([a-z]+)|byId\.([a-z]+)/g)) if (!has(m[1] || m[2])) err('link toi hieu ung khong co:', m[0]);
+  for (const m of S.matchAll(/ids: \[([^\]]*)\]/g)) (m[1].match(/[a-z]+/g) || []).forEach(i => has(i) || err('plugins ids', i)); }
 console.log(n + ' lan chay gia lap, ' + exprs.size + ' expression, ' + Object.keys(used).length + ' effect');
 if (process.argv[3]) {
   const files = []; (function w(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? w(p) : /\.aex$/i.test(e.name) && files.push(p); } })(process.argv[3]);

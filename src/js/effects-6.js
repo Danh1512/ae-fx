@@ -2,29 +2,6 @@
 
 FXS.push(
 /* ================= VÀNG & THẮNG LỚN ================= */
-{ id: 'winburst', n: 'Symbol trúng thưởng', tags: ['win', 'light', 'frame'], c: ['#ff9a1f', '#fff3c4'], D: 1.6, nat: true, hit: true,
-  d: 'Loé sáng sau symbol vừa trúng: chớp trắng, tia nở xoay, vòng sáng và tia lửa bắn ra. Đặt dưới layer symbol.',
-  ln: 'Nổ một nhịp rồi tắt hẳn, lặp lại thành nhịp nhấp nháy của symbol trúng.',
-  st: [['Tia nở', 'Ngôi sao nhiều cánh mờ dần ra ngoài, xoay nhẹ'], ['Vòng sáng', 'Ellipse nở nhanh rồi chậm, nét mỏng dần'], ['Tia lửa', '22 nét ngắn bay ra'], ['Chớp tâm + Glow', 'Sáng nhất ở vài frame đầu']],
-  g: `float u=clamp(T*(.7+.3*sp)*1.15,0.,1.),e=1.-pow(1.-u,3.),r=length(p)/sc,a=atan(p.y,p.x),v=0.;vec3 c=vec3(0.);float R0=.1+.4*e,fd=pow(1.-u,1.5);
-float s=a*7./PI+u*1.2,ry=pow(abs(cos(s*PI*.5)),5.)*.7+pow(abs(cos((s*1.5+.7)*PI)),9.)*.45;v=ry*smoothstep(R0*1.25,.05,r)*fd*1.1*am;c+=tri(min(v,1.));ST(1,c)
-float w=.004+.035*(1.-u);v=smoothstep(w,0.,abs(r-R0))*fd;c+=c2*v+c1*exp(-abs(r-R0)*22.)*fd*.6;ST(2,c)
-for(int i=0;i<22;i++){float f=float(i)+1.,b=6.2832*(f+h(vec2(f,2.))*.8)/22.,g=e*(.32+.34*h(vec2(f,3.)))*(.7+.3*am);vec2 d=vec2(cos(b),sin(b)),q=p/sc;float l=dot(q,d),x=abs(q.x*d.y-q.y*d.x);float n=.12*(1.-u)+.01;v=smoothstep(.009*(1.-u*.6),.001,x)*smoothstep(g-n,g,l)*smoothstep(g+.004,g,l)*smoothstep(1.,.75,u);c+=mix(c1,c2,.75)*v;}ST(3,c)
-return c+c2*exp(-r*r*(30.+300.*u))*pow(1.-u,4.)*1.6+c1*exp(-r*5.)*fd*.5;`,
-  ae: function (c, L) {
-    var k = 1080 * L.u * L.sc, U = "u=Math.min(1,time/" + L.D + "*" + ((0.7 + 0.3 * L.sp) * 1.15) + "); e=1-Math.pow(1-u,3); f=Math.pow(1-u,1.5); ", i, b, g, l = [], s;
-    s = FX.shape(c, "Tia no", [{ star: [14, 0.5 * k, 0.03 * k], fill: L.c1, op: 75 }, { star: [21, 0.42 * k, 0.02 * k], fill: L.c2, rot: 9, op: 45 }]);
-    FX.blur(s, 7 * L.u); FX.tr(s, { scale: FX.x(U + "s=25+100*e; [s,s]"), rot: FX.x(U + "u*22"), op: FX.x(U + "Math.min(100,f*" + (110 * L.am) + ")") });
-    s = FX.solid(c, "Mo dan ra ngoai", L.c2); FX.ellMask(s, L.cx, L.cy, 0.13 * k, 0.13 * k, 0.22 * k); FX.tr(s, { scale: FX.x(U + "s=130-90*u; [s,s]"), op: FX.x(U + "100*Math.pow(1-u,3)") }); FX.blend(s, "ADD");
-    s = FX.shape(c, "Vong sang", [{ size: FX.x(U + "s=" + (2 * k) + "*(0.1+0.4*e); [s,s]"), stroke: L.c2, width: FX.x(U + (k * 0.036) + "*(1-u)+" + (4 * L.u)) }]); FX.tr(s, { op: FX.x(U + "100*f") }); FX.blend(s, "ADD");
-    for (i = 1; i <= 22; i++) {
-      b = 2 * Math.PI * (i + L.rnd(i) * 0.8) / 22; g = (0.32 + 0.34 * L.rnd(i + 30)) * (0.7 + 0.3 * L.am) * k;
-      l.push({ rect: true, size: FX.x(U + "[" + k + "*(0.12*(1-u)+0.01)," + (0.014 * k) + "*(1-u*0.6)]"), round: 9, fill: [(L.c1[0] + 3 * L.c2[0]) / 4, (L.c1[1] + 3 * L.c2[1]) / 4, (L.c1[2] + 3 * L.c2[2]) / 4], pos: FX.x(U + "[e*" + g * Math.cos(b) + ",e*" + g * Math.sin(b) + "]"), rot: b * 180 / Math.PI });
-    }
-    s = FX.shape(c, "Tia lua", l); FX.tr(s, { op: FX.x(U + "linear(u,0.75,1,100,0)") }); FX.blend(s, "ADD");
-    FX.glow(FX.adj(c, "Glow"), 40, 45 * L.u, 0.9 * L.am);
-  } },
-
 { id: 'trail', n: 'Vệt bay về ô tiền thắng', tags: ['win', 'coin', 'light', 'magic'], c: ['#ffae1a', '#fff6cf'], D: 1.5, nat: true, hit: true,
   d: 'Đốm sáng kéo đuôi bay theo đường cong từ symbol tới ô tiền thắng, rắc bụi vàng phía sau và loé lên khi tới nơi.',
   ln: 'Bay một lượt rồi tắt. Muốn nhiều vệt thì nhân layer và lệch thời gian.',
@@ -63,23 +40,6 @@ ST(3,vec3(v)) return c1*b*.3+c2*(v+h2)+c1*g*am+c1*.05*exp(-x*30.);`,
     FX.shape(c, "Khung mo", [{ rect: true, size: [0.72 * k, 0.72 * k], round: 0.07 * k, stroke: L.c1, width: 0.009 * k, op: 32 }]);
     s = FX.shape(c, "Dom sang chay", l); FX.blend(s, "ADD");
     s = FX.adj(c, "Glow"); FX.glow(s, 35, 26 * L.u, 1 * L.am); FX.glow(s, 45, 90 * L.u, 0.7 * L.am);
-  } },
-
-{ id: 'bulbs', n: 'Bóng đèn chạy viền', tags: ['frame', 'light', 'win'], c: ['#ff8a00', '#fff2b8'], D: 2, nat: true,
-  d: 'Hàng bóng đèn quanh khung sáng đuổi nhau kiểu bảng hiệu casino. Đặt quanh bảng Jackpot, Big Win.',
-  ln: 'Cứ 3 bóng một nhịp. Số nhịp trong một chu kỳ là số nguyên nên khép tuyệt đối.',
-  st: [['60 ellipse trên khung', 'Đặt cách đều, bóng tắt màu tối'], ['Opacity expression', 'Cứ 3 bóng sáng 1, dời đi từng nhịp'], ['Glow', 'Quầng sáng quanh bóng đang bật']],
-  g: `float g=.072*sc,R0=.0155*sc,b=0.,o=0.,gl=0.,hi=0.;vec2 B=vec2(9.,6.)*g,q;float w=turn(2.)*3.;for(int i=0;i<60;i++){float f=float(i);PPT((f+.001)/60.,B,0.,q)float r=length(p-q),k=mod(f-w,3.),e=smoothstep(0.,.15,k)*smoothstep(1.25,.85,k),d=smoothstep(R0+.002,R0-.002,r);b+=d;o+=d*e;hi+=d*smoothstep(R0,0.,length(p-q+vec2(.005,-.005)*sc));gl+=e*(exp(-r*42.)*.75+exp(-r*17.)*.2);}
-ST(1,c1*b*.4) vec3 c=c1*b*(.22+.2*hi)+mix(c1,c2,.55+.45*hi)*o*1.1;ST(2,c) return c+c1*gl*am;`,
-  ae: function (c, L) {
-    var k = 1080 * L.u * L.sc, g = 0.072 * k, X = 9, Y = 6, i, x, y, P = [], a = [], b = [], s;
-    for (x = -X; x < X; x++) { P.push([x, -Y]); } for (y = -Y; y < Y; y++) { P.push([X, y]); } for (x = X; x > -X; x--) { P.push([x, Y]); } for (y = Y; y > -Y; y--) { P.push([-X, y]); }
-    for (i = 0; i < P.length; i++) {
-      a.push({ size: [0.031 * k, 0.031 * k], pos: [P[i][0] * g, P[i][1] * g], fill: [L.c1[0] * 0.28, L.c1[1] * 0.28, L.c1[2] * 0.28] });
-      b.push({ size: [0.031 * k, 0.031 * k], pos: [P[i][0] * g, P[i][1] * g], fill: L.c2, stroke: L.c1, width: 0.004 * k, op: FX.x("k=(((" + i + "-time*" + (3 * L.turn(2)) + ")%3)+3)%3; k<0.85?ease(k,0,0.15,0,100):ease(k,0.85,1.25,100,0)") });
-    }
-    FX.shape(c, "Bong tat", a); s = FX.shape(c, "Bong sang", b); FX.blend(s, "ADD");
-    s = FX.adj(c, "Glow"); FX.glow(s, 40, 22 * L.u, 1 * L.am); FX.glow(s, 45, 75 * L.u, 0.6 * L.am);
   } },
 
 { id: 'saberframe', n: 'Khung Saber chạy viền', tags: ['plug', 'frame', 'energy'], need: 'Saber', alt: 'frame', c: ['#ff6a14', '#ffd36b'], D: 3, nat: false,

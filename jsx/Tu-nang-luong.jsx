@@ -258,15 +258,14 @@ var FX = (function () {
     o.art = c; o.pw = Math.abs(r.width * s[0] / 100); o.ph = Math.abs(r.height * s[1] / 100);
   };
   /* Chữ khối vàng của logo slot: viền tối, vành vàng vát cạnh, rãnh tối, mặt chữ vát cạnh. Có hình người dùng thì đặt hình.
-     src: expression cho Source Text (số chạy). Trả về {w,h} của nội dung */
-  F.logo = function (c, str, size, L, src) {
+     Trả về {w,h} của nội dung */
+  F.logo = function (c, str, size, L) {
     var m = function (a, k) { return [Math.min(1, a[0] * k), Math.min(1, a[1] * k), Math.min(1, a[2] * k)]; }, r, h, fs, y = c.height / 2,
       T = function (name, col, w) {
         var l = F.text(c, str, size, col), dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value;
         l.name = name; fs = d.fontSize; r = l.sourceRectAtTime(0, false);
         if (w) { d.applyStroke = true; d.strokeColor = col; d.strokeWidth = w * fs; d.strokeOverFill = true; dp.setValue(d); }
         F.tr(l, { anchor: [r.left + r.width / 2, -0.358 * fs] });
-        if (src) { F.set(dp, F.x(src), name + " > Source Text"); }
         h = 0.358 * fs; return l;
       }, l, top, bot, w;
     if (F.pic) { l = c.layers.add(F.pic); l.name = "Hinh"; return { w: L.pw, h: L.ph }; }
@@ -278,19 +277,11 @@ var FX = (function () {
     l = T("Anh hat duoi", L.c1, 0); F.ramp(l, [c.width / 2, y + 0.1 * h], [0, 0, 0], bot, m(L.c2, 0.55)); F.blend(l, "ADD");
     return { w: w, h: 0.886 * fs };
   };
-  F.amount = function (s) { return parseInt(s.replace(/[^0-9]/g, "").substr(0, 7), 10) || 1250000; };
   /* light sweep: vệt trắng sắc cạnh bị kênh đỏ/lục của hình bẻ gãy, cắt gọn trong hình. x: expression ra vị trí ngang (px, 0 = giữa hình) */
   F.sweep = function (c, a, L, H, x, col) {
     var y = 0.8 * L.h, d = 0.584 * y, w = 0.125 * H, s = F.shape(c, "Vet sang", [{ path: [[d - w, -y], [d + w, -y], [-d + w, y], [-d - w, y]], fill: col, pos: F.x(x) }]);
     F.add(s, "ADBE Displacement Map", { "Displacement Map Layer": a.index, "Use For Horizontal Displacement": 1, "Max Horizontal Displacement": 0.27 * H * L.am, "Use For Vertical Displacement": 2, "Max Vertical Displacement": 0.37 * H * L.am });
     F.matte(s, a, 4); return s;
-  };
-  /* symbol mẫu số i, S = cạnh ô: trả về nhóm cho F.shape */
-  F.sym = function (i, S, L) {
-    var C = [L.c1, L.c2, [0.16, 0.42, 0.9], [0.2, 0.72, 0.3], [0.86, 0.16, 0.2], [0.62, 0.25, 0.85]][i],
-      o = [{ size: [0.64 * S, 0.64 * S] }, { star: [4, 0.36 * S] }, { rect: true, size: [0.53 * S, 0.53 * S], round: 0.03 * S }, { star: [3, 0.4 * S] }, { star: [5, 0.37 * S, 0.23 * S] }, { star: [4, 0.38 * S, 0.15 * S] }][i];
-    o.fill = [C[0] * 0.92, C[1] * 0.92, C[2] * 0.92]; o.stroke = [1, 0.93, 0.72]; o.width = 0.035 * S;
-    return [{ size: [0.28 * S, 0.19 * S], pos: [0, -0.11 * S], fill: [1, 1, 1], op: 32 }, o];
   };
   F.matte = function (l, from, use, inv) {   // use: 4 = alpha, 5 = độ sáng
     return F.add(l, "ADBE Set Matte3", { "Take Matte From Layer": from.index, "Use For Matte": use, "Invert Matte": inv ? 1 : 0 });

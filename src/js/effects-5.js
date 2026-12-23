@@ -75,7 +75,7 @@ FXS.push(
     FX.glow(FX.adj(c, "Glow"), 30, 40 * u, 0.9 * L.am);
   } },
 
-{ id: 'pburst', hit: 1, n: 'Nổ hạt cầu Particular', tags: ['plug', 'win', 'coin'], need: 'Trapcode Particular', alt: 'firework', c: ['#ff4d6d', '#ffd75e'], D: 3, nat: true,
+{ id: 'pburst', hit: 1, n: 'Nổ hạt cầu Particular', tags: ['plug', 'win', 'coin'], need: 'Trapcode Particular', alt: 'boom', c: ['#ff4d6d', '#ffd75e'], D: 3, nat: true,
   d: 'Hai lớp cầu hạt bung ra, bị không khí hãm lại, trôi rối rồi rơi và tắt.',
   ln: 'Mỗi chu kỳ một cú nổ, hạt tắt hết trước khi vòng mới bắt đầu.',
   st: [['Particles/sec', 'Expression bật vài khung rồi về 0'], ['Velocity + Air Resistance', 'Bung nhanh, hãm gấp'], ['Gravity + Turbulence', 'Rơi và rối nhẹ'], ['Lớp thứ hai', 'Chậm hơn, nằm trong, màu 2']],

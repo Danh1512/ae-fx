@@ -103,9 +103,9 @@
   function cnUI(f, s) {
     if (!f.txt) return ''; var L = (f.mau ? [['', 'Mẫu']] : []).concat([['text', 'Chữ']], f.noimg ? [] : [['img', 'Hình']]), k = s.src || '', m = s.img;
     return '<div class="f w"><span>Nội dung</span><div class="seg" role="group" aria-label="Nội dung">' + L.map(function (a) { return '<button type="button" data-src="' + a[0] + '" aria-pressed="' + (a[0] === k || f.noimg) + '">' + a[1] + '</button>'; }).join('') + '</div></div>' +
-      (k === 'text' || f.noimg ? '<label class="f w"><span>' + (f.gold === 'num' ? 'Số tiền thắng' : 'Thay chữ') + '</span><input type="text" class="ctx" maxlength="24" value="' + esc(s.text) + '"></label>' :
+      (k === 'text' || f.noimg ? '<label class="f w"><span>Thay chữ</span><input type="text" class="ctx" maxlength="24" value="' + esc(s.text) + '"></label>' :
         k === 'img' ? '<div class="f w"><span>Thay hình</span><div class="pic">' + (m ? '<img src="' + m.url + '" alt=""><span title="' + esc(m.name) + '">' + esc(m.name) + '</span><button type="button" class="ib" data-rm aria-label="Bỏ hình" title="Bỏ hình">✕</button>' : '') + '<label class="btn sm">' + (m ? 'Đổi' : 'Chọn hình') + '<input type="file" accept="image/*"></label></div></div><p class="note">' + (m ? 'Hình được gói sẵn trong file .jsx.' : 'PNG nền trong suốt là đẹp nhất. Có thể thả hình thẳng vào khung xem. Chưa chọn hình thì file .jsx lấy layer đang chọn trong AE.') + '</p>' : '') +
-      (f.gold === 'num' ? '<p class="note">Tối đa 7 chữ số, dấu phẩy tự chèn. Trong AE sửa số ở Source Text của các lớp chữ trong comp "So tien".</p>' : f.noimg ? '<p class="note">Hiệu ứng này chạy theo nét chữ nên không nhận hình. Muốn viền sáng quanh hình thì dùng <a href="#/fx/vegas">' + byId.vegas.n + '</a> hoặc <a href="#/fx/neon">' + byId.neon.n + '</a>.</p>' : '');
+      (f.noimg ? '<p class="note">Hiệu ứng này chạy theo nét chữ nên không nhận hình. Muốn viền sáng quanh hình thì dùng <a href="#/fx/runline">' + byId.runline.n + '</a> hoặc <a href="#/fx/neon">' + byId.neon.n + '</a>.</p>' : '');
   }
   function bindCn(root, f, s, cb) {
     function re(q) { root.innerHTML = cnUI(f, s); on(); var e = q && $(q, root); if (e) e.focus(); touch(); if (cb) cb(); }

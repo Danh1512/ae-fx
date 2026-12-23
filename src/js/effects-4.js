@@ -65,31 +65,6 @@ FXS.push(
         pos: FX.x(U + "[" + ((L.rnd(i + 210) - 0.5) * L.w * 1.05) + "+Math.sin(u*12.566+" + i + ")*" + (0.04 * k * L.am) + ",(u*1.1-0.55)*" + k + "]"), rot: FX.x(U + "u*360*" + (1 + Math.floor(L.rnd(i + 280) * 3)) + "+" + (i * 57)), scale: FX.x(U + "[100,8+92*Math.abs(Math.cos(u*25.133+" + (i * 2) + "))]") });
     }
     FX.shape(c, "Giay mau", list);
-  } },
-
-{ id: 'firework', n: 'Pháo hoa', tags: ['win'], c: ['#ff4d6d', '#ffd98a'], D: 4, nat: true, hit: 1,
-  d: 'Ba chùm pháo hoa nổ lệch nhịp, tia rơi nhẹ rồi tắt.',
-  ln: 'Mỗi chùm nổ đúng một lần trong chu kỳ và tắt hẳn trước khi nổ lại.',
-  st: [['Shape Layer ×3', 'Mỗi chùm hai vòng tia'], ['Position và Size expression', 'Văng ra nhanh rồi chậm, tia ngắn dần'], ['Position của layer', 'Cả chùm rơi nhẹ'], ['Glow', 'Quầng màu']],
-  g: `vec3 c=vec3(0.);for(int j=0;j<3;j++){float g=float(j);float u=uS<.5||uS>1.5?fract(turn(1.)+g*.37)*1.25:.4;if(u>1.)continue;float e=1.-pow(1.-u,3.);vec2 o=vec2(-.45+.45*g,.08+.12*mod(g,2.));vec2 q=(p-o)/sc;if(uS<.5||uS>2.5)q.y+=.13*u*u;vec3 m=j==0?c1:j==1?c2:mix(c1,vec3(.35,.6,1.),.75);for(int k=0;k<2;k++){float N=k==0?28.:16.;vec2 a=pol(q);float id=floor(a.x*N);float an=(fract(a.x*N)-.5)/N*6.283*a.y;float R0=(k==0?.33:.19)*e*(.9+.2*h(vec2(id,g+float(k)*5.)));float l=.10*(1.-u)*am*(k==0?1.:.6)+.004;float y=a.y-clamp(a.y,R0-l,R0);float d=length(vec2(an,y));float tw=u>.55?.45+.55*h(vec2(id+g*40.,floor(u*22.))):1.;float f=1.15*pow(1.-u,.5)*tw*smoothstep(0.,.02,u);c+=(mix(m,vec3(1.),.55*(1.-u))*smoothstep(.0045,.001,d)*1.3+m*.0016/(d+.005))*f;}c+=(m+.5)*exp(-dot(q,q)*90.)*exp(-u*22.)*1.6;}ST(1,c) ST(2,c) ST(3,c) return c;`,
-  ae: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, K = 1080 * u, j, i, r, n, a, list, s, U, P, R, m, w, cs = [L.c1, L.c2, [L.c1[0] * 0.25 + 0.26, L.c1[1] * 0.25 + 0.45, L.c1[2] * 0.25 + 0.75]];
-    FX.solid(c, "Nen den");
-    for (j = 0; j < 3; j++) {
-      list = []; U = FX.u(L, 1, j * 0.37) + "u=Math.min(1,u*1.25); "; m = cs[j];
-      for (r = 0; r < 2; r++) {
-        n = r ? 16 : 28;
-        for (i = 0; i < n; i++) {
-          a = (i + 0.5) / n * 2 * Math.PI; R = (r ? 0.19 : 0.33) * k * (0.9 + 0.2 * L.rnd(i + 40 * r + 90 * j)); w = 6 * u;
-          P = U + "e=1-Math.pow(1-u,3); l=" + (0.1 * k * L.am * (r ? 0.6 : 1)) + "*(1-u)+" + w + "; ";
-          list.push({ rect: true, round: w, size: FX.x(P + "[" + w + ",l]"), rot: a * 180 / Math.PI, pos: FX.x(P + "r=" + R + "*e-l/2; [" + Math.sin(a) + "*r," + (-Math.cos(a)) + "*r]"), fill: i % 3 ? m : [m[0] * 0.5 + 0.5, m[1] * 0.5 + 0.5, m[2] * 0.5 + 0.5] });
-        }
-      }
-      list.push({ size: FX.x(U + "d=" + (0.16 * k) + "*Math.exp(-u*14); [d,d]"), fill: [1, 1, 1] });
-      s = FX.shape(c, "Chum phao " + (j + 1), list); FX.blend(s, "ADD");
-      FX.tr(s, { pos: FX.x(U + "[" + (L.cx + (-0.45 + 0.45 * j) * K) + "," + (L.cy - (0.08 + 0.12 * (j % 2)) * K) + "+u*u*" + (0.13 * k) + "]"), op: FX.x(U + "f=100*Math.pow(1-u,0.5); if(u>0.55){seedRandom(Math.floor(u*22)+" + (j * 9) + ",true); f=f*random(0.55,1);} u<0.005?0:f") });
-      FX.add(s, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 34 * u, "Glow Intensity": 1.7 * L.am, "Glow Colors": 2, "Color A": m, "Color B": m });
-    }
   } }
 
 );

@@ -36,9 +36,6 @@ vec3 pic(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(uIs<1.5||u.x<0.||u.x>1.||u.y
 vec3 own(vec2 p,vec3 c){return uIs<1.5?c:min(pic(p)/max(tx(p).r,.02),1.);}
 // light sweep: vệt trắng nghiêng, bị kênh đỏ của hình đẩy ngang và kênh lục đẩy dọc (Displacement Map để mặc định), chỉ hiện trong hình
 float swp(vec2 q,float x,float H){vec3 m=own(q,vec3(.5));vec2 v=q+vec2((m.r-.5)*.54,(.5-m.g)*.74)*H*am;return smoothstep(H*.125+.002,H*.125-.002,abs(v.x-.584*v.y-x))*tx(q).r;}
-// symbol mẫu 0..5, q theo cạnh ô (-.5...5). Trả về màu đã nhân alpha + alpha
-vec4 sym(vec2 q,float id){float d=length(q),s;vec3 a;if(id<1.){s=d-.33;a=c1;}else if(id<2.){s=abs(q.x)*1.15+abs(q.y)-.38;a=c2;}else if(id<3.){s=max(abs(q.x),abs(q.y))-.28;a=vec3(.16,.42,.9);}else if(id<4.){s=max(abs(q.x)*.87+q.y*.5,-q.y)-.2;a=vec3(.2,.72,.3);}else if(id<5.){s=d-.3+.07*cos(atan(q.y,q.x)*5.);a=vec3(.86,.16,.2);}else{s=min(abs(q.x),abs(q.y))*1.6+d*.55-.21;a=vec3(.62,.25,.85);}
- a*=.62+.5*clamp(q.y*1.6+.5,0.,1.);a+=.35*smoothstep(.012,-.012,length((q-vec2(0.,.11))*vec2(.7,1.))-.1)*step(s,-.05);float A1=smoothstep(.02,.0,s);return vec4(mix(vec3(1.,.93,.72),a,smoothstep(-.025,-.05,s))*A1,A1);}
 float mx(vec3 c){return max(c.r,max(c.g,c.b));}
 // vị trí 0..1 quanh khung, khoảng cách tới khung bo góc
 #define PERI(p,B,S) {vec2 q0=p/B;float P0=4.*(B.x+B.y);if(abs(p.y)-B.y>abs(p.x)-B.x)S=p.y>0.?(clamp(p.x,-B.x,B.x)+B.x)/P0:(3.*B.x+2.*B.y-clamp(p.x,-B.x,B.x))/P0;else S=p.x>0.?(2.*B.x+B.y-clamp(p.y,-B.y,B.y))/P0:(4.*B.x+3.*B.y+clamp(p.y,-B.y,B.y))/P0;}
@@ -98,13 +95,11 @@ var Engine = (function () {
     for (i = 0; i < cache.length; i++) if (cache[i].key === key) { cur = cache[i]; cache.splice(i, 1); cache.push(cur); break; }
     if (i > cache.length - 1 && (!cur || cur.key !== key || cache.indexOf(cur) < 0)) {
       if (cache.length > 15) { var o = cache.shift(); gl.deleteTexture(o.m); if (o.p) gl.deleteTexture(o.p); }
-      cur = k === 2 ? drawImg(s.img) : g ? drawGold(str, rgb(s.c1), rgb(s.c2), g === 'num') : drawText(str); cur.key = key; cache.push(cur);
+      cur = k === 2 ? drawImg(s.img) : g ? drawGold(str, rgb(s.c1), rgb(s.c2)) : drawText(str); cur.key = key; cache.push(cur);
     }
     cur.k = g ? 2 : k;   // chữ vàng đã có sẵn màu nên shader coi như hình
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.p || cur.m); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.m);
   }
-  /* số tiền lấy từ chữ người dùng gõ, tối đa 7 chữ số (FX.amount trong ae-lib.js phải giống) */
-  function amount(s) { return +(String(s).replace(/[^0-9]/g, '').slice(0, 7)) || 1250000; }
   function sheet() { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 576; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 576); return g; }
   function masks(g, put) { // put(dx): vẽ nội dung lệch dx, chỉ lấy bóng của nó làm bản blur
     [['#0f0', 16], ['#00f', 70]].forEach(function (a) { g.shadowColor = a[0]; g.shadowBlur = a[1]; g.shadowOffsetX = 3000; put(-3000); });
@@ -118,21 +113,20 @@ var Engine = (function () {
     g.fillStyle = '#f00'; g.fillText(s, 512, 295); g.fillStyle = '#fff'; masks(g, function (d) { g.fillText(s, 512 + d, 295); });
     return { m: upload(g.canvas), n: Math.max(1, Math.min(31, s.length)), w: g.measureText(s).width / 576, h: .2, tc: tc };
   }
-  /* Chữ khối vàng của logo slot: viền tối, vành vàng vát cạnh, rãnh tối, mặt chữ vát cạnh. Giống FX.logo trong ae-lib.js.
-     num: thay vì chữ thì xếp 0-9 và dấu phẩy thành 2 hàng 6 ô cho hiệu ứng số chạy, uTi.x = số cuối */
-  function drawGold(s, c1, c2, num) {
+  /* Chữ khối vàng của logo slot: viền tối, vành vàng vát cạnh, rãnh tối, mặt chữ vát cạnh. Giống FX.logo trong ae-lib.js */
+  function drawGold(s, c1, c2) {
     var W = 1024, H = 576, g = document.createElement('canvas').getContext('2d'), out = new ImageData(W, H), O = out.data, fs = 210, tc = new Float32Array(32), L, w, x0 = W, x1 = 0, y0 = H, y1 = 0, i;
     g.canvas.width = W; g.canvas.height = H; g.textAlign = 'center'; g.lineJoin = 'miter'; g.miterLimit = 4;
     function font() { g.font = '900 ' + fs + 'px "Arial Black",Arial'; }
-    font(); if (num) { fs = 200; font(); } else { fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width)); font(); }
-    w = g.measureText(s).width; L = num ? '0123456789,'.split('').map(function (c, i) { return [c, (i % 6 + .5) * W / 6, (i < 6 ? 144 : 432) + .358 * fs]; }) : [[s, W / 2, H / 2 + .358 * fs]];
+    font(); fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width)); font();
+    w = g.measureText(s).width; L = [[s, W / 2, H / 2 + .358 * fs]];
     L.forEach(function (a) { var m = g.measureText(a[0]), e = .1 * fs + 3; x0 = Math.min(x0, a[1] - m.width / 2 - e); x1 = Math.max(x1, a[1] + m.width / 2 + e); y0 = Math.min(y0, a[2] - m.actualBoundingBoxAscent - e); y1 = Math.max(y1, a[2] + m.actualBoundingBoxDescent + e); });
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); var bw = x1 - x0, bh = y1 - y0;
     function mask(st) { g.clearRect(0, 0, W, H); g.lineWidth = st * fs; L.forEach(function (a) { g.fillText(a[0], a[1], a[2]); if (st) g.strokeText(a[0], a[1], a[2]); }); return g.getImageData(x0, y0, bw, bh).data; }
     // lớp: mặt nạ nở st, màu theo chiều cao (0 = đỉnh chữ), vát cạnh rộng bev
     function lay(st, col, bev, pow) {
       var a = mask(st), d = bev ? edt(a, bw, bh) : null, x, y, i, o, k, C, l, gx, gy, n, v, z, b = bev * fs;
-      for (y = 0; y < bh; y++) { k = num ? ((y + y0) % 288 - 144) / (.716 * fs) + .5 : (y + y0 - H / 2) / (.716 * fs) + .5; C = col(Math.max(0, Math.min(1, k)));
+      for (y = 0; y < bh; y++) { k = (y + y0 - H / 2) / (.716 * fs) + .5; C = col(Math.max(0, Math.min(1, k)));
         for (x = 0; x < bw; x++) {
           i = y * bw + x; v = a[i * 4 + 3] / 255; if (!v) continue; l = 0;
           if (b && d[i] < b && x > 1 && y > 1 && x < bw - 2 && y < bh - 2) { gx = d[i + 2] - d[i - 2]; gy = d[i + 2 * bw] - d[i - 2 * bw]; n = Math.hypot(gx, gy) || 1; l = (gx * .6 + gy * .8) / n * pow * Math.min(1, (b - d[i]) / 1.5) * Math.min(1, n / 3); }
@@ -152,7 +146,7 @@ var Engine = (function () {
     r.drawImage(p, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#f00'; r.fillRect(0, 0, W, H);
     m.globalCompositeOperation = 'lighter'; m.drawImage(t, 0, 0); masks(m, function (d) { m.drawImage(t, d, 0); });
     for (i = 1; i < 32; i++) tc[i] = w / 576;
-    return { m: upload(m.canvas), p: upload(q.canvas), n: num ? amount(s) : 1, w: (w + .17 * fs) / 576, h: .886 * fs / 576, tc: tc };
+    return { m: upload(m.canvas), p: upload(q.canvas), n: 1, w: (w + .17 * fs) / 576, h: .886 * fs / 576, tc: tc };
   }
   /* khoảng cách tới mép (Euclid, Felzenszwalb): cho mặt vát phẳng có sống sắc như Bevel Alpha */
   function edt(a, w, h) {
