@@ -5,7 +5,9 @@
   var X = { size: '1920x1080', fps: 30, black: 'unmult', insert: true }, lib = { tag: '', q: '' }, states = {}, mix = null;
   var clock = { t: 0, play: !still }, tick = null, views = [];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function defs(f, over) { return Object.assign({ D: f.D, loop: f.nat ? 'native' : 'cross', sp: 1, sc: 1, am: 1, sd: 1, c1: f.c[0], c2: f.c[1], text: 'AE FX' }, over || {}); }
+  function best(f) { return f.nat ? 'native' : f.need === 'Saber' ? 'saber' : 'cross'; }
+  function can(f, m) { return m === 'native' ? !!f.nat : m === 'saber' ? f.need === 'Saber' : true; }
+  function defs(f, over) { return Object.assign({ D: f.D, loop: best(f), sp: 1, sc: 1, am: 1, sd: 1, c1: f.c[0], c2: f.c[1], text: 'AE FX' }, over || {}); }
   function toast(m) { var t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toast.k); toast.k = setTimeout(function () { t.className = ''; }, 2200); }
   function save(name, src) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain;charset=utf-8' })); a.download = name + '.jsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); toast('Đã tải ' + name + '.jsx'); }
   function copy(s) {
@@ -19,7 +21,8 @@
   function fxSel(id, v, all) { return sel(id, FXS.filter(all || function () { return true; }).map(function (f) { return [f.id, f.n]; }), v); }
   function slug(s) { return s.toLowerCase().replace('trapcode ', '').replace(/ /g, '-'); }
   function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
-  var LOOPN = { native: ['Loop gốc', 'Cycle Evolution, số vòng nguyên'], cross: ['Crossfade', 'Lấy đoạn dư phủ lên đầu'], pingpong: ['Ping-pong', 'Chạy tới rồi chạy lùi'], none: ['Không loop', 'Chạy một lượt, có vết nối'] };
+  var LOOPS = ['native', 'saber', 'cross', 'echo', 'pingpong', 'none'];
+  var LOOPN = { native: ['Loop gốc', 'Cycle Evolution, số vòng nguyên'], saber: ['Loop Saber', 'Mask Evolution tròn vòng, hòa hai đầu phần nhiễu'], cross: ['Crossfade', 'Lấy đoạn dư phủ lên đầu'], echo: ['Loop Echo', 'Sáng dần rồi tắt dần, Echo cộng hai nửa'], pingpong: ['Ping-pong', 'Chạy tới rồi chạy lùi'], none: ['Không loop', 'Chạy một lượt, có vết nối'] };
   var BGS = [['black', 'Đen'], ['checker', 'Caro'], ['scene', 'Cảnh hoàng hôn'], ['white', 'Trắng']];
   var BLS = [['normal', 'Normal (chưa khử)'], ['screen', 'Screen'], ['add', 'Add'], ['unmult', 'Unmult'], ['luma', 'Luma key']];
 
@@ -40,7 +43,7 @@
 
   /* ---------- thư viện ---------- */
   function pageLib() {
-    app.innerHTML = '<div class="lib"><aside class="side"><div class="in"><input type="search" id="q" placeholder="Tìm: lửa, glitch, polar…" aria-label="Tìm hiệu ứng" value="' + esc(lib.q) + '">' +
+    app.innerHTML = '<div class="lib"><aside class="side"><div class="in"><input type="search" id="q" placeholder="Tìm: lửa, xu, khung…" aria-label="Tìm hiệu ứng" value="' + esc(lib.q) + '">' +
       '<button class="tag" data-t=""><i class="sw" style="--c:#e8e9ec"></i>Tất cả<b>' + FXS.length + '</b></button>' + TAGS.map(function (t) { return '<button class="tag" data-t="' + t[0] + '">' + sw(t[0]) + t[1] + '<b>' + FXS.filter(function (f) { return f.tags.indexOf(t[0]) >= 0; }).length + '</b></button>'; }).join('') +
       '</div></aside><div class="content"><div class="bar"><div><h1 id="lt"></h1><p>Bấm vào một hiệu ứng để xem từng lớp dựng, chỉnh thông số và lấy file .jsx.</p></div></div><div class="grid" id="g"></div></div></div>';
     function draw() {
@@ -89,7 +92,7 @@
       '<aside class="ctl"><section id="par"><h2>Thông số</h2>' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + slider('D', 'Độ dài', s.D, 1, 12, .5, FM.D) +
       '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính">' + (f.matte || id === 'speed' ? '' : '<input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng">') + '<button class="btn sm" id="rs">Về mặc định</button></div></div>' +
       (f.txt ? '<label class="f w"><span>Chữ</span><input type="text" data-k="text" maxlength="24" value="' + esc(s.text) + '"></label>' : '') + '</section>' +
-      '<section><h2>Kiểu loop</h2><div class="loops">' + ['native', 'cross', 'pingpong', 'none'].map(function (m) { var no = m === 'native' && !f.nat; return '<label' + (no ? ' class="no"' : '') + '><input type="radio" name="lo" value="' + m + '"' + (s.loop === m ? ' checked' : '') + (no ? ' disabled' : '') + '><span>' + LOOPN[m][0] + (m === (f.nat ? 'native' : 'cross') ? ' (hợp nhất)' : '') + '<small>' + (no ? 'Hiệu ứng này trôi hoặc sinh hạt nên không dùng được' : LOOPN[m][1]) + '</small></span></label>'; }).join('') + '</div><p class="note" id="sm"></p></section>' +
+      '<section><h2>Kiểu loop</h2><div class="loops">' + LOOPS.filter(function (m) { return m !== 'saber' || can(f, m); }).map(function (m) { var no = !can(f, m); return '<label' + (no ? ' class="no"' : '') + '><input type="radio" name="lo" value="' + m + '"' + (s.loop === m ? ' checked' : '') + (no ? ' disabled' : '') + '><span>' + LOOPN[m][0] + (m === best(f) ? ' (hợp nhất)' : '') + '<small>' + (no ? 'Hiệu ứng này trôi hoặc sinh hạt nên không dùng được' : LOOPN[m][1]) + '</small></span></label>'; }).join('') + '</div><p class="note" id="sm"></p></section>' +
       exportUI(f.full ? 'Hiệu ứng này phủ kín khung nên không cần khử đen.' : f.alpha ? 'Hiệu ứng này trong suốt sẵn, không cần khử đen.' : '', f.matte) +
       '<section><a class="btn" href="#/mix" id="tm2">Thêm vào bàn trộn</a></section></aside></div>';
     var cv = $('#cv');
@@ -98,7 +101,7 @@
     function meta() {
       var r = '', n = s.D <= 4 ? 4 : s.D <= 8 ? 4 : 6; for (var i = 0; i < n; i++) r += '<i style="left:' + i / n * 100 + '%">' + +(s.D * i / n).toFixed(1) + 's</i>'; $('#rt').innerHTML = r;
       var xp = Math.min(50, 200 / s.D), b = function (l, w, c, t) { return '<span style="left:' + l + '%;width:' + w + '%;background:' + c + '">' + t + '</span>'; };
-      $('#lp').innerHTML = s.loop === 'cross' ? b(0, 100, col, '') + b(0, xp, 'linear-gradient(90deg,#fff,#fff0)', 'đoạn dư') : s.loop === 'pingpong' ? b(0, 50, 'linear-gradient(90deg,#4448,' + col + ')', 'tới') + b(50, 50, 'linear-gradient(270deg,#4448,' + col + ')', 'lùi') : s.loop === 'native' ? b(0, 100, col, 'cycle trọn vòng') : b(0, 98, '#8a8d95', 'một lượt') + b(98, 2, '#ff6a5a', '');
+      $('#lp').innerHTML = s.loop === 'echo' ? b(0, 100, 'linear-gradient(90deg,#4448,' + col + ')', '') + b(0, 100, 'linear-gradient(90deg,#fffc,#fff0)', 'bản echo') : s.loop === 'saber' ? b(0, 100, col, '') + b(0, xp, 'linear-gradient(90deg,#fff,#fff0)', 'nhiễu') : s.loop === 'cross' ? b(0, 100, col, '') + b(0, xp, 'linear-gradient(90deg,#fff,#fff0)', 'đoạn dư') : s.loop === 'pingpong' ? b(0, 50, 'linear-gradient(90deg,#4448,' + col + ')', 'tới') + b(50, 50, 'linear-gradient(270deg,#4448,' + col + ')', 'lùi') : s.loop === 'native' ? b(0, 100, col, 'cycle trọn vòng') : b(0, 98, '#8a8d95', 'một lượt') + b(98, 2, '#ff6a5a', '');
       $('#ln2').textContent = LOOPN[s.loop][0]; clearTimeout(meta.k); meta.k = setTimeout(function () { if ($('#sm') && cv.isConnected) { var m = seam(f, s); $('#sm').textContent = m.t; } }, 250);
     }
     function steps() { $$('button.lay').forEach(function (b) { var n = +b.dataset.s; b.setAttribute('aria-pressed', n === step); b.classList.toggle('off', step > 0 && n > step); }); }
@@ -111,7 +114,7 @@
     rt.onpointerdown = function (e) { rt.setPointerCapture(e.pointerId); clock.play = false; pl(); scrub(e); }; rt.onpointermove = function (e) { if (e.buttons) scrub(e); };
     tick = function (t) { t = t % s.D; $('#ph').style.left = t / s.D * 100 + '%'; $('#tm').textContent = t.toFixed(2) + ' / ' + s.D + 's'; };
     bindExport(function () { return jsx1(f, s); }, function () { return f.n; });
-    $('#tm2').onclick = function () { getMix().items.push(layer(f, Object.assign({}, s))); mix.sel = mix.items.length - 1; };
+    $('#tm2').onclick = function () { put(f, Object.assign({}, s)); };
     meta(); steps();
   }
 
@@ -120,63 +123,104 @@
     var d = 1 / 30, D = s.D, j = Engine.diff(f, s, D - d, 0), n = 0, m = 0, i, x; for (i = 1; i <= 20; i++) { x = Engine.diff(f, s, D * i / 21, D * i / 21 + d); n += x / 20; m = Math.max(m, x); }
     m = Math.max(m, Engine.diff(f, s, D - 2 * d, D - d), Engine.diff(f, s, 0, d)); // hai bước ngay cạnh điểm nối
     var ok = j <= Math.max(m * 1.4, n * 1.7, .6), r = j / Math.max(n, .05);
-    if (f.hit && s.loop === 'native') return { ok: true, j: j, n: n, t: 'Frame cuối đã tắt hết, cú nổ bắt đầu lại ngay frame đầu. Đây là nhịp của hiệu ứng, không phải lỗi loop.' };
+    if (f.hit && s.loop === 'native' && !ok) return { ok: true, j: j, n: n, t: 'Cú nổ bắt đầu ngay ở frame đầu của mỗi vòng. Đây là nhịp của hiệu ứng, không phải lỗi loop.' };
     return { ok: ok, j: j, n: n, t: ok ? (s.loop === 'none' ? 'Không có loop. Hiệu ứng này vốn nhấp nháy hoặc chạy nhanh nên cú nhảy khó thấy.' : 'Đo trên preview: điểm nối khít, không giật.') : 'Đo trên preview: điểm nối nhảy mạnh gấp ' + (r > 99 ? 'hơn 99' : r.toFixed(1)) + ' lần chuyển động thường, sẽ thấy giật.' };
   }
   window.__seam = seam; window.__defs = defs;
 
   /* ---------- trộn ---------- */
   function layer(f, s, o) { return Object.assign({ fx: f, s: s, blend: f.alpha ? 'NORMAL' : 'ADD', op: 100, scale: 100, rot: 0, x: 0, y: 0, off: false }, o || {}); }
-  function fromRec(r) { return { name: r.n, D: r.D, bg: 'black', sel: r.l.length - 1, items: r.l.map(function (a) { return layer(byId[a[0]], defs(byId[a[0]], a[6]), { blend: a[1], op: a[2], scale: a[3], x: a[4], y: a[5] }); }) }; }
-  function getMix() { return mix = mix || fromRec(RECIPES[0]); }
+  function getMix() { return mix = mix || { name: 'Bản trộn', D: 4, bg: 'black', sel: -1, items: [] }; }
+  function put(f, s, at, o) { var m = getMix(); if (!m.items.length) m.D = s.D; if (at === undefined) at = m.items.length; m.items.splice(at, 0, layer(f, s, o)); m.sel = at; }
+  /* kéo thả bằng pointer: chuột, bút, tay đều dùng được. kind: 'add' (từ thư viện) hoặc 'move' (đổi thứ tự lớp) */
+  function drag(e, el, name, img, over, drop) {
+    if (e.button) return; var x0 = e.clientX, y0 = e.clientY, on = false, gh = null;
+    function mv(v) {
+      if (!on) { if (Math.abs(v.clientX - x0) + Math.abs(v.clientY - y0) < 7) return; on = true; gh = document.createElement('div'); gh.className = 'ghost'; if (img) { var c = document.createElement('canvas'); c.width = 160; c.height = 90; c.getContext('2d').drawImage(img, 0, 0, 160, 90); gh.appendChild(c); } gh.appendChild(document.createTextNode(name)); document.body.appendChild(gh); document.body.classList.add('drg'); }
+      gh.style.transform = 'translate(' + (v.clientX + 10) + 'px,' + (v.clientY + 8) + 'px)'; over(v.clientX, v.clientY); v.preventDefault();
+    }
+    function end(v) {
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); removeEventListener('keydown', esc1); if (!on) return;
+      gh.remove(); document.body.classList.remove('drg'); over(-1, -1); drag.t = Date.now(); if (v.type === 'pointerup') drop(v.clientX, v.clientY);
+    }
+    function esc1(k) { if (k.key === 'Escape') end(k); }
+    el.setPointerCapture(e.pointerId); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); addEventListener('keydown', esc1);
+  }
+  function inside(el, x, y) { var r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
   function pageMix() {
-    getMix();
-    app.innerHTML = '<div class="work"><div class="stage"><div class="head"><h1>Trộn nhiều hiệu ứng thành một</h1></div><p>Mỗi lớp là một hiệu ứng trên nền đen. Các lớp cộng sáng vào nhau, và phần đen được khử một lần ở cuối. Kéo trực tiếp trên khung hình để dời lớp đang chọn.</p><div class="view"><canvas id="mv" width="960" height="540" role="img" aria-label="Xem trước bản trộn"></canvas></div>' + vbar(mix.bg) +
-      '<h2>Công thức sẵn</h2><div class="rec">' + RECIPES.map(function (r, i) { return '<button data-r="' + i + '"><canvas width="320" height="180"></canvas><span><b>' + r.n + '</b><small>' + r.d + '</small></span></button>'; }).join('') + '</div>' +
-      '<h2 style="margin-top:32px">Mẹo ghép cho đẹp</h2><ol class="how"><li><b>Chọn một lớp chính.</b> Các lớp còn lại để opacity 30–70% hoặc nhỏ hơn, nếu không hình sẽ cháy trắng.</li><li><b>Mỗi lớp một nhiệm vụ:</b> quầng nền, hình chính, viền sáng, hạt bay, chớp sáng.</li><li><b>Chung bảng màu.</b> Lớp nền dùng màu tối hơn cùng tông, lớp trên cùng dùng màu sáng.</li><li><b>Chung độ dài loop.</b> Mọi lớp phải lặp trong cùng D giây, bàn trộn tự lo việc này.</li><li><b>Khử đen sau cùng.</b> Khử từng lớp rồi mới ghép sẽ làm quầng sáng bị viền xám.</li></ol></div>' +
-      '<aside class="ctl"><section><label class="f w"><span>Tên</span><input type="text" id="mn" maxlength="40"></label><label class="f"><span>Độ dài</span><input type="range" id="md" min="1" max="12" step=".5"><output></output></label></section><section><h2>Các lớp (trên cùng nằm trước)</h2><div class="mxl" id="ml"></div><div class="acts" style="grid-template-columns:1fr auto">' + fxSel('ma', 'fire') + '<button class="btn" id="mb">Thêm lớp</button></div></section>' + exportUI('') + '</aside></div>';
-    var cv = $('#mv'), v = view(cv, function (t) { Engine.mix(cv, mix.items, { t: t, D: mix.D, bg: mix.bg }); });
+    getMix(); var q = '', tg = '';
+    app.innerHTML = '<div class="work mixw"><aside class="mlib"><h2>Thư viện</h2><div class="mf"><input type="search" id="mq" placeholder="Tìm hiệu ứng" aria-label="Tìm hiệu ứng">' + sel('mt0', [['', 'Tất cả']].concat(TAGS.map(function (t) { return [t[0], t[1]]; })), '') + '</div><div class="mi" id="mi"></div></aside>' +
+      '<div class="stage"><div class="head"><h1>Trộn nhiều hiệu ứng thành một</h1></div><p>Kéo hiệu ứng từ thư viện thả vào khung hình hoặc danh sách lớp. Bấm vào hiệu ứng cũng thêm được. Kéo trên khung hình để dời lớp đang chọn.</p><div class="view" id="mw"><canvas id="mv" width="960" height="540" role="img" aria-label="Xem trước bản trộn"></canvas><div class="drop" id="me">Thả hiệu ứng vào đây</div></div>' + vbar(mix.bg) +
+      '<h2 style="margin-top:32px">Mẹo ghép cho đẹp</h2><ol class="how"><li><b>Chọn một lớp chính.</b> Các lớp còn lại để opacity 30–70% hoặc nhỏ hơn, nếu không hình sẽ cháy trắng.</li><li><b>Mỗi lớp một nhiệm vụ.</b> Ví dụ Big Win: tia xoay làm nền, vòng sáng nổ, xu phun, rồi tới chữ và light sweep trên cùng.</li><li><b>Chung bảng màu.</b> Lớp nền dùng màu tối hơn cùng tông, lớp trên cùng dùng màu sáng.</li><li><b>Chung độ dài loop.</b> Mọi lớp phải lặp trong cùng D giây, bàn trộn tự lo việc này.</li><li><b>Khử đen sau cùng.</b> Khử từng lớp rồi mới ghép sẽ làm quầng sáng bị viền xám.</li></ol></div>' +
+      '<aside class="ctl"><section><label class="f w"><span>Tên</span><input type="text" id="mn" maxlength="40"></label><label class="f"><span>Độ dài</span><input type="range" id="md" min="1" max="12" step=".5"><output></output></label></section><section><h2>Các lớp (trên cùng nằm trước)</h2><div class="mxl" id="ml"></div></section>' + exportUI('') + '</aside></div>';
+    var cv = $('#mv'), v = view(cv, function (t) { Engine.mix(cv, mix.items, { t: t, D: mix.D, bg: mix.bg }); }), box = $('#ml');
+    function lib2() {
+      views.filter(function (w) { return w.lib; }).forEach(function (w) { io.unobserve(w.cv); }); views = views.filter(function (w) { return !w.lib; });
+      var k = norm(q.trim()), l = FXS.filter(function (f) { return (!tg || f.tags.indexOf(tg) >= 0) && (!k || norm(f.n + ' ' + f.id + ' ' + f.tags.map(function (t) { return tagBy[t][1]; }).join(' ')).indexOf(k) >= 0); });
+      $('#mi').innerHTML = l.map(function (f) { return '<button data-id="' + f.id + '" title="Kéo thả hoặc bấm để thêm"><canvas width="160" height="90"></canvas><span>' + f.n + '</span></button>'; }).join('') || '<p class="dim">Không có hiệu ứng nào khớp.</p>';
+      $$('#mi canvas').forEach(function (c) { var f = byId[c.parentNode.dataset.id], s = defs(f), w = view(c, function (t) { s.t = still ? s.D * .4 : t; Engine.render(c, f, s); }, [f]); w.small = w.lib = true; });
+    }
     function list() {
-      v.fx = mix.items.map(function (i) { return i.fx; }); $('#mn').value = mix.name; $('#md').value = mix.D; $('#md').nextElementSibling.textContent = mix.D + 's'; $('#bg').value = mix.bg;
-      $('#ml').innerHTML = mix.items.map(function (it, i) {
-        var on = i === mix.sel, s = it.s; return '<div class="ml' + (on ? ' sel' : '') + '" data-i="' + i + '"><div class="t">' + sw(it.fx.tags[0]) + '<button class="n" data-a="sel" aria-expanded="' + on + '">' + it.fx.n + '</button><button class="ib" data-a="eye" aria-pressed="' + !it.off + '" aria-label="Bật tắt lớp" title="Bật tắt lớp">' + (it.off ? '○' : '●') + '</button><button class="ib" data-a="up" aria-label="Đưa lên" title="Đưa lên"' + (i === mix.items.length - 1 ? ' disabled' : '') + '>↑</button><button class="ib" data-a="dn" aria-label="Đưa xuống" title="Đưa xuống"' + (i ? '' : ' disabled') + '>↓</button><button class="ib" data-a="rm" aria-label="Xóa lớp" title="Xóa lớp">✕</button></div>' +
-          (on ? '<div class="b"><label class="f w"><span>Blend</span>' + sel('mbl', [['ADD', 'Add'], ['SCREEN', 'Screen'], ['NORMAL', 'Normal'], ['MULTIPLY', 'Multiply']], it.blend) + '</label><div id="g1">' + slider('op', 'Opacity', it.op, 0, 100, 1, FM.op) + slider('scale', 'Scale', it.scale, 10, 250, 1, FM.scale) + slider('rot', 'Xoay', it.rot, -180, 180, 1, FM.rot) + slider('x', 'X', it.x, -.9, .9, .01) + slider('y', 'Y', it.y, -.5, .5, .01) + '</div><div id="g2">' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ chi tiết', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính"><input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng"></div></div>' + (it.fx.txt ? '<label class="f w"><span>Chữ</span><input type="text" id="mt" maxlength="24" value="' + esc(s.text) + '"></label>' : '') + '</div></div>' : '') + '</div>';
-      }).reverse().join('') || '<p class="dim">Chưa có lớp nào. Chọn hiệu ứng bên dưới rồi bấm Thêm lớp.</p>';
-      var it = mix.items[mix.sel]; if (it) { bind($('#g1'), it); bind($('#g2'), it.s); $('#mbl').onchange = function () { it.blend = this.value; }; if ($('#mt')) $('#mt').oninput = function () { var t = this.value; mix.items.forEach(function (k) { k.s.text = t; }); }; }
+      v.fx = mix.items.map(function (i) { return i.fx; }); $('#mn').value = mix.name; $('#md').value = mix.D; $('#md').nextElementSibling.textContent = mix.D + 's'; $('#bg').value = mix.bg; $('#me').hidden = !!mix.items.length;
+      box.innerHTML = mix.items.map(function (it, i) {
+        var on = i === mix.sel, s = it.s; return '<div class="ml' + (on ? ' sel' : '') + '" data-i="' + i + '"><div class="t"><span class="gr" title="Kéo để đổi thứ tự" aria-hidden="true"></span><button class="n" data-a="sel" aria-expanded="' + on + '">' + it.fx.n + '</button><button class="ib" data-a="eye" aria-pressed="' + !it.off + '" aria-label="Bật tắt lớp" title="Bật tắt lớp">' + (it.off ? '○' : '●') + '</button><button class="ib" data-a="up" aria-label="Đưa lên" title="Đưa lên"' + (i === mix.items.length - 1 ? ' disabled' : '') + '>↑</button><button class="ib" data-a="dn" aria-label="Đưa xuống" title="Đưa xuống"' + (i ? '' : ' disabled') + '>↓</button><button class="ib" data-a="rm" aria-label="Xóa lớp" title="Xóa lớp">✕</button></div>' +
+          (on ? '<div class="b"><label class="f w"><span>Blend</span>' + sel('mbl', [['ADD', 'Add'], ['SCREEN', 'Screen'], ['NORMAL', 'Normal'], ['MULTIPLY', 'Multiply']], it.blend) + '</label><label class="f w"><span>Loop</span>' + sel('mlo', LOOPS.filter(function (m) { return can(it.fx, m); }).map(function (m) { return [m, LOOPN[m][0]]; }), s.loop) + '</label><div id="g1">' + slider('op', 'Opacity', it.op, 0, 100, 1, FM.op) + slider('scale', 'Scale', it.scale, 10, 250, 1, FM.scale) + slider('rot', 'Xoay', it.rot, -180, 180, 1, FM.rot) + slider('x', 'X', it.x, -.9, .9, .01) + slider('y', 'Y', it.y, -.5, .5, .01) + '</div><div id="g2">' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ chi tiết', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính"><input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng"></div></div>' + (it.fx.txt ? '<label class="f w"><span>Chữ</span><input type="text" id="mt" maxlength="24" value="' + esc(s.text) + '"></label>' : '') + '</div></div>' : '') + '</div>';
+      }).reverse().join('') || '<p class="drop in">Chưa có lớp nào. Kéo hiệu ứng từ thư viện thả vào đây.</p>';
+      var it = mix.items[mix.sel]; if (it) { bind($('#g1'), it); bind($('#g2'), it.s); $('#mbl').onchange = function () { it.blend = this.value; }; $('#mlo').onchange = function () { it.s.loop = this.value; }; if ($('#mt')) $('#mt').oninput = function () { var t = this.value; mix.items.forEach(function (k) { k.s.text = t; }); }; }
       mix.items.forEach(function (k) { k.s.text = k.s.text || 'AE FX'; });
     }
-    $('#ml').onclick = function (e) {
+    /* vị trí chèn trong danh sách (hiện ngược: hàng đầu là lớp trên cùng) */
+    function slot(x, y) { if (!inside(box, x, y)) return -1; var a = $$('.ml', box), i; for (i = 0; i < a.length; i++) { var r = a[i].getBoundingClientRect(); if (y < r.top + r.height / 2) return a.length - i; } return 0; }
+    function hint(x, y, addToo) { var n = slot(x, y), a = $$('.ml', box); a.forEach(function (d) { var i = +d.dataset.i; d.classList.toggle('bt', n === i + 1); d.classList.toggle('bb', n === 0 && i === 0); }); box.classList.toggle('hot', addToo && n >= 0); $('#mw').classList.toggle('hot', addToo && inside(cv, x, y)); }
+    function add(id, at, o) { var f = byId[id], s = defs(f); if (mix.items[0]) s.text = mix.items[0].s.text; put(f, s, at, o); list(); toast('Đã thêm ' + f.n); }
+    var mi = $('#mi');
+    mi.onpointerdown = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      drag(e, b, byId[b.dataset.id].n, $('canvas', b), function (x, y) { hint(x, y, true); }, function (x, y) {
+        var n = slot(x, y); if (n >= 0) return add(b.dataset.id, n); if (!inside(cv, x, y)) return;
+        var f = byId[b.dataset.id], r = cv.getBoundingClientRect(), h = Math.min(r.height, r.width * 9 / 16), px = (x - r.left - r.width / 2) / h, py = -(y - r.top - r.height / 2) / h, c = f.full || f.id === 'coinrain' || f.tags.indexOf('amb') >= 0 || Math.sqrt(px * px + py * py) < .15;
+        add(b.dataset.id, undefined, c ? {} : { x: Math.round(Math.max(-.9, Math.min(.9, px)) * 100) / 100, y: Math.round(Math.max(-.5, Math.min(.5, py)) * 100) / 100 });
+      });
+    };
+    mi.onclick = function (e) { var b = e.target.closest('button'); if (b && Date.now() - (drag.t || 0) > 250) add(b.dataset.id); };
+    $('#mq').oninput = function () { q = this.value; lib2(); }; $('#mt0').onchange = function () { tg = this.value; lib2(); };
+    box.onpointerdown = function (e) {
+      if (!e.target.closest('.gr')) return; e.preventDefault(); var i = +e.target.closest('.ml').dataset.i;
+      drag(e, e.target, mix.items[i].fx.n, null, function (x, y) { hint(x, y, false); }, function (x, y) { var n = slot(x, y); if (n < 0) return; var it = mix.items.splice(i, 1)[0]; if (n > i) n--; mix.items.splice(n, 0, it); mix.sel = n; list(); });
+    };
+    box.onclick = function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; var i = +b.closest('.ml').dataset.i, a = b.dataset.a, m = mix.items, t;
       if (a === 'sel') mix.sel = mix.sel === i ? -1 : i; else if (a === 'eye') m[i].off = !m[i].off; else if (a === 'rm') { m.splice(i, 1); mix.sel = Math.min(mix.sel, m.length - 1); } else { var j = a === 'up' ? i + 1 : i - 1; t = m[i]; m[i] = m[j]; m[j] = t; mix.sel = j; } list();
     };
-    $('#mb').onclick = function () { var f = byId[$('#ma').value]; mix.items.push(layer(f, defs(f))); mix.sel = mix.items.length - 1; list(); };
     $('#mn').oninput = function () { mix.name = this.value; }; $('#md').oninput = function () { mix.D = +this.value; this.nextElementSibling.textContent = mix.D + 's'; }; $('#bg').onchange = function () { mix.bg = this.value; };
-    $$('[data-r]').forEach(function (b) { var r = RECIPES[b.dataset.r], m = fromRec(r), c = $('canvas', b); view(c, function (t) { Engine.mix(c, m.items, { t: still ? r.D * .4 : t, D: r.D, bg: 'black' }); }, m.items.map(function (i) { return i.fx; })).small = true; b.onclick = function () { mix = fromRec(r); list(); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }; });
     var g = null; cv.onpointerdown = function (e) { var it = mix.items[mix.sel]; if (!it) return; cv.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY, ox: it.x, oy: it.y, it: it }; };
     cv.onpointermove = function (e) { if (!g) return; var h = Math.min(cv.clientHeight, cv.clientWidth * 9 / 16), r = function (n, k) { return Math.round(Math.max(-k, Math.min(k, n)) * 100) / 100; }; g.it.x = r(g.ox + (e.clientX - g.x) / h, .9); g.it.y = r(g.oy - (e.clientY - g.y) / h, .5); ['x', 'y'].forEach(function (k) { var i = $('#g1 [data-k=' + k + ']'); if (i) { i.value = g.it[k]; i.nextElementSibling.textContent = g.it[k]; } }); };
     cv.onpointerup = cv.onpointercancel = function () { g = null; };
     tick = function (t) { $('#tm').textContent = (t % mix.D).toFixed(2) + ' / ' + mix.D + 's'; };
     bindPlay(); bindExport(function () { var a = mix.items.filter(function (i) { return !i.off; }); if (!a.length) { toast('Cần ít nhất một lớp đang bật'); return null; } return Exporter.job(mix.name || 'Ban tron', a, xo(), mix.D); }, function () { return mix.name || 'Ban tron'; });
-    list();
+    list(); lib2();
   }
 
   /* ---------- cách loop ---------- */
   function pageLoop() {
-    var cur = 'fog', M = ['none', 'native', 'cross', 'pingpong'];
+    var cur = 'firebox', M = ['none', 'native', 'cross', 'echo', 'saber', 'pingpong'];
     var T = { none: ['Chưa loop', 'Hết D giây là nhảy về đầu. Frame cuối khác frame đầu nên mắt thấy giật.', ''],
       native: ['Loop gốc', 'Bật Cycle Evolution trong effect, cho Evolution quay đúng số vòng nguyên. Sạch nhất, không tốn thêm layer. Không dùng được khi noise bị trôi hoặc có hạt.', 'Evolution:  time*360*n/D\nCycle Evolution:  On\nCycle (in Revolutions):  n'],
       cross: ['Crossfade', 'Render dư thêm X giây, cắt đoạn dư đặt lên đầu rồi cho mờ dần. Dùng được cho mọi thứ: lửa, khói, hạt, cả footage quay thật.', 'Layer dưới:  0 → D\nLayer trên:  start = -D, 0 → X\nOpacity trên:  100 → 0 trong X giây'],
+      echo: ['Loop Echo', 'Dựng dài gấp đôi, cho sáng dần tới giữa rồi tắt dần, sau đó Echo cộng thêm bản cách đúng D giây. Hai nửa luôn bù nhau đủ 100% nên không có chỗ nào thấy vết nối. Rất hợp lửa, khói, hạt bay đều.', 'Comp dài 2D, Opacity:  0 → 100 (tại D) → 0\nEffect > Time > Echo\n  Echo Time:  -D\n  Number Of Echoes:  1\n  Decay:  1\n  Echo Operator:  Add\nĐặt layer bắt đầu ở -D, xuất 0 → D'],
+      saber: ['Loop Saber', 'Dành cho Saber chạy theo mask kín. Mask Evolution quay tròn vòng thì đầu nối đuôi. Nhiễu của Saber không có nút Cycle nên phải hòa hai đầu bằng một đoạn dư ngắn.', 'Mask Evolution:  time*360*n/D\n// có Glow hoặc Core Distortion thì thêm:\nbản sao:  start = -D, 0 → X\nOpacity:  100 → 0 trong X giây'],
       pingpong: ['Ping-pong', 'Chạy tới nửa đường rồi chạy lùi. Dễ nhất nhưng lộ khi vật có hướng: lửa sẽ tụt xuống, mưa bay ngược lên.', 't = time % D;\nt < D/2 ? t : D - t\n// hoặc: loopOut("pingpong"),\n// dời key cuối lùi 1 frame rồi kéo dài layer'] };
-    var SV = { none: '<rect width="98" height="34" fill="#6b7080"/><rect x="98" width="2" height="34" fill="#ff6a5a"/>', native: '<rect width="100" height="34" fill="#3d7fc4"/><path d="M0 17Q12.5-6 25 17T50 17T75 17T100 17" fill="none" stroke="#cfe5ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>', cross: '<rect y="18" width="100" height="12" fill="#3d7fc4"/><path d="M0 4H34L0 16Z" fill="#e5a26a"/>', pingpong: '<path d="M0 34L50 2L100 34Z" fill="#3d7fc4"/>' };
-    app.innerHTML = '<div class="doc"><h1>Làm một hiệu ứng lặp không thấy vết nối</h1><p>Loop khít khi frame ngay sau frame cuối giống hệt frame đầu. Dưới đây là cùng một hiệu ứng chạy theo bốn cách, vết nối được đo ngay trên hình.</p><div class="pick"><label>Hiệu ứng ' + fxSel('le', cur) + '</label></div><div class="cmp">' + M.map(function (m) { return '<div data-m="' + m + '"><canvas width="480" height="270"></canvas><div class="track"><svg viewBox="0 0 100 34" preserveAspectRatio="none">' + SV[m] + '</svg><i></i></div><p class="seam"></p><h3>' + T[m][0] + '</h3><p>' + T[m][1] + '</p>' + (T[m][2] ? '<pre>' + T[m][2] + '</pre>' : '') + '</div>'; }).join('') + '</div>' +
-      '<h2>Chọn cách nào</h2><div class="scroll"><table><tr><th>Hiệu ứng của bạn</th><th>Dùng</th><th>Lý do</th></tr><tr><td>Noise đổi hình tại chỗ: sương, vân nước, plasma, điện</td><td>Loop gốc</td><td>Evolution có sẵn chu kỳ</td></tr><tr><td>Vật xoay, lưới trượt, sọc chạy</td><td>Loop gốc</td><td>Quay số vòng nguyên hoặc trượt số ô nguyên</td></tr><tr><td>Giật ngẫu nhiên: glitch, sét, neon</td><td>Loop gốc</td><td>Ngẫu nhiên theo <code>time % D</code> thì dãy số tự lặp</td></tr><tr><td>Trôi một hướng: lửa, khói, hào quang</td><td>Crossfade</td><td>Noise trôi không bao giờ về chỗ cũ</td></tr><tr><td>Hạt: mưa, tuyết, tàn lửa</td><td>Crossfade + chạy đà</td><td>Phải cho hạt sinh ra vài giây trước frame 0</td></tr><tr><td>Footage quay sẵn</td><td>Crossfade</td><td>Panel có nút "Loop crossfade" cho layer đang chọn</td></tr></table></div>' +
+    var SV = { none: '<rect width="98" height="34" fill="#6b7080"/><rect x="98" width="2" height="34" fill="#ff6a5a"/>', native: '<rect width="100" height="34" fill="#3d7fc4"/><path d="M0 17Q12.5-6 25 17T50 17T75 17T100 17" fill="none" stroke="#cfe5ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>', cross: '<rect y="18" width="100" height="12" fill="#3d7fc4"/><path d="M0 4H34L0 16Z" fill="#e5a26a"/>', echo: '<path d="M0 34L100 2V34Z" fill="#3d7fc4"/><path d="M0 2L100 34H0Z" fill="#e5a26a" opacity=".75"/>', saber: '<rect y="4" width="100" height="9" fill="#3d7fc4"/><path d="M0 4L100 13" stroke="#cfe5ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/><rect y="20" width="100" height="10" fill="#3d7fc4"/><path d="M0 18H30L0 30Z" fill="#e5a26a"/>', pingpong: '<path d="M0 34L50 2L100 34Z" fill="#3d7fc4"/>' };
+    app.innerHTML = '<div class="doc"><h1>Làm một hiệu ứng lặp không thấy vết nối</h1><p>Loop khít khi frame ngay sau frame cuối giống hệt frame đầu. Dưới đây là cùng một hiệu ứng chạy theo từng cách, vết nối được đo ngay trên hình. Riêng ô Loop Saber luôn dùng hiệu ứng Saber.</p><div class="pick"><label>Hiệu ứng ' + fxSel('le', cur) + '</label></div><div class="cmp">' + M.map(function (m) { return '<div data-m="' + m + '"><canvas width="480" height="270"></canvas><div class="track"><svg viewBox="0 0 100 34" preserveAspectRatio="none">' + SV[m] + '</svg><i></i></div><p class="seam"></p><h3>' + T[m][0] + '</h3><p>' + T[m][1] + '</p>' + (T[m][2] ? '<pre>' + T[m][2] + '</pre>' : '') + '</div>'; }).join('') + '</div>' +
+      '<h2>Chọn cách nào</h2><div class="scroll"><table><tr><th>Hiệu ứng của bạn</th><th>Dùng</th><th>Lý do</th></tr><tr><td>Noise đổi hình tại chỗ: sương, vân nước, plasma, điện</td><td>Loop gốc</td><td>Evolution có sẵn chu kỳ</td></tr><tr><td>Vật xoay, xu lật, reel cuộn, khung chạy viền</td><td>Loop gốc</td><td>Quay số vòng nguyên hoặc trượt số ô nguyên</td></tr><tr><td>Giật ngẫu nhiên: sét, neon, lấp lánh</td><td>Loop gốc</td><td>Ngẫu nhiên theo <code>time % D</code> thì dãy số tự lặp</td></tr><tr><td>Trôi một hướng: lửa, khói, hào quang</td><td>Echo hoặc Crossfade</td><td>Noise trôi không bao giờ về chỗ cũ. Echo đều hơn, Crossfade giữ nét hơn</td></tr><tr><td>Saber chạy quanh khung, vòng, chữ</td><td>Loop Saber</td><td>Mask Evolution khép tròn vòng, chỉ cần hòa phần nhiễu</td></tr><tr><td>Hạt: tàn lửa, bụi vàng</td><td>Crossfade + chạy đà</td><td>Phải cho hạt sinh ra vài giây trước frame 0</td></tr><tr><td>Footage quay sẵn</td><td>Crossfade</td><td>Panel có nút Loop crossfade và Loop Echo cho layer đang chọn</td></tr></table></div>' +
       '<h2>Expression hay dùng</h2><div class="cmp" style="margin-top:12px"><div><h3>Xoay khép kín (Rotation)</h3><pre>D = 4;  n = 1;\ntime * 360 * n / D</pre></div><div><h3>Trôi theo vòng tròn (Position)</h3><pre>D = 4;  r = 60;\nw = time * 2 * Math.PI / D;\nvalue + [Math.cos(w), Math.sin(w)] * r</pre></div><div><h3>Rung ngẫu nhiên có lặp</h3><pre>D = 2;  f = 12;\ns = Math.floor((time % D) * f);\nseedRandom(s, true);\nvalue + [random(-20,20), random(-20,20)]</pre></div><div><h3>Wiggle có lặp</h3><pre>D = 3;  f = 2;  a = 40;\nt = time % D;\nw1 = wiggle(f, a, 1, .5, t);\nw2 = wiggle(f, a, 1, .5, t - D);\nlinear(t, 0, D, w1, w2)</pre></div><div><h3>Lặp một pre-comp mãi (Time Remap)</h3><pre>(time - startTime) % D</pre></div><div><h3>Lặp keyframe</h3><pre>loopOut("cycle")</pre></div></div>' +
       '<h2>Lỗi hay gặp</h2><ol class="how"><li><b>Khựng đúng một frame.</b> Frame cuối trùng frame đầu nên bị lặp đôi. Comp dài D giây chỉ render tới D trừ 1 frame, không để keyframe cuối nằm trong vùng xuất.</li><li><b>Đã bật Cycle vẫn giật.</b> Evolution phải quay đúng số vòng ghi trong Cycle, và mọi effect có Evolution (noise, displace) đều phải bật.</li><li><b>Crossfade bị tối ở giữa.</b> Chỉ mờ lớp trên, lớp dưới giữ 100%. Mờ cả hai lớp sẽ hụt sáng.</li></ol></div>';
     var ss = {};
-    function set() { var f = byId[cur]; $$('.cmp [data-m]').forEach(function (d) { var m = d.dataset.m, c = $('canvas', d), s = ss[m] = defs(f, { loop: m }), no = m === 'native' && !f.nat, e = $('.seam', d); c._v.fx = [f]; if (no) s.loop = 'native';
+    function fxOf(m) { return byId[m === 'saber' && byId[cur].need !== 'Saber' ? 'saberframe' : cur]; }
+    function set() { $$('.cmp [data-m]').forEach(function (d) { var m = d.dataset.m, f = fxOf(m), c = $('canvas', d), s = ss[m] = defs(f, { loop: m }), no = m === 'native' && !f.nat, e = $('.seam', d); c._v.fx = [f]; if (no) s.loop = 'native';
       setTimeout(function () { if (!c.isConnected) return; var r = seam(f, s); e.className = 'seam ' + (r.ok ? 'ok' : 'bad'); e.textContent = r.ok ? (m === 'none' ? 'Có nhảy nhưng khó thấy' : 'Điểm nối khít') : 'Giật: gấp ' + Math.min(99, r.j / Math.max(r.n, .05)).toFixed(1) + ' lần bình thường'; }, 60); }); }
-    $$('.cmp [data-m]').forEach(function (d) { var c = $('canvas', d), m = d.dataset.m; view(c, function (t) { ss[m].t = t; Engine.render(c, byId[cur], ss[m]); }); });
-    tick = function (t) { var D = byId[cur].D; $$('.track>i').forEach(function (i) { i.style.left = (t % D) / D * 100 + '%'; }); };
+    $$('.cmp [data-m]').forEach(function (d) { var c = $('canvas', d), m = d.dataset.m; view(c, function (t) { ss[m].t = t; Engine.render(c, fxOf(m), ss[m]); }); });
+    tick = function (t) { $$('.track>i').forEach(function (i) { var D = fxOf(i.closest('[data-m]').dataset.m).D; i.style.left = (t % D) / D * 100 + '%'; }); };
     $('#le').onchange = function () { cur = this.value; set(); }; set();
   }
 

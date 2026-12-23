@@ -1,8 +1,7 @@
 # AE FX: ghi chú để làm tiếp
 
-**Đang làm dở:** đọc `CHECKPOINT.md` trước, làm tiếp từ mục chưa đánh dấu.
-
 Trang web tĩnh mô phỏng hiệu ứng After Effects bằng WebGL, mỗi hiệu ứng xuất ra một file `.jsx` dựng lại nó trong AE.
+Thư viện phục vụ **game slot**: khung sáng, xu, thắng lớn, light sweep, lửa, Saber. Đừng thêm lại các hiệu ứng nền chung chung (sọc TV, kính vạn hoa...) đã bỏ.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn. Chữ trên web cũng là tiếng Việt.
 
 Web chạy bằng GitHub Pages từ nhánh `main`, thư mục gốc: https://danh1512.github.io/ae-fx/
@@ -23,7 +22,9 @@ Push lên `main` là lên web thật. Repo công khai, nên không commit thông
 
 - `src/js/ae-lib.js`: thư viện `FX` chèn vào đầu mọi `.jsx`. ExtendScript ES3: không `let`, arrow, template string.
 - `src/js/engine.js`: engine preview, các hàm GLSL dùng chung (`fbm`, `rdg`, `ev`, `turn`, `dsp`, `cn`, `tri`...).
-- `src/js/effects-1.js` tới `effects-5.js`: hiệu ứng (`FXS`), tag (`TAGS`), công thức trộn (`RECIPES`). `effects-5.js` là nhóm Saber và Trapcode.
+- `src/js/effects-1.js` tới `effects-6.js`: hiệu ứng (`FXS`), tag (`TAGS`). `effects-5.js` là nhóm Saber và Trapcode, `effects-6.js` là nhóm game slot.
+- Trang trộn không có mẫu sẵn: người dùng kéo hiệu ứng từ thư viện vào khung hình hoặc danh sách lớp (`drag()` trong `app.js`).
+- Kiểu loop: `native`, `cross`, `echo`, `saber`, `pingpong`, `none`. Engine preview (`engine.js`) và `FX.build` (`ae-lib.js`) phải làm giống nhau.
 - `src/js/plugins.js`: trang "Copilot & Trapcode". `app.js`: giao diện. `export.js`: sinh `.jsx`. `panel.js`: panel trong AE.
 
 Thêm file js mới thì phải khai báo ở cả `src/index.html` và danh sách trong `tools/build.js`.
@@ -34,6 +35,7 @@ Chép một mục có sẵn gần giống rồi sửa. Các trường:
 
 - `id`, `n` (tên, không được trùng tên file sau khi bỏ dấu), `tags`, `c` (2 màu), `D` (giây một vòng), `d` (mô tả), `ln` (giải thích cách loop).
 - `nat`: có loop gốc khít tuyệt đối không. `alpha`: đã trong suốt sẵn. `full`: phủ kín khung, không cần khử đen. `pre`: giây chạy đà cho hạt.
+- `txt`: có chữ. `art`: nhận layer người dùng đang chọn làm hình gốc (`FX.art`). `hit`: cú nổ bắt đầu ngay frame đầu, không tính là giật.
 - `need`: plugin bắt buộc, `alt`: id hiệu ứng thay thế bằng đồ có sẵn.
 - `st`: các bước dựng, khớp với `ST(n, màu)` trong shader.
 - `g`: thân hàm GLSL `vec3 fx(vec2 p)`. `ae(c, L)`: dựng thật trong AE, viết ES3.
@@ -43,6 +45,9 @@ Preview và bản AE phải trông giống nhau và nhận cùng thông số `sp
 ## Bài học khi test AE thật
 
 - Saber và Trapcode có nhiều tham số trùng tên hiển thị, nên `FX.plug` ghi bằng 4 số cuối của matchName.
-- Trapcode Form: Flow Loop chỉ khép khi Flow X khác 0 và đủ nhanh so với Loop Time (đã tính trong hiệu ứng Form ở `effects-5.js`).
+- Levels (`ADBE Easy Levels2`) nhận thang 0–1, đừng dùng `FX.pct`. Sai là hình đen thui mà không báo lỗi.
+- Fractal Type 5 kèm Turbulent Displace bị nứt đen, khói và sương dùng Type 1.
+- Tritone đặt thẳng lên hạt có alpha chỉ ra một màu: lót nền đen rồi tô bằng Adjustment Layer. Displace thì đặt trên layer hạt, đặt ở Adjustment sẽ lòi viền mép khung.
+- Expression JavaScript không nhân được mảng với số (`[1,1]*x` ra NaN), viết từng thành phần.
 - `npm test` chỉ chạy trên AE giả lập: bắt lỗi cú pháp, expression và giá trị sai, không biết hình render ra sao. Máy không có AE thì nói rõ là chưa thử trong AE thật.
 - Máy có AE thì đối chiếu thêm tên tham số: `node tools/test.js acorn "<thư mục Support Files của AE>"`.

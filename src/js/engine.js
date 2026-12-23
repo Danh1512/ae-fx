@@ -1,5 +1,5 @@
 /* Engine preview: 1 WebGL context dùng chung, vẽ xong chép sang canvas 2D của từng thẻ. */
-var MODES = ['none', 'native', 'cross', 'pingpong'];
+var MODES = ['none', 'native', 'cross', 'pingpong', 'echo', 'saber'];
 var GLSL_HEAD = `precision highp float;
 uniform vec2 R; uniform float uT,D,uMode,uS,sp,sc,am,sd,uBg,uBlend,uOut,uAlpha,uOp,uScl,uRot; uniform vec2 uOff,uTi; uniform float uTc[32];
 uniform vec3 c1,c2; uniform sampler2D uTx;
@@ -30,6 +30,11 @@ vec2 pol(vec2 p){return vec2(atan(p.x,p.y)/(2.*PI)+.5,length(p));}
 float vor(vec2 p,float ph,out float edge){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=vec2(h(n+g),h(n+g+57.));o=.5+.45*sin(ph*2.*PI*(cyc>.5?1.+floor(o.yx*2.):1.+o.yx*2.)+o*6.2832);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}edge=b-a;return a;}
 vec3 tx(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(0.):texture2D(uTx,u).rgb;}
 float mx(vec3 c){return max(c.r,max(c.g,c.b));}
+// đồng xu (v: toạ độ/bán kính, a: góc lật), vị trí 0..1 quanh khung, khoảng cách tới khung bo góc
+#define COIN(v,a,W,K) {float cs=cos(a),sn=sin(a),w=max(abs(cs),.1);vec2 e0=vec2(v.x/w,v.y);float r0=length(e0),r1=length(vec2((v.x+.2*sn*sign(cs))/w,v.y));W=smoothstep(1.04,.97,min(r0,r1));float f0=smoothstep(1.02,.96,r0),lg=clamp(.5+.42*v.y-.3*v.x*sign(cs)+.25*sn,0.,1.);vec3 g0=mix(c1*.75,c2,lg);g0=mix(g0,mix(c1*.55,c1,lg),smoothstep(.84,.8,r0));g0=mix(g0,mix(c1*.9,c2,lg),smoothstep(.06,-.02,abs(e0.x)*1.15+abs(e0.y)-.5));g0+=c2*.55*smoothstep(.25,0.,abs(v.x*.8+v.y-1.1*sn))*step(.3,abs(cs));K=mix(c1*(.3+.3*lg),g0,f0);}
+#define PERI(p,B,S) {vec2 q0=p/B;float P0=4.*(B.x+B.y);if(abs(p.y)-B.y>abs(p.x)-B.x)S=p.y>0.?(clamp(p.x,-B.x,B.x)+B.x)/P0:(3.*B.x+2.*B.y-clamp(p.x,-B.x,B.x))/P0;else S=p.x>0.?(2.*B.x+B.y-clamp(p.y,-B.y,B.y))/P0:(4.*B.x+3.*B.y+clamp(p.y,-B.y,B.y))/P0;}
+#define PPT(S,B,r,Q) {float l0=fract(S)*4.*(B.x+B.y);Q=l0<2.*B.x?vec2(l0-B.x,B.y):l0<2.*(B.x+B.y)?vec2(B.x,B.y-(l0-2.*B.x)):l0<4.*B.x+2.*B.y?vec2(B.x-(l0-2.*B.x-2.*B.y),-B.y):vec2(-B.x,l0-4.*B.x-2.*B.y-B.y);vec2 i0=clamp(Q,-(B-r),B-r),d0=Q-i0;Q=i0+d0/max(length(d0),1e-4)*min(length(d0),r);}
+#define BOX(p,B,r,X) {vec2 b0=abs(p)-B+r;X=length(max(b0,0.))+min(max(b0.x,b0.y),0.)-r;}
 `;
 var GLSL_TAIL = `
 vec4 at(vec2 p,float time){t=time;T=t/D;A=0.;PX=1e4;PZ=1e4;vec3 c=clamp(fx(p),0.,1.);float a=uAlpha>.5?clamp(max(A,mx(c)),0.,1.):1.;return vec4(c,a);}
@@ -117,9 +122,9 @@ var Engine = (function () {
 
   // s: {t,D,loop,sp,sc,am,sd,c1,c2,step,bg,blend}, tr: transform khi trộn
   function draw(fx, s, w, h, out, tr) {
-    var t = ((s.t % s.D) + s.D) % s.D, x = Math.min(s.D * .5, 2), k = t / x;
+    var t = ((s.t % s.D) + s.D) % s.D, x = s.loop === 'echo' ? s.D : Math.min(s.D * .5, 2), k = t / x;
     if (s.loop === 'pingpong') t = t < s.D * .5 ? t : s.D - t;
-    if (s.loop !== 'cross' || k >= 1) return pass(fx, s, w, h, out, tr, t, 1);
+    if (s.loop !== 'cross' && s.loop !== 'echo' && s.loop !== 'saber' || k >= 1) return pass(fx, s, w, h, out, tr, t, 1);
     // crossfade: đoạn dư (t + D) mờ dần, đoạn đầu hiện dần
     if (out) { pass(fx, s, w, h, out, tr, t + s.D, 1 - k); return pass(fx, s, w, h, out, tr, t, k); }
     if (!pass(fx, s, w, h, out, tr, t + s.D, 1)) return false;
@@ -131,7 +136,7 @@ var Engine = (function () {
     var u = P.u, f = function (n, v) { if (u[n]) gl.uniform1f(u[n], v); };
     gl.viewport(0, 0, w, h); gl.useProgram(P.p);
     if (u.R) gl.uniform2f(u.R, w, h); if (u.uTi) gl.uniform2f(u.uTi, ti[0], ti[1]); if (u['uTc[0]']) gl.uniform1fv(u['uTc[0]'], tc);
-    f('uT', time); f('D', s.D); f('uMode', MODES.indexOf(s.loop)); f('uS', s.step || 99);
+    f('uT', time); f('D', s.D); f('uMode', s.loop === 'saber' ? 1 : MODES.indexOf(s.loop)); f('uS', s.step || 99);
     f('sp', s.sp); f('sc', s.sc); f('am', s.am); f('sd', s.sd); f('uBg', BG[s.bg] || 0); f('uBlend', BL[s.blend] || 0);
     f('uAlpha', fx.alpha ? 1 : 0); f('uOut', out || 0);
     tr = tr || { op: 100, scale: 100, rot: 0, x: 0, y: 0 };

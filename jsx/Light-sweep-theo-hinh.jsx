@@ -1,4 +1,4 @@
-﻿/* Radar quét
+﻿/* Light sweep theo hình
    Chạy: After Effects > File > Scripts > Run Script File...
    Mở sẵn một comp trước khi chạy thì hiệu ứng được chèn thẳng vào comp đó. */
 (function () {
@@ -125,7 +125,7 @@ var FX = (function () {
       else { q = g.addProperty("ADBE Vector Shape - Ellipse"); F.set(q.property("ADBE Vector Ellipse Size"), o.size, name + " size"); }
       if (o.trim) {
         q = g.addProperty("ADBE Vector Filter - Trim");
-        F.set(q.property("ADBE Vector Trim Start"), o.trim[0], name + " trim"); F.set(q.property("ADBE Vector Trim End"), o.trim[1], name + " trim");
+        F.set(q.property("ADBE Vector Trim Start"), o.trim[0], name + " trim"); F.set(q.property("ADBE Vector Trim End"), o.trim[1], name + " trim"); if (o.trim[2]) { F.set(q.property("ADBE Vector Trim Offset"), o.trim[2], name + " trim"); }
       }
       if (o.stroke) {
         st = g.addProperty("ADBE Vector Graphic - Stroke");
@@ -214,14 +214,34 @@ var FX = (function () {
     F.add(l, "ADBE Remove Color Matting", { "Background Color": [0, 0, 0] });
   };
 
+  F.echo = function (l, D) {
+    return F.add(l, "ADBE Echo", { "Echo Time (seconds)": -D, "Number Of Echoes": 1, "Starting Intensity": 1, "Decay": 1, "Echo Operator": 1 });
+  };
+  /* hình của người dùng: layer đang chọn lúc chạy script, không có thì vẽ hình mẫu để thay sau */
+  F.art = function (L, draw) {
+    if (!L.art) { L.art = F.comp("ART - thay hinh cua ban vao day", L, L.dur); draw(L.art); }
+    return L.art;
+  };
+  /* đồng xu: S = đường kính, ang = biểu thức góc lật (radian), head = đầu expression */
+  F.coin = function (S, ang, head, C1, C2, i) {
+    var a = head + "a=" + ang + "; ", sx = F.x(a + "[Math.max(9,Math.abs(Math.cos(a))*100),100]"), m = function (c, k) { return [c[0] * k, c[1] * k, c[2] * k]; };
+    return [{ star: [4, S * 0.24], scale: sx, fill: C2 }, { size: [S * 0.8, S * 0.8], scale: sx, fill: m(C1, 0.8), stroke: C1, width: S * 0.03 },
+      { size: [S, S], scale: sx, fill: F.x(a + "k=0.62+0.38*Math.sin(a+" + i + "); [" + [0, 1, 2].join("|").replace(/\d/g, function (n) { return C1[n] + "*(1-k)+" + C2[n] + "*k"; }).replace(/\|/g, ",") + ",1]") },
+      { size: [S, S], scale: sx, pos: F.x(a + "[" + (0.1 * S) + "*Math.sin(a)*(Math.cos(a)<0?1:-1),0]"), fill: m(C1, 0.45) }];
+  };
+  F.matte = function (l, from, use, inv) {   // use: 4 = alpha, 5 = độ sáng
+    return F.add(l, "ADBE Set Matte3", { "Take Matte From Layer": from.index, "Use For Matte": use, "Invert Matte": inv ? 1 : 0 });
+  };
+
   /* ---------- dựng 1 hiệu ứng: src -> (loop) -> (khử đen) ---------- */
   F.build = function (def, o, black) {
-    var L = {}, k, pre = def.pre || 0, X = o.loop === "cross" ? Math.min(o.D * 0.5, 2) : 0, src, out, a, b, mid;
+    var L = {}, k, pre = def.pre || 0, echo = o.loop === "echo", X = echo ? o.D : (o.loop === "cross" || o.loop === "saber") ? Math.min(o.D * 0.5, 2) : 0, src, out, a, b, mid;
     for (k in o) { if (o.hasOwnProperty(k)) { L[k] = o[k]; } }
+    if (o.loop === "saber") { L.loop = "native"; }   /* Saber: phần quay khép tròn vòng, chỉ phần nhiễu cần hòa hai đầu */
     L.c1 = F.hex(o.c1); L.c2 = F.hex(o.c2);
     L.u = o.h / 1080; L.cx = o.w / 2; L.cy = o.h / 2;
     L.revs = function (n) { return Math.max(1, Math.round(n * o.sp * o.D / 4)); };
-    L.turn = function (n) { return (L.revs(n) + (o.loop === "native" ? 0 : 0.37)) / o.D; };   // vòng / giây
+    L.turn = function (n) { return (L.revs(n) + (L.loop === "native" ? 0 : 0.37)) / o.D; };   // vòng / giây
     L.rnd = function (n) { var x = Math.sin((n + o.seed * 13.7) * 78.233) * 43758.5453; return x - Math.floor(x); };   // ngẫu nhiên cố định theo seed
     L.step = function (f) { return "Math.floor((time%" + o.D + ")*" + f + ")"; };
     L.dur = pre + o.D + X;
@@ -231,8 +251,13 @@ var FX = (function () {
     if (!def.alpha && src.layer(src.numLayers).name !== "Nen den") { F.solid(src, "Nen den").moveToEnd(); }
 
     out = F.comp((black === "unmult" && !def.alpha && X ? "loop - " : "FX - ") + def.name, o, o.D);
-    b = out.layers.add(src); b.startTime = -pre;
-    if (X) {                                /* CROSSFADE: đoạn dư sau D giây phủ lên đầu rồi mờ dần */
+    if (echo) {                             /* ECHO: dựng dài gấp đôi, sáng dần rồi tắt dần, Echo cộng khung hình cách đúng D giây */
+      a = F.comp("echo - " + def.name, o, 2 * o.D);
+      b = a.layers.add(src); b.startTime = -pre;
+      b.property("ADBE Transform Group").property("ADBE Opacity").setValuesAtTimes([0, o.D, 2 * o.D], [0, 100, 0]);
+      b = out.layers.add(a); b.startTime = -o.D; F.echo(b, o.D);
+    } else { b = out.layers.add(src); b.startTime = -pre; }
+    if (X && !echo) {                                /* CROSSFADE: đoạn dư sau D giây phủ lên đầu rồi mờ dần */
       b.outPoint = o.D;
       a = out.layers.add(src); a.name = "Crossfade (phan du)";
       a.startTime = -pre - o.D; a.inPoint = 0; a.outPoint = X;
@@ -265,7 +290,7 @@ var FX = (function () {
 
   /* chạy 1 job: {name, items:[{def,o,blend,op,x,y,scale,rot}], o, black, insert} */
   F.run = function (job) {
-    var active, target, out, m, i, it, c, l, multi = job.items.length > 1, o = job.o, clear = true;
+    var active, target, out, m, i, it, c, l, multi = job.items.length > 1, o = job.o, clear = true, sel = null, k;
     if (!app.project) { app.newProject(); }
     active = app.project.activeItem;
     target = (active && active instanceof CompItem) ? active : null;
@@ -273,6 +298,12 @@ var FX = (function () {
     F.warn = [];
     try {
       F.folder = app.project.items.addFolder("FX - " + job.name);
+      it = job.items[0];
+      if (target && !multi && it.def.art && target.selectedLayers && target.selectedLayers.length === 1) {
+        sel = target.selectedLayers[0];
+        for (i = 0; i < 2; i++) { k = i ? o : it.o; k.w = target.width; k.h = target.height; k.fps = target.frameRate; }
+        c = F.comp("ART - " + sel.name, o, 2 * o.D + 2); sel.copyToComp(c); l = c.layer(1); l.startTime -= sel.inPoint; l.outPoint = c.duration; it.o.art = c;
+      }
       if (!multi) { out = F.build(job.items[0].def, job.items[0].o, job.black); }
       else {                                /* GOM: từng hiệu ứng trên nền đen, cộng lại, khử đen 1 lần */
         m = F.comp((job.black === "unmult" ? "mix - " : "FX - ") + job.name, o, o.D);
@@ -287,8 +318,12 @@ var FX = (function () {
         out = m;
         if (job.black === "unmult" && !clear) { out = F.comp("FX - " + job.name, o, o.D); F.unmult(out.layers.add(m)); }
       }
-      if (job.insert && target) { F.insert(target, out, o, job.black, multi ? clear : job.items[0].def.alpha); }
+      if (job.insert && target) {
+        l = F.insert(target, out, o, job.black, multi ? clear : job.items[0].def.alpha);
+        if (sel) { l.startTime = sel.inPoint; l.moveBefore(sel); sel.enabled = false; }
+      }
       else { out.openInViewer(); }
+      if (!sel) { for (k = 1; k <= out.numLayers; k++) { out.layer(k).selected = false; } if (l) { l.selected = false; } }   /* để lần chạy sau không ăn nhầm layer vừa dựng */
     } catch (e) { F.warn.push("LOI: " + e.toString() + " (dong " + e.line + ")"); }
     app.endUndoGroup();
     if (F.warn.length) { alert("Dung xong '" + job.name + "', co " + F.warn.length + " canh bao:\n\n" + F.warn.slice(0, 12).join("\n")); }
@@ -297,38 +332,32 @@ var FX = (function () {
   return F;
 })();
 
-var DEF_radar = {
-  id: "radar", name: "Radar qu\u00e9t", alpha: false, full: false, pre: 0,
+var DEF_sweep = {
+  id: "sweep", name: "Light sweep theo h\u00ecnh", alpha: true, full: false, art: true, pre: 0,
   make: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, R = 0.44 * k, i, a, d, list = [], s, tr = L.turn(1), al;
-    FX.solid(c, "Nen den");
-    for (i = 4; i > 0; i--) { list.push({ size: [2 * R * i / 4, 2 * R * i / 4], stroke: L.c1, width: 4 * u, op: i === 4 ? 100 : 40 }); }
-    list.push({ rect: true, size: [2 * R, 3 * u], fill: L.c1, op: 35 }); list.push({ rect: true, size: [3 * u, 2 * R], fill: L.c1, op: 35 });
-    for (i = 0; i < 60; i++) { a = i * Math.PI / 30; list.push({ rect: true, size: [5 * u, 0.018 * k], rot: i * 6, pos: [Math.sin(a) * (R + 0.012 * k), -Math.cos(a) * (R + 0.012 * k)], fill: L.c1, op: 80 }); }
-    list.push({ size: [2 * R, 2 * R], fill: L.c1, op: 5 });
-    FX.shape(c, "Mat radar", list);
-    list = [{ rect: true, size: [5 * u, R], pos: [0, -R / 2], fill: L.c2 }]; al = 2 * Math.PI * 0.34 / 30;
-    for (i = 0; i < 30; i++) { list.push({ path: [[0, 0], [-Math.sin(i * al) * R, -Math.cos(i * al) * R], [-Math.sin((i + 1) * al) * R, -Math.cos((i + 1) * al) * R]], fill: L.c1, op: Math.min(100, 55 * L.am * Math.pow(1 - i / 30, 1.6)) }); }
-    s = FX.shape(c, "Kim quet", list); FX.tr(s, { rot: FX.x("time*" + (360 * tr)) }); FX.blend(s, "ADD");
-    list = [];
-    for (i = 1; i <= 7; i++) {
-      a = L.rnd(i); d = (0.12 + 0.8 * L.rnd(i + 20)) * R;
-      list.push({ size: [0.021 * k, 0.021 * k], fill: L.c2, pos: [d * Math.sin(a * 2 * Math.PI), -d * Math.cos(a * 2 * Math.PI)], op: FX.x("100*Math.exp(-4*((time*" + tr + "+" + (1 - a) + ")%1))") });
-      list.push({ size: FX.x("d=" + (0.024 * k) + "+" + (0.06 * k) + "*((time*" + tr + "+" + (1 - a) + ")%1); [d,d]"), stroke: L.c1, width: 4 * u, pos: [d * Math.sin(a * 2 * Math.PI), -d * Math.cos(a * 2 * Math.PI)], op: FX.x("100*Math.exp(-4*((time*" + tr + "+" + (1 - a) + ")%1))") });
-    }
-    FX.shape(c, "Muc tieu", list);
-    FX.glow(FX.adj(c, "Glow"), 50, 26 * u, 0.7 * L.am);
+    var u = L.u, k = u * L.sc, art = FX.art(L, function (a) {
+      var t = FX.text(a, L.text, 380 * k, L.c1), r = 190 * k;
+      FX.ramp(t, [L.cx, L.cy - r], [L.c1[0] * 0.5 + L.c2[0] * 0.5, L.c1[1] * 0.5 + L.c2[1] * 0.5, L.c1[2] * 0.5 + L.c2[2] * 0.5], [L.cx, L.cy + r], [L.c1[0] * 0.55, L.c1[1] * 0.55, L.c1[2] * 0.55]);
+      FX.add(t, "ADBE Bevel Alpha", { "Edge Thickness": 9 * k, "Light Angle": -45, "Light Intensity": 0.6 });
+    }), a = c.layers.add(art), m = FX.comp("Ban do khoi noi", L, L.dur), s, x = "u=(time*" + L.turn(1) + ")%1; [linear(u,0,1," + (-0.72 * L.w) + "," + (0.72 * L.w) + "),0]", y = 0.62 * L.h, d = y * 0.58, w = 32 * k;
+    a.name = "Hinh goc";
+    s = m.layers.add(art); FX.add(s, "ADBE Tint", { "Amount to Tint": FX.pct(100) }); FX.add(s, "ADBE Easy Levels2", { "Input Black": 0.15, "Input White": 0.8 }); FX.blur(s, 2 * u);
+    s = FX.solid(m, "Nen xam", [0.5, 0.5, 0.5]); s.moveToEnd();
+    m = c.layers.add(m); m.name = "Ban do khoi noi"; m.enabled = false;
+    s = FX.shape(c, "Vet sang", [{ path: [[d - w, -y], [d + w, -y], [-d + w, y], [-d - w, y]], fill: L.c2, pos: FX.x(x) }, { path: [[d - 3 * w, -y], [d - 2.5 * w, -y], [-d - 2.5 * w, y], [-d - 3 * w, y]], fill: L.c2, pos: FX.x(x), op: 50 }]);
+    FX.add(s, "ADBE Displacement Map", { "Displacement Map Layer": m.index, "Use For Horizontal Displacement": 5, "Max Horizontal Displacement": 82 * k * L.am, "Use For Vertical Displacement": 5, "Max Vertical Displacement": 60 * k * L.am });
+    FX.blur(s, 2 * u); FX.glow(s, 40, 40 * u, 0.7 * L.am); FX.matte(s, a, 4); FX.blend(s, "ADD");
   }
 };
 
 FX.run({
-  name: "Radar qu\u00e9t",
+  name: "Light sweep theo h\u00ecnh",
   black: "unmult",
   insert: true,
-  o: { w: 1920, h: 1080, fps: 30, D: 4, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#19e08a", c2: "#d9ffee", text: "AE FX" },
+  o: { w: 1920, h: 1080, fps: 30, D: 2, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#d98a1e", c2: "#fff6d2", text: "AE FX" },
   items: [
-    { def: DEF_radar, blend: "ADD", op: 100, scale: 100, rot: 0, x: 0, y: 0,
-      o: { w: 1920, h: 1080, fps: 30, D: 4, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#19e08a", c2: "#d9ffee", text: "AE FX" } }
+    { def: DEF_sweep, blend: "ADD", op: 100, scale: 100, rot: 0, x: 0, y: 0,
+      o: { w: 1920, h: 1080, fps: 30, D: 2, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#d98a1e", c2: "#fff6d2", text: "AE FX" } }
   ]
 });
 })();

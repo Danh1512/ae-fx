@@ -1,7 +1,7 @@
 /* Sinh mã .jsx. Chạy được cả trong trình duyệt lẫn Node (tools/build.js). */
 var Exporter = (function () {
   function str(s) { return JSON.stringify(String(s)).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }); }
-  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
+  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', art: ' + !!fx.art + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
   function num(v) { return String(Math.round(v * 1e4) / 1e4); }
   function opt(s, x) {
     return '{ w: ' + x.w + ', h: ' + x.h + ', fps: ' + num(x.fps) + ', D: ' + num(s.D) + ', loop: ' + str(s.loop) + ', sp: ' + num(s.sp) + ', sc: ' + num(s.sc) + ', am: ' + num(s.am) +
@@ -20,7 +20,7 @@ var Exporter = (function () {
   }
   function panel() {
     var defs = FXS.map(function (f) {
-      return '{ tags: ' + str(',' + f.tags.join(',') + ',') + ', D: ' + f.D + ', nat: ' + !!f.nat + ', c1: ' + str(f.c[0]) + ', c2: ' + str(f.c[1]) + ', def: ' + def(f) + ' }';
+      return '{ tags: ' + str(',' + f.tags.join(',') + ',') + ', D: ' + f.D + ', nat: ' + !!f.nat + ', saber: ' + (f.need === 'Saber') + ', c1: ' + str(f.c[0]) + ', c2: ' + str(f.c[1]) + ', def: ' + def(f) + ' }';
     }).join(',\n');
     var tags = TAGS.map(function (t) { return '[' + str(t[0]) + ', ' + str(t[1]) + ']'; }).join(', ');
     return '\ufeff/* AE FX Library: panel chứa toàn bộ hiệu ứng.\n   Chép vào ...\\Support Files\\Scripts\\ScriptUI Panels rồi mở ở menu Window, hoặc chạy thử bằng File > Scripts > Run Script File. */\n(function (thisObj) {\n' +

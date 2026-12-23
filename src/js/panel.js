@@ -1,7 +1,7 @@
 /* Panel ScriptUI, viết bằng ES3. Được chuyển thành chuỗi khi xuất. */
 var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   var win = (thisObj instanceof Panel) ? thisObj : new Window("palette", "AE FX Library", undefined, { resizeable: true });
-  var LOOPS = [["auto", "T\u1ef1 ch\u1ecdn"], ["native", "Loop g\u1ed1c (Cycle)"], ["cross", "Crossfade"], ["pingpong", "Ping-pong"], ["none", "Kh\u00f4ng loop"]];
+  var LOOPS = [["auto", "T\u1ef1 ch\u1ecdn"], ["native", "Loop g\u1ed1c (Cycle)"], ["cross", "Crossfade"], ["echo", "Loop Echo"], ["saber", "Loop Saber"], ["pingpong", "Ping-pong"], ["none", "Kh\u00f4ng loop"]];
   var BLACKS = [["unmult", "Trong su\u1ed1t (unmult)"], ["add", "Blend Add"], ["screen", "Blend Screen"], ["none", "Gi\u1eef n\u1ec1n \u0111en"]];
   var shown = [], c1 = "#ff5a0a", c2 = "#ffe9a0", g, i, ui = {};
   win.orientation = "column"; win.alignChildren = ["fill", "top"]; win.margins = 8; win.spacing = 6;
@@ -24,8 +24,9 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   g = row(win, "Ch\u1eef"); ui.text = g.add("edittext", undefined, "AE FX"); ui.text.characters = 18;
   ui.insert = win.add("checkbox", undefined, "Ch\u00e8n v\u00e0o comp \u0111ang m\u1edf"); ui.insert.value = true;
   g = win.add("group"); g.alignChildren = ["fill", "center"]; ui.make = g.add("button", undefined, "T\u1ea1o hi\u1ec7u \u1ee9ng"); ui.mix = g.add("button", undefined, "G\u1ed9p c\u00e1c m\u1ee5c \u0111\u00e3 ch\u1ecdn");
-  g = win.add("panel", undefined, "Layer \u0111ang ch\u1ecdn"); g.orientation = "row"; g.alignChildren = ["fill", "center"]; g.margins = 10;
+  g = win.add("panel", undefined, "Layer \u0111ang ch\u1ecdn"); g.orientation = "column"; g.alignChildren = ["fill", "top"]; g.margins = 10; g.spacing = 6; i = g; g = i.add("group"); g.alignChildren = ["fill", "center"];
   ui.un = g.add("button", undefined, "Kh\u1eed \u0111en"); ui.lc = g.add("button", undefined, "Loop crossfade"); ui.lp = g.add("button", undefined, "Loop ping-pong");
+  g = i.add("group"); g.alignChildren = ["fill", "center"]; ui.le = g.add("button", undefined, "Loop Echo"); ui.ls = g.add("button", undefined, "Loop Saber");
 
   function fill() {
     var tag = ui.tag.selection.index ? TAGS[ui.tag.selection.index - 1][0] : "", q = ui.q.text.toLowerCase(), k;
@@ -42,7 +43,7 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   }
   function opts(it, D) {
     var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, lp = LOOPS[ui.loop.selection.index][0];
-    if (lp === "auto" || (lp === "native" && !it.nat)) { lp = it.nat ? "native" : "cross"; }
+    if (lp === "auto" || (lp === "native" && !it.nat) || (lp === "saber" && !it.saber)) { lp = it.nat ? "native" : it.saber ? "saber" : "cross"; }
     return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: use ? a.frameRate : 30, D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: ui.text.text || "AE FX" };
   }
   function go(list, name) {
@@ -72,6 +73,24 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
       op.setValuesAtTimes([a, a + X], [100, 0]);
       alert("Loop d\u00e0i " + (Math.round((b - X - a) * 100) / 100) + " gi\u00e2y. \u0110\u1eb7t work area \u0111\u00fang \u0111o\u1ea1n n\u00e0y khi xu\u1ea5t.");
     }, "Loop crossfade");
+  };
+  ui.le.onClick = function () {
+    layers(function (l, c) {                 /* gom layer vào comp riêng, sáng dần rồi tắt dần, Echo cộng bản cách nửa độ dài */
+      var a = l.inPoint, H = (l.outPoint - a) / 2, n = l.name, p = c.layers.precompose([l.index], "echo - " + n, true), k, e, op;
+      for (k = 1; k <= c.numLayers; k++) { if (c.layer(k).source === p) { e = c.layer(k); break; } }
+      op = p.layer(1).property("ADBE Transform Group").property("ADBE Opacity");
+      if (op.numKeys || op.expressionEnabled) { FX.warn.push("Opacity c\u1ee7a layer c\u00f3 key ho\u1eb7c expression, h\u00e3y pre-compose tr\u01b0\u1edbc."); return; }
+      op.setValuesAtTimes([a, a + H, a + 2 * H], [0, 100, 0]); FX.echo(e, H);
+      e.startTime = e.startTime - H; e.inPoint = a; e.outPoint = a + H;
+      alert("Loop d\u00e0i " + (Math.round(H * 100) / 100) + " gi\u00e2y. \u0110\u1eb7t work area \u0111\u00fang \u0111o\u1ea1n n\u00e0y khi xu\u1ea5t.");
+    }, "Loop Echo");
+  };
+  ui.ls.onClick = function () {
+    layers(function (l) {                    /* Mask Evolution quay tròn vòng trong D giây */
+      var fx = l.property("ADBE Effect Parade").property("VIDEOCOPILOT LightSaber"), k, p;
+      if (!fx) { FX.warn.push("Layer " + l.name + " ch\u01b0a c\u00f3 Saber."); return; }
+      for (k = 1; k <= fx.numProperties; k++) { p = fx.property(k); if (p.matchName === "VIDEOCOPILOT LightSaber-0119") { p.expression = "D = " + val(ui.D, 4) + ";  n = 1;\ntime * 360 * n / D"; return; } }
+    }, "Loop Saber");
   };
   ui.lp.onClick = function () {
     layers(function (l, c) {

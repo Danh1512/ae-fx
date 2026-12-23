@@ -21,7 +21,7 @@ function run(name, src, more, after) {
     setValue(v) { if (v === undefined) err(name, n, 'setValue undefined'); chk(v); }, setValuesAtTimes(a, b) { if (a.length !== b.length) err(name, 'keys'); chk(a); }, set expression(s) { evalExpr(s, name + '>' + n); } }; return o; };
   function CompItem() {}
   const mkc = (n, w, h, d, f) => { if (![w, h, d, f].every(Number.isFinite)) err(name, 'comp', n); const c = Object.assign(new CompItem(), { name: n, width: w, height: h, duration: d, frameRate: f, openInViewer() {}, L: [], layer(i) { return c.L[c.L.length - i]; } }); Object.defineProperty(c, 'numLayers', { get: () => c.L.length });
-    const L = nm => { const l = prop(nm); l.name = nm; Object.defineProperty(l, 'index', { get: () => c.L.length - c.L.indexOf(l) }); l.moveToEnd = () => {}; l.sourceRectAtTime = () => ({ left: 0, top: 0, width: 100, height: 50 }); c.L.push(l); return l; };
+    const L = nm => { const l = prop(nm); l.name = nm; Object.defineProperty(l, 'index', { get: () => c.L.length - c.L.indexOf(l) }); l.moveToEnd = l.moveBefore = l.moveAfter = () => {}; l.sourceRectAtTime = () => ({ left: 0, top: 0, width: 100, height: 50 }); c.L.push(l); return l; };
     c.layers = { addSolid(col, nm, w, h) { chk(col); if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 30000) err(name, 'solid', w, h); return L(nm); }, addShape: () => L('shape'), addLight: nm => L(nm), addText: L, add: c2 => L(c2.name) }; return c; };
   const proj = { activeItem: mkc('Main', 1920, 1080, 10, 30), items: { addComp: (n, w, h, p, d, f) => mkc(n, w, h, d, f), addFolder: () => ({}) } };
   const G = { app: { project: proj, beginUndoGroup() {}, endUndoGroup() {} }, CompItem, BlendingMode: { ADD: 1, SCREEN: 2, NORMAL: 3, MULTIPLY: 4 }, MaskMode: { SUBTRACT: 1 }, LightType: { POINT: 1 }, ParagraphJustification: {}, Shape: function () {}, alert: m => warn = m, ...more };
@@ -34,7 +34,7 @@ let n = 0; for (const k in B.out) if (k !== 'AE_FX_Library') { run(k, B.out[k]);
     get selection() { return o._s; }, set selection(i) { o._s = typeof i === 'number' ? o.items[i] : i; } }; return o; };
   run('panel', B.out.AE_FX_Library, { Panel: function () {}, Window: function () { return W('window'); }, $: { colorPicker: () => 255 } }, () => {
     const l = lists[0]; if (l.items.length !== B.FXS.length) err('panel', 'so muc', l.items.length); l._s = l.items.slice(0); btn.forEach(b => { if (b.onClick && !/Loop|Kh\u1eed/.test(b.text)) b.onClick(); }); }); n++; }
-if (!process.argv[3]) B.FXS.forEach(f => ['none', 'pingpong', 'cross'].concat(f.nat ? 'native' : []).forEach(loop => ['unmult', 'add'].forEach(black => { n++; run(f.id + '/' + loop, B.Exporter.job(f.n, [{ fx: f, s: B.defs(f, { loop, sp: .3, sc: 2.3, am: 1.7, sd: 9 }) }], { w: 1080, h: 1920, fps: 24, black, insert: false }, 1.5)); })));
+if (!process.argv[3]) B.FXS.forEach(f => ['none', 'pingpong', 'cross'].concat('echo', f.nat ? 'native' : [], f.need === 'Saber' ? 'saber' : []).forEach(loop => ['unmult', 'add'].forEach(black => { n++; run(f.id + '/' + loop, B.Exporter.job(f.n, [{ fx: f, s: B.defs(f, { loop, sp: .3, sc: 2.3, am: 1.7, sd: 9 }) }], { w: 1080, h: 1920, fps: 24, black, insert: false }, 1.5)); })));
 B.FXS.forEach(f => { const m = Math.max(0, ...[...f.g.matchAll(/ST\((\d+)/g)].map(a => +a[1])); if (m > f.st.length) err(f.id, 'ST', m, '>', f.st.length); f.tags.forEach(t => B.TAGS.some(q => q[0] === t) || err(f.id, t)); });
 console.log(n + ' lan chay gia lap, ' + exprs.size + ' expression, ' + Object.keys(used).length + ' effect');
 if (process.argv[3]) {
