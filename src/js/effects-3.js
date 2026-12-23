@@ -143,76 +143,6 @@ vec2 q=rot(.5)*p;float n=fbm(q*3.+5.,ev(1.));return c+c1*.75*exp(-q.y*q.y*18.)*p
   } },
 
 /* ================= NĂNG LƯỢNG & PHÉP THUẬT ================= */
-{ id: 'mcircle', n: 'Trận pháp', tags: ['magic'], c: ['#ff8a1f', '#fff3c4'], D: 8, nat: true,
-  d: 'Vòng tròn phép với sao sáu cánh và vành ký tự quay ngược nhau. Đặt nghiêng dưới chân nhân vật rất hợp.',
-  ln: 'Mỗi vành quay số vòng nguyên. Sao sáu cánh đối xứng nên quay 1/6 vòng là đã trùng, ở đây cho quay trọn.',
-  st: [['Shape Layer: vòng tròn', 'Stroke mảnh và Stroke đứt đoạn'], ['Hai tam giác đều', 'Polystar kiểu Polygon 3 cạnh, lệch 180° thành sao'], ['Rotation expression', 'Các vành quay ngược chiều'], ['Glow', 'Quầng sáng phép']],
-  g: `vec2 q=p/sc;float w=uS>2.5?turn(1.)*2.*PI:0.,r=length(q),v=0.;
-#define LN(D0,W0) smoothstep(W0,W0*.35,abs(D0))
-#define PG(Q,N,RR) (length(Q)*cos(mod(atan((Q).x,(Q).y)+PI/N,2.*PI/N)-PI/N)-RR*cos(PI/N))
-v+=LN(r-.45,.005)+LN(r-.385,.004)+LN(r-.2,.004)+LN(r-.13,.003);vec2 a=pol(rot(w)*q),a2=pol(rot(-w)*q);float id=floor(a.x*36.);float gl=step(.3,h(vec2(id,floor(r*140.))+3.))*step(.18,fract(a.x*36.))*step(fract(a.x*36.),.82);v+=smoothstep(.027,.024,abs(r-.418))*gl*.85;v+=step(.5,fract(a2.x*24.))*LN(r-.17,.012)*.8;ST(1,v)
-vec2 s=rot(-w)*q;v+=LN(PG(s,3.,.385),.005);v+=LN(PG(-s,3.,.385),.005);for(int i=0;i<6;i++){vec2 o=.385*vec2(sin(float(i)*PI/3.),cos(float(i)*PI/3.));float d=length(s-o);v*=smoothstep(.028,.034,d);v+=LN(d-.032,.004)+smoothstep(.012,.008,d);}ST(2,v) vec2 s2=rot(w)*q;v+=LN(PG(s2,4.,.13),.004);ST(3,v)
-v=min(v,1.);return c2*v*.75+c1*v*.4+c1*am*(.16*exp(-abs(r-.4)*22.)+.12*exp(-r*7.)+.05*smoothstep(.45,.2,r));`,
-  ae: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, T = 360 * L.turn(1), W = 5 * u, s, l, i, a, ru, x, tk = [];
-    FX.solid(c, "Nen den");
-    function ring(r, w, col) { return { size: [2 * r * k, 2 * r * k], stroke: col, width: w }; }
-    FX.shape(c, "Vong tinh", [ring(0.45, W * 1.2, L.c2), ring(0.385, W, L.c2), ring(0.2, W, L.c2), ring(0.13, W * 0.8, L.c2)]);
-    for (i = 0; i < 36; i++) {                                    // ký tự: mỗi ô vài nét ngẫu nhiên
-      a = i * Math.PI / 18; ru = 0.418 * k;
-      for (x = 0; x < 3; x++) { if (L.rnd(i * 3 + x) > 0.3) { tk.push({ rect: true, size: [(8 + 26 * L.rnd(i + x * 50)) * u * L.sc, 7 * u * L.sc], pos: [Math.sin(a) * (ru + (x - 1) * 15 * u * L.sc), -Math.cos(a) * (ru + (x - 1) * 15 * u * L.sc)], rot: i * 10, fill: L.c2, op: 85 }); } }
-    }
-    s = FX.shape(c, "Vanh ky tu", tk); FX.tr(s, { rot: FX.x("time*" + T) });
-    s = FX.shape(c, "Vanh dut", [{ size: [0.34 * k, 0.34 * k], stroke: L.c1, width: 20 * u * L.sc, dash: Math.PI * 0.34 * k / 48 }]); FX.tr(s, { rot: FX.x("time*" + (-T)) });
-    l = [];
-    for (i = 0; i < 6; i++) { a = i * Math.PI / 3; x = [Math.sin(a) * 0.385 * k, -Math.cos(a) * 0.385 * k]; l.push({ size: [0.02 * k, 0.02 * k], fill: L.c2, pos: x }); l.push({ size: [0.064 * k, 0.064 * k], stroke: L.c2, width: W, fill: [0, 0, 0], pos: x }); }
-    l.push({ star: [3, 0.385 * k], stroke: L.c2, width: W }); l.push({ star: [3, 0.385 * k], stroke: L.c2, width: W, rot: 180 });
-    s = FX.shape(c, "Sao sau canh", l); FX.tr(s, { rot: FX.x("time*" + (-T)) }); FX.blend(s, "ADD");
-    s = FX.shape(c, "Hinh vuong trong", [{ star: [4, 0.13 * k], stroke: L.c2, width: W * 0.9 }]); FX.tr(s, { rot: FX.x("time*" + T) });
-    s = FX.solid(c, "Quang nen", L.c1); FX.ellMask(s, L.cx, L.cy, 0.25 * k, 0.25 * k, 0.4 * k); FX.blend(s, "ADD"); FX.tr(s, { op: 14 * L.am });
-    a = FX.adj(c, "Glow"); FX.add(a, "ADBE Glo2", { "Glow Radius": 34 * u, "Glow Intensity": 1.5 * L.am, "Glow Colors": 2, "Color A": L.c2, "Color B": L.c1 });
-  } },
-
-{ id: 'laser', n: 'Chùm laser', tags: ['energy', 'light'], c: ['#ff1f45', '#fff2f2'], D: 2, nat: true,
-  d: 'Tia năng lượng bắn ngang, lõi trắng, sợi điện quấn quanh và chớp lóe ở họng súng.',
-  ln: 'Tia đứng yên, chỉ các sợi quấn đổi hình bằng Evolution có cycle.',
-  st: [['Shape Layer', 'Lõi trắng và quầng màu'], ['Turbulent Displace', 'Ba sợi mảnh rung quanh lõi'], ['Lóe đầu tia', 'Elip mờ nhấp nháy theo bước 15 fps'], ['Glow', 'Quầng rộng']],
-  g: `vec2 q=p/sc;float x=q.x+.68/sc,m=smoothstep(0.,.03,x),j=.85+.15*h(vec2(stp(15.),2.));float d=abs(q.y);float v=smoothstep(.026*am,.012*am,d)*m;ST(1,c2*v+c1*m*.018/(d+.03)) vec3 c=c2*v+c1*m*j*(.02*am/(d+.018)-.02);
-for(int i=0;i<3;i++){float f=float(i);PX=1e4;float n=(fbm(vec2(q.x*(5.+3.*f)+f*9.,f*5.),ev(5.)+f)-.5)*.3;float e=abs(q.y-n*smoothstep(0.,.4,x));c+=(c2*smoothstep(.004,.001,e)*.8+c1*.0022/(e+.004))*m;}ST(2,c) vec2 o=vec2(x,q.y);float r=length(o);c+=j*(c2*exp(-r*r*260.)*1.6+c1*exp(-r*9.)*.9+c2*exp(-abs(o.x)*160.)*exp(-d*9.)*.7);ST(3,c) return c;`,
-  ae: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, x0 = L.cx - 0.68 * 1080 * u, W = L.w * 1.3, st = L.step(15), i, s, a;
-    FX.solid(c, "Nen den");
-    s = FX.shape(c, "Quang mau", [{ rect: true, size: [W, 0.11 * k * L.am], fill: L.c1 }]); FX.tr(s, { pos: [x0 + W / 2, L.cy], op: FX.x("seedRandom(" + st + "+3,true); random(60,80)") }); FX.blur(s, 40 * u);
-    for (i = 0; i < 3; i++) {
-      s = FX.shape(c, "Soi dien " + (i + 1), [{ rect: true, size: [W, 5 * u], fill: L.c2 }]); FX.tr(s, { pos: [x0 + W / 2, L.cy], op: 85 }); FX.blend(s, "ADD");
-      FX.add(s, "ADBE Turbulent Displace", FX.cycle({ "Displacement": 1, "Amount": 95 + 25 * i, "Size": (110 - 22 * i) * u * L.sc, "Complexity": 4, "Random Seed": L.seed + 13 * i }, L, 5));
-    }
-    s = FX.shape(c, "Loi", [{ rect: true, size: [W, 0.042 * k * L.am], fill: L.c2, round: 0.02 * k }]); FX.tr(s, { pos: [x0 + W / 2, L.cy] }); FX.blur(s, 5 * u); FX.blend(s, "ADD");
-    s = FX.shape(c, "Loe dau tia", [{ size: [0.13 * k, 0.13 * k], fill: L.c2 }, { size: [0.03 * k, 0.5 * k], fill: L.c2, op: 70 }, { size: [0.34 * k, 0.34 * k], fill: L.c1, op: 55 }]); FX.blur(s, 26 * u); FX.blend(s, "ADD");
-    FX.tr(s, { pos: [x0, L.cy], scale: FX.x("seedRandom(" + st + "+9,true); k=random(88,112); [k,k]") });
-    a = FX.adj(c, "Glow"); FX.add(a, "ADBE Glo2", { "Glow Radius": 55 * u, "Glow Intensity": 1.1 * L.am, "Glow Colors": 2, "Color A": L.c2, "Color B": L.c1 });
-  } },
-
-{ id: 'charge', n: 'Tụ năng lượng', tags: ['energy'], c: ['#27b8ff', '#ffffff'], D: 2, nat: true,
-  d: 'Các vệt sáng hút về tâm, lõi phập phồng to dần. Đặt trước khi tung chiêu.',
-  ln: 'Mỗi vệt đi trọn từ ngoài vào tâm một số lượt nguyên trong D giây, lệch pha nhau.',
-  st: [['Shape Layer ×44', 'Vệt mảnh hướng về tâm'], ['Position và Size expression', 'Bay vào nhanh dần, ngắn dần'], ['Lõi sáng', 'Elip mờ phập phồng theo sin'], ['Glow', 'Quầng xanh']],
-  g: `vec3 c=vec3(0.);for(int i=0;i<44;i++){float f=float(i)+1.;float k=1.+floor(h(vec2(f,4.))*2.);float u=uS>1.5?fract(turn(1.)*k+h(vec2(f,3.))):h(vec2(f,3.));vec2 q=rot((f+h(vec2(f,1.)))*.1428*PI/3.142*3.1416)*p/sc;float r=.72*(1.-u*u)*(.6+.4*h(vec2(f,2.)))+.035,l=(.05+.13*(1.-u))*am;float y=q.y-r;float d=length(vec2(q.x,y-clamp(y,0.,l)));float w=.0022+.0028*h(vec2(f,7.));float a=smoothstep(0.,.25,u)*smoothstep(1.,.93,u);c+=(mix(c1,c2,u)*smoothstep(w,w*.3,d)+c1*.0011/(d+.006)*smoothstep(.06,0.,d))*a;}ST(1,c) ST(2,c)
-float r=length(p)/sc,b=1.+.18*sin(turn(4.)*6.283);c+=c2*exp(-r*r*900./b)*1.4+c1*exp(-r*13./b)*1.1*am;ST(3,c) return c;`,
-  ae: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, i, U, a, m, w, list = [], s, P;
-    FX.solid(c, "Nen den");
-    for (i = 1; i <= 44; i++) {
-      U = FX.u(L, 1 + Math.floor(L.rnd(i) * 2), L.rnd(i + 50)); a = (i + L.rnd(i + 100)) * 0.1428 * Math.PI; m = (0.6 + 0.4 * L.rnd(i + 150)) * 0.72 * k; w = (5 + 6 * L.rnd(i + 200)) * u;
-      P = U + "l=(0.05+0.13*(1-u))*" + (k * L.am) + "; ";
-      list.push({ rect: true, round: w, size: FX.x(P + "[" + w + ",l]"), pos: FX.x(P + "r=" + m + "*(1-u*u)+" + (0.035 * k) + "+l/2; [" + Math.sin(a) + "*r," + (-Math.cos(a)) + "*r]"), rot: a * 180 / Math.PI, fill: i % 3 ? L.c1 : L.c2, op: FX.x(U + "100*Math.min(1,u*4)*Math.min(1,(1-u)*14)") });
-    }
-    FX.shape(c, "Vet hut vao", list);
-    s = FX.shape(c, "Loi", [{ size: [0.075 * k, 0.075 * k], fill: L.c2 }, { size: [0.2 * k, 0.2 * k], fill: L.c1, op: 70 }]); FX.blur(s, 24 * u); FX.blend(s, "ADD");
-    FX.tr(s, { scale: FX.x("k=100+16*Math.sin(time*" + (2 * Math.PI * L.turn(4)) + "); [k,k]") });
-    a = FX.adj(c, "Glow"); FX.add(a, "ADBE Glo2", { "Glow Radius": 40 * u, "Glow Intensity": 1.4 * L.am, "Glow Colors": 2, "Color A": L.c2, "Color B": L.c1 });
-  } },
-
 { id: 'sparkle', n: 'Lấp lánh', tags: ['coin', 'magic'], c: ['#ffc23d', '#ffffff'], D: 4, nat: true,
   d: 'Sao bốn cánh lóe lên rồi tắt rải rác. Phủ lên trang sức, sản phẩm, phép thuật.',
   ln: 'Mỗi sao lóe một số lần nguyên trong D giây, lúc bắt đầu và kết thúc đều tắt.',
@@ -229,38 +159,5 @@ float r=length(p)/sc,b=1.+.18*sin(turn(4.)*6.283);c+=c2*exp(-r*r*900./b)*1.4+c1*
     FX.add(s, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 60 * u, "Glow Intensity": 0.8 * L.am, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
   } },
 
-{ id: 'crack', n: 'Vết nứt phát sáng', tags: ['energy'], c: ['#ff4d14', '#ffe9b0'], D: 4, nat: true,
-  d: 'Mặt đất nứt toác từ tâm, ánh sáng lọt lên qua khe. Đặt nghiêng dưới chân hoặc chồng lên tường.',
-  ln: 'Độ lan đi ra rồi rút về theo cos. Chọn "Không loop" để nứt một chiều.',
-  st: [['Cell Pattern', 'Static Plates: các mảng vỡ'], ['Find Edges + Threshold', 'Lấy đường nứt'], ['Ramp tròn (Multiply)', 'Bán kính lớn dần theo expression'], ['Tritone + Glow', 'Ánh sáng lọt qua khe']],
-  g: `vec2 q=p/sc;q=dsp(q,.12,.022,.5);float e;float d=vor(q*5.,0.,e);ST(1,1.-d) float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float l=smoothstep(.05,.015,e);ST(2,l) float n=fbm3(p/sc*5.,.5),r=length(p)/sc,w=clamp(k*1.35-r*1.05+(n-.5)*.35,0.,1.);float o=smoothstep(0.,.5,w);l=smoothstep(.11*o*am+.001,.03*o,e)*smoothstep(0.,.05,w);ST(3,l) float f=.85+.15*sin(turn(3.)*6.283+n*9.);
-return tri(l*(.55+.5*o))*1.1*f+c1*exp(-e*9.)*o*.75*f*am;`,
-  ae: function (c, L) {
-    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = FX.solid(c, "Duong nut"), m, a;
-    FX.add(s, "ADBE Cell Pattern", { "Cell Pattern": 3, "ADBE Cell Pattern-0003": 100, "Size": 115 * L.sc * u, "Disperse": 1, "Random Seed": L.seed, "Evolution": 40 * L.seed });
-    FX.add(s, "ADBE Find Edges", { "Invert": 1 }); FX.threshold(s, 0.06); FX.blur(s, 3 * u * L.am); FX.add(s, "ADBE Easy Levels2", { "Input White": 0.55 });
-    FX.add(s, "ADBE Turbulent Displace", { "Amount": 32, "Size": 45 * u, "Complexity": 4, "Random Seed": L.seed });
-    m = FX.blend(FX.solid(c, "Lan tu tam"), "MULTIPLY"); FX.ramp(m, [L.cx, L.cy], [1, 1, 1], FX.x("[" + L.cx + "+Math.max(1," + k + "*" + (1250 * u * L.sc) + ")," + L.cy + "]"), [0, 0, 0], true);
-    FX.displace(m, L, 60, 120, 1);
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 22, 26 * u, 1.3 * L.am); FX.glow(a, 30, 90 * u, 0.7 * L.am);
-  } },
-
 /* ================= ÁNH SÁNG ================= */
-{ id: 'spot', n: 'Đèn sân khấu', tags: ['light', 'win'], c: ['#5a4bff', '#ff8fd8'], D: 6, nat: true,
-  d: 'Các luồng đèn chiếu từ trên xuống, quét qua lại như sân khấu ca nhạc.',
-  ln: 'Góc quét đi theo sin với số vòng nguyên.',
-  st: [['Shape Layer ×6', 'Tam giác dài vẽ bằng Path, tâm xoay ở bóng đèn'], ['Rotation expression', 'Quét theo sin, mỗi đèn một pha'], ['Fast Box Blur', 'Mềm mép luồng sáng'], ['Ramp (Multiply)', 'Yếu dần xuống dưới']],
-  g: `vec3 c=vec3(0.);float w=turn(1.)*2.*PI;for(int i=0;i<6;i++){float f=float(i);vec2 o=vec2(-.75+.3*f,.56);float a=uS>1.5?.52*sin(w*(1.+mod(f,2.))+f*1.9):.1*(f-2.5);vec2 q=rot(a)*(p-o);float y=-q.y;float x=abs(q.x)/(.012+y*.13*sc);float s=uS>2.5?0.:.85;float v=smoothstep(1.,s,x)*step(0.,y);if(uS>2.5)v*=v;if(uS>3.5)v*=exp(-y*1.5)*1.25;c+=mix(c1,c2,mod(f,2.))*v*.75*am;c+=c2*.0016/(dot(q,q)+.0016)*.5*step(3.5,uS);}ST(1,c) ST(2,c) ST(3,c) return c*(.85+.3*fbm3(p*3.,ev(1.)));`,
-  ae: function (c, L) {
-    var u = L.u, k = 1080 * u, i, s, m, w = 2 * Math.PI * L.turn(1), H = Math.sqrt(L.w * L.w + L.h * L.h) * 1.1;
-    FX.solid(c, "Nen den");
-    for (i = 0; i < 6; i++) {
-      s = FX.shape(c, "Den " + (i + 1), [{ path: [[-0.012 * k, 0], [0.012 * k, 0], [0.13 * H * L.sc, H], [-0.13 * H * L.sc, H]], fill: i % 2 ? L.c2 : L.c1 }]);
-      FX.blur(s, 26 * u); FX.blend(s, "ADD");
-      FX.tr(s, { pos: [L.cx + (-0.75 + 0.3 * i) / 0.889 * L.w / 2, L.cy - 0.56 * k], rot: FX.x("30*Math.sin(time*" + (w * (1 + i % 2)) + "+" + (i * 1.9) + ")"), op: Math.min(100, 62 * L.am) });
-    }
-    m = FX.blend(FX.solid(c, "Yeu dan xuong duoi"), "MULTIPLY"); FX.ramp(m, [L.cx, 0], [1, 1, 1], [L.cx, L.h * 1.15], [0.12, 0.12, 0.12]);
-    FX.glow(FX.adj(c, "Glow"), 60, 60 * u, 0.5);
-  } }
-
 );

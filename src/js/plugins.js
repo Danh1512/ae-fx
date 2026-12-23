@@ -29,7 +29,6 @@ var PLUGS = [
 /* Kiểu dựng của Video Copilot làm lại bằng effect có sẵn */
 var VCWAYS = [
   ['shock', 'Vòng tròn nở nhanh rồi chậm dần, kèm một lớp Displacement bẻ cong nền.'],
-  ['laser', 'Solid kéo dài làm lõi, sợi quấn quanh bằng Turbulent Displace, chồng nhiều lớp Glow.'],
   ['burn', 'Fractal Noise làm mặt nạ cháy lan, viền than hồng lấy từ mép của mặt nạ.']
 ];
 var PLUGSRC = [

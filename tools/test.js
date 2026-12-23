@@ -55,7 +55,8 @@ B.FXS.forEach(f => { const m = Math.max(0, ...[...f.g.matchAll(/ST\((\d+)/g)].ma
 { const has = i => B.FXS.some(f => f.id === i), S = ['app', 'plugins'].map(k => fs.readFileSync(path.join(__dirname, '../src/js', k + '.js'), 'utf8')).join('\n');
   B.FXS.forEach(f => { if (f.alt && !has(f.alt)) err(f.id, 'alt', f.alt); });
   for (const m of S.matchAll(/#\/fx\/([a-z]+)|byId\.([a-z]+)/g)) if (!has(m[1] || m[2])) err('link toi hieu ung khong co:', m[0]);
-  for (const m of S.matchAll(/ids: \[([^\]]*)\]/g)) (m[1].match(/[a-z]+/g) || []).forEach(i => has(i) || err('plugins ids', i)); }
+  for (const m of S.matchAll(/ids: \[([^\]]*)\]/g)) (m[1].match(/[a-z]+/g) || []).forEach(i => has(i) || err('plugins ids', i));
+  for (const m of (S.split('VCWAYS = [')[1] || '').split('];')[0].matchAll(/\['([a-z]+)'/g)) if (!has(m[1])) err('VCWAYS', m[1]); }
 console.log(n + ' lan chay gia lap, ' + exprs.size + ' expression, ' + Object.keys(used).length + ' effect');
 if (process.argv[3]) {
   const files = []; (function w(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? w(p) : /\.aex$/i.test(e.name) && files.push(p); } })(process.argv[3]);

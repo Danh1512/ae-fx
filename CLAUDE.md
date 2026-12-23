@@ -2,7 +2,7 @@
 
 Trang web tĩnh mô phỏng hiệu ứng After Effects bằng WebGL, mỗi hiệu ứng xuất ra một file `.jsx` dựng lại nó trong AE.
 Thư viện phục vụ **game slot**: khung sáng, thắng lớn, light sweep, lửa, Saber.
-Đã bỏ theo ý người dùng, đừng thêm lại: nền chung chung (sọc TV, kính vạn hoa), thời tiết và nền trời (mưa, mây, sương mù, vân nước, cánh hoa, bokeh, bay xuyên sao), khói bốc, xu, điện, khung lửa, reel quay mờ, symbol trúng thưởng, đường thắng, vòng quay, symbol rơi, nút spin, số tiền chạy, bóng đèn viền, pháo hoa, chữ cháy / tan bụi / vỡ kính / nhảy từng ký tự / tỏa tia Shine / viền chạy đèn.
+Đã bỏ theo ý người dùng, đừng thêm lại: nền chung chung (sọc TV, kính vạn hoa), thời tiết và nền trời (mưa, mây, sương mù, vân nước, cánh hoa, bokeh, bay xuyên sao), khói bốc, xu, điện, khung lửa, reel quay mờ, symbol trúng thưởng, đường thắng, vòng quay, symbol rơi, nút spin, số tiền chạy, bóng đèn viền, pháo hoa, đèn sân khấu, vết nứt, trận pháp, chùm laser, tụ năng lượng, chữ thắng đập xuống, chữ cháy / tan bụi / vỡ kính / nhảy từng ký tự / tỏa tia Shine / viền chạy đèn.
 Trả lời người dùng bằng tiếng Việt, ngắn gọn. Chữ trên web cũng là tiếng Việt.
 
 Web chạy bằng GitHub Pages từ nhánh `main`, thư mục gốc: https://danh1512.github.io/ae-fx/

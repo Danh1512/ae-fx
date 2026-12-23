@@ -1,36 +1,6 @@
-/* Đợt 5: chữ thắng và các khoảnh khắc của máy slot */
+/* Đợt 5: các khoảnh khắc của máy slot */
 
 FXS.push(
-{ id: 'wintext', n: 'Chữ thắng đập xuống', tags: ['win', 'text', 'light'], c: ['#e0620c', '#ffe27a'], D: 3, nat: true, alpha: true, txt: true, hit: true, gold: 'logo', say: 'BIG WIN',
-  d: 'Chữ vàng khối nổi phóng từ ngoài vào, đập xuống rung màn hình, toé lửa, loé trắng rồi có vệt sáng quét qua. Dùng cho Big Win, Mega Win, Free Spin.',
-  ln: 'Chữ thu nhỏ biến mất ở cuối chu kỳ, frame đầu và frame cuối đều trống. Muốn giữ chữ lại thì đặt freeze ở khoảng giữa.',
-  st: [['Chữ vàng', 'Bốn lớp chữ: viền tối, vành vàng, rãnh tối, mặt chữ. Ramp + Bevel Alpha'], ['Scale expression', 'Từ 320% đập về 100%, nảy tắt dần, cuối chu kỳ thu về 0'], ['Light sweep', 'Vệt trắng quét qua lúc chữ đứng yên'], ['Loé, vòng xung, tia lửa', 'Bật đúng lúc chữ chạm, tắt trong nửa giây']],
-  g: `float a=t*(.6+.4*sp),k=a-.2,z=D-t,s=k<0.?mix(3.2,1.,(a/.2)*(a/.2)):1.+.13*exp(-k*7.)*sin(k*30.+1.6)*am+.012*sin(k*5.)*step(0.,k);s*=z<.25?max(.001,z/.25*(1.+1.6*(1.-z/.25))):1.;if(uS>.5&&uS<1.5){s=1.;k=1.;a=1.;}float dk=k<0.?0.:exp(-k*9.)*am;
-vec2 e=p/sc,q=(e-vec2(sin(k*71.),cos(k*57.))*.016*dk)/s;float op=clamp(a/.12,0.,1.);float A0=tx(q).r*op;vec3 c=pic(q)*op;A=A0;ST(2,c)
-float H=min(uIh,.32),x=mix(-1.,1.,clamp((t/D-.36)/.3,0.,1.))*(uTi.y*.5+H*.92);c=mix(c,mix(c2,vec3(1.),.85),swp(q,x,H)*op);ST(3,c)
-if(k>=0.){c=mix(c,vec3(1.)*A0,exp(-k*11.));vec3 g=(c1*tx(q).b*.55+c2*tx(q).g*.35)*(1.-A0)*(exp(-k*3.)*1.6+.16*step(.25,z))*am;
-vec2 v=e*vec2(1.,1.55);float r=length(v),R0=.25+.95*(1.-exp(-k*5.)),f=exp(-k*5.5);g+=(c2*smoothstep(.05*f+.004,0.,abs(r-R0))+c1*exp(-abs(r-R0)*14.)*.5)*f*(1.-A0);
-for(int i=0;i<30;i++){float n=float(i)+1.,b=6.2832*(n+h(vec2(n,2.))*.8)/30.,l=(.45+.5*h(vec2(n,3.)))*(1.-exp(-k*5.))*(.6+.4*am);vec2 d=vec2(cos(b),sin(b)*.62),o=vec2(d.x*uTi.y*.42,d.y*uIh*.5)+d*l-vec2(0.,.35*k*k);d=normalize(d*exp(-k*5.)*3.-vec2(0.,.7*k));vec2 w=e-o;float y=dot(w,d),x1=abs(w.x*d.y-w.y*d.x);g+=mix(c1,c2,.7)*smoothstep(.0065,.001,x1)*smoothstep(-.06,0.,y)*smoothstep(.006,0.,y)*clamp(1.4-k*1.7,0.,1.);}c+=g;}return c;`,
-  ae: function (c, L) {
-    var k = 1080 * L.u * L.sc, G = FX.comp("Logo", L, L.dur), B = FX.logo(G, L.text, 394 * L.u * L.sc, L), W = FX.comp("Logo + vet sang", L, L.dur), a = W.layers.add(G), H = Math.min(B.h, 0.32 * k), X = B.w / 2 + 0.92 * H, s, m, i, b, g, l = [],
-      U = "a=time*" + (0.6 + 0.4 * L.sp) + "; k=a-0.2; z=" + L.D + "-time; ", S = U + "s=k<0?3.2-2.2*Math.pow(a/0.2,2):1+" + (0.13 * L.am) + "*Math.exp(-k*7)*Math.sin(k*30+1.6)+0.012*Math.sin(k*5); if(z<0.25){s*=Math.max(0.001,z/0.25*(1+1.6*(1-z/0.25)))}; ",
-      P = FX.x(U + "d=k<0?0:Math.exp(-k*9)*" + (0.016 * L.am * k) + "; [" + L.cx + "+Math.sin(k*71)*d," + L.cy + "-Math.cos(k*57)*d]"), Z = FX.x(S + "[s*100,s*100]"), C = [(3 * L.c1[0] + 7 * L.c2[0]) / 10, (3 * L.c1[1] + 7 * L.c2[1]) / 10, (3 * L.c1[2] + 7 * L.c2[2]) / 10];
-    FX.sweep(W, a, L, H, "u=clamp((time/" + L.D + "-0.36)/0.3,0,1); [(u*2-1)*" + X + ",0]", [0.85 + 0.15 * L.c2[0], 0.85 + 0.15 * L.c2[1], 0.85 + 0.15 * L.c2[2]]);
-    for (i = 0; i < 2; i++) {
-      s = FX.shape(c, i ? "Vong xung" : "Quang vong xung", [{ size: FX.x(U + "r=k<0?0:(0.25+0.95*(1-Math.exp(-k*5)))*" + (2 * k) + "; [r,r/1.55]"), stroke: i ? C : L.c1, width: FX.x(U + "k<0?0:" + ((i ? 0.022 : 0.09) * k) + "*Math.exp(-k*5.5)+" + ((i ? 3 : 10) * L.u)) }]);
-      FX.blur(s, (i ? 3 : 34) * L.u); FX.tr(s, { op: FX.x(U + "k<0?0:" + Math.min(100, i ? 100 : 100 * L.am) + "*Math.exp(-k*" + (i ? 5.5 : 4) + ")") }); FX.blend(s, "ADD");
-    }
-    for (i = 1; i <= 30; i++) {
-      b = 2 * Math.PI * (i + L.rnd(i) * 0.8) / 30; g = (0.45 + 0.5 * L.rnd(i + 40)) * (0.6 + 0.4 * L.am) * k;
-      l.push({ rect: true, size: [0.055 * k, 0.009 * k], round: 9, fill: C, pos: FX.x(U + "k=Math.max(0,k); e=1-Math.exp(-k*5); [" + (Math.cos(b) * B.w * 0.42) + "+e*" + (g * Math.cos(b)) + "," + (-Math.sin(b) * 0.62 * B.h * 0.5) + "-e*" + (g * Math.sin(b) * 0.62) + "+" + (0.35 * k) + "*k*k]"),
-        rot: FX.x(U + "k=Math.max(0,k); f=Math.exp(-k*5)*3; radiansToDegrees(Math.atan2(" + (-Math.sin(b) * 0.62) + "*f+0.7*k," + Math.cos(b) + "*f))") });
-    }
-    s = FX.shape(c, "Tia lua", l); FX.tr(s, { op: FX.x(U + "k<0?0:100*clamp(1.4-k*1.7,0,1)") }); FX.glow(s, 40, 30 * L.u, 0.8 * L.am);
-    s = c.layers.add(G); s.name = "Quang sau chu"; FX.add(s, "ADBE Fill", { "Color": L.c1 }); FX.blur(s, 34 * L.u); FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "k<0?0:Math.min(100," + (100 * L.am) + "*(Math.exp(-k*3)+0.18))") });
-    s = c.layers.add(W); s.name = "Chu"; FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "100*clamp(a/0.12,0,1)") });
-    s = c.layers.add(G); s.name = "Loe trang"; FX.add(s, "ADBE Fill", { "Color": [1, 1, 1] }); FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "k<0?0:100*Math.exp(-k*11)") });
-  } },
-
 { id: 'anticip', n: 'Reel hồi hộp', tags: ['frame', 'energy', 'light', 'win'], c: ['#ff5a1f', '#ffe48a'], D: 2, nat: true,
   d: 'Cột reel cuối chờ scatter: khung phập phồng như nhịp tim, vệt sáng phóng dọc lên và hai đốm chạy dọc mép. Đặt đè lên cột reel đang quay.',
   ln: 'Vệt sáng, đốm chạy và nhịp phập phồng đều có số lượt nguyên trong chu kỳ.',

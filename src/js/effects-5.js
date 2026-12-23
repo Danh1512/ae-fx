@@ -2,7 +2,7 @@
    FX.plug ghi tham số bằng 4 số cuối của matchName (tên hiển thị của Saber/Trapcode bị trùng nhau). */
 FXS.push(
 /* ================= SABER ================= */
-{ id: 'sabersword', n: 'Kiếm ánh sáng Saber', tags: ['plug', 'energy'], need: 'Saber', alt: 'laser', c: ['#1f7bff', '#aeb6c2'], D: 4, nat: true,
+{ id: 'sabersword', n: 'Kiếm ánh sáng Saber', tags: ['plug', 'energy'], need: 'Saber', alt: 'flare', c: ['#1f7bff', '#aeb6c2'], D: 4, nat: true,
   d: 'Lưỡi kiếm bật lên từ chuôi, vung qua lại rồi thu về. Màu 1 là màu quầng, màu 2 là chuôi.',
   ln: 'Kiếm tắt hẳn ở đầu và cuối chu kỳ, góc vung chạy theo một vòng sin.',
   st: [['Saber', 'Core Type: Saber, hai điểm Core Start và Core End'], ['Glow Intensity + Glow Spread', 'Quầng màu quanh lõi trắng'], ['Expression cho Core End', 'Bật lên, vung, thu về'], ['Shape Layer', 'Chuôi kiếm xoay cùng góc']],
