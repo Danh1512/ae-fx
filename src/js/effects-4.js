@@ -5,9 +5,9 @@ FXS.push(
   d: 'Chữ chrome kiểu thập niên 80: nửa trên phản chiếu trời, nửa dưới phản chiếu đất, có vệt sáng lướt qua.',
   ln: 'Vệt sáng lướt trọn một lượt rồi nghỉ ngoài khung chữ.',
   st: [['Text + Ramp', 'Nửa trên: màu trời tới trắng'], ['Bản sao + Linear Wipe', 'Nửa dưới: nâu đậm tới màu đất'], ['Bevel Alpha', 'Vát cạnh sáng'], ['CC Light Sweep', 'Vệt sáng lướt']],
-  g: `vec2 q=p/sc;vec3 m=tx(q);float a=m.r;A=a;float y=clamp(q.y/.2+.5,0.,1.);if(uS>2.5||uS<.5)y=clamp(y+(m.g-.6)*.16,0.,1.);vec3 sk=mix(vec3(1.),mix(c1,c1*.35,smoothstep(.75,1.,y)),smoothstep(.5,.8,y)),gr=mix(c2,mix(c2*.16,vec3(.05),.4),smoothstep(.05,.5,y));ST(1,sk*a) vec3 c=y>.5?sk:gr;ST(2,c*a) float e=1.-smoothstep(.55,.95,tx(q+vec2(.004,-.006)).g);float b=a-tx(q+vec2(-.005,.007)).r;c=mix(c,vec3(1.),clamp(b,0.,1.)*.85);c*=1.-.55*clamp(a-tx(q+vec2(.005,-.007)).r,0.,1.);ST(3,c*a) float x=q.x+q.y*.45-mix(-1.4,1.4,fract(turn(1.)));c+=exp(-x*x*220.)*.9*am;return min(c,1.2)*a;`,
+  g: `vec2 q=p/sc;vec3 m=tx(q);float a=m.r;A=a;float y=clamp(q.y/uIh+.5,0.,1.);if(uS>2.5||uS<.5)y=clamp(y+(m.g-.6)*.16,0.,1.);vec3 sk=mix(vec3(1.),mix(c1,c1*.35,smoothstep(.75,1.,y)),smoothstep(.5,.8,y)),gr=mix(c2,mix(c2*.16,vec3(.05),.4),smoothstep(.05,.5,y));ST(1,sk*a) vec3 c=y>.5?sk:gr;ST(2,c*a) float e=1.-smoothstep(.55,.95,tx(q+vec2(.004,-.006)).g);float b=a-tx(q+vec2(-.005,.007)).r;c=mix(c,vec3(1.),clamp(b,0.,1.)*.85);c*=1.-.55*clamp(a-tx(q+vec2(.005,-.007)).r,0.,1.);ST(3,c*a) float x=q.x+q.y*.45-mix(-1.4,1.4,fract(turn(1.)));c+=exp(-x*x*220.)*.9*am;return min(c,1.2)*a;`,
   ae: function (c, L) {
-    var u = L.u, s = 250 * u * L.sc, h = s * 0.37, n = FX.comp("Chu hai nua", L, c.duration), t = FX.text(n, L.text, s, [1, 1, 1]), b, l, d = [L.c2[0] * 0.13 + 0.02, L.c2[1] * 0.13 + 0.02, L.c2[2] * 0.13 + 0.02];
+    var u = L.u, s = 250 * u * L.sc, h = FX.pic ? L.ph / 2 : s * 0.37, n = FX.comp("Chu hai nua", L, c.duration), t = FX.text(n, L.text, s, [1, 1, 1]), b, l, d = [L.c2[0] * 0.13 + 0.02, L.c2[1] * 0.13 + 0.02, L.c2[2] * 0.13 + 0.02];
     t.name = "Nua troi"; FX.ramp(t, [L.cx, L.cy], [1, 1, 1], [L.cx, L.cy - h], [L.c1[0] * 0.6, L.c1[1] * 0.6, L.c1[2] * 0.6]);
     b = FX.text(n, L.text, s, [1, 1, 1]); b.name = "Nua dat"; FX.ramp(b, [L.cx, L.cy], d, [L.cx, L.cy + h], L.c2);
     FX.add(b, "ADBE Linear Wipe", { "Transition Completion": 50, "Wipe Angle": 180, "Feather": 0 });
@@ -20,11 +20,11 @@ FXS.push(
   d: 'Từng chữ cái nảy lên lần lượt như sóng, có bóng khối phía sau. Vui, hợp phụ đề và tiêu đề.',
   ln: 'Mỗi ký tự nảy một số lần nguyên trong D giây, lệch pha theo thứ tự.',
   st: [['Text Animator: Position', 'Khoảng nảy lên'], ['Expression Selector', 'Amount theo textIndex và thời gian'], ['Bản sao màu phụ', 'Lệch xuống tạo khối']],
-  g: `vec2 q=p/sc;vec3 c=vec3(0.);A=0.;float w=turn(2.)*2.*PI,n=uTi.x;for(int j=4;j>-1;j--)for(int i=0;i<31;i++){if(float(i)>=n)break;float x0=uTc[i]-uTi.y*.5,x1=uTc[i+1]-uTi.y*.5;float f=float(j);vec2 k=q+vec2(-.0035,.0045)*f;if(k.x<x0||k.x>x1)continue;if(uS>1.5||uS<.5)k.y-=.13*am*pow(max(sin(w-float(i)*.7),0.),1.5);float a=tx(k).r;if(uS>.5&&uS<2.5&&j>0)a=0.;c=mix(c,j>0?c2*(j>2?.75:.9):c1,a);A=max(A,a);}ST(1,c) ST(2,c) return c;`.replace('for(int j=4;j>-1;j--)', 'for(int jj=0;jj<5;jj++)').replace(/\bj>/g, '4-jj>').replace('float(j)', 'float(4-jj)'),
+  g: `vec2 q=p/sc;vec3 c=vec3(0.);A=0.;float w=turn(2.)*2.*PI,n=uTi.x;for(int j=4;j>-1;j--)for(int i=0;i<31;i++){if(float(i)>=n)break;float x0=uTc[i]-uTi.y*.5,x1=uTc[i+1]-uTi.y*.5;float f=float(j);vec2 k=q+vec2(-.0035,.0045)*f;if(k.x<x0||k.x>x1)continue;if(uS>1.5||uS<.5)k.y-=.13*am*pow(max(sin(w-float(i)*.7),0.),1.5);float a=tx(k).r;if(uS>.5&&uS<2.5&&j>0)a=0.;c=mix(c,j>0?c2*(j>2?.75:.9):own(k,c1),a);A=max(A,a);}ST(1,c) ST(2,c) return c;`.replace('for(int j=4;j>-1;j--)', 'for(int jj=0;jj<5;jj++)').replace(/\bj>/g, '4-jj>').replace('float(j)', 'float(4-jj)'),
   ae: function (c, L) {
     var u = L.u, i, t, e = "100*Math.pow(Math.max(0,Math.sin(time*" + (2 * Math.PI * L.turn(2)) + "-(textIndex-1)*0.7)),1.5)";
     for (i = 4; i >= 0; i--) {
-      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1);
+      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1, !i);
       t.name = i ? "Khoi " + i : "Chu chinh"; FX.hop(t, [0, -140 * u * L.am * L.sc], e);
       FX.tr(t, { pos: [L.cx + 3.8 * u * i * L.sc, L.cy + 4.9 * u * i * L.sc] });
     }
@@ -34,12 +34,12 @@ FXS.push(
   d: 'Chữ rã thành hạt bụi từ trái sang phải, bụi bị gió cuốn bay đi.',
   ln: 'Tan rồi tụ lại theo cos. Chọn "Không loop" để chỉ tan một chiều.',
   st: [['Text + Linear Wipe', 'Phần chữ còn nguyên'], ['Bản sao trong dải hẹp', 'Hai Linear Wipe chỉ giữ vùng đang tan'], ['Scatter + Turbulent Displace', 'Rã thành hạt và cuốn theo gió']],
-  g: `vec2 q=p/sc;float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float n=fbm(q*4.,.5);float W=uTi.y*.5+.15;float f=(k*1.55-.12)*2.*W-W;float d=clamp((f-q.x+(n-.5)*.3)/.55,0.,1.);float a=tx(q).r*step(d,.001+.12*h(floor(q*260.)));A=a;ST(1,c1*a) vec3 c=c1*a;float b=0.;for(int i=1;i<9;i++){float e=float(i)/9.;vec2 o=vec2(.42*e*e,.2*e*e)*am+.16*e*(vec2(fbm(q*3.+7.,.5),fbm(q*3.+31.,.5))-.5);vec2 s=q-o;vec2 g=floor(s*240.);float D2=clamp((f-s.x+(fbm3(s*4.,.5)-.5)*.3)/.55,0.,1.);b+=tx(s).r*step(abs(D2-e),.07)*step(.35+.6*e,h(g+float(i)))*(1.-e);}b=min(b,1.);A=max(a,b);ST(2,mix(c,c2,b*(1.-a))) return mix(c1*a,mix(c1,c2,.6)*b,step(a,.01));`,
+  g: `vec2 q=p/sc;float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float n=fbm(q*4.,.5);float W=uTi.y*.5+.15;float f=(k*1.55-.12)*2.*W-W;float d=clamp((f-q.x+(n-.5)*.3)/.55,0.,1.);float a=tx(q).r*step(d,.001+.12*h(floor(q*260.)));A=a;vec3 F=own(q,c1);ST(1,F*a) vec3 c=F*a,bc=vec3(0.);float b=0.;for(int i=1;i<9;i++){float e=float(i)/9.;vec2 o=vec2(.42*e*e,.2*e*e)*am+.16*e*(vec2(fbm(q*3.+7.,.5),fbm(q*3.+31.,.5))-.5);vec2 s=q-o;vec2 g=floor(s*240.);float D2=clamp((f-s.x+(fbm3(s*4.,.5)-.5)*.3)/.55,0.,1.);float w1=tx(s).r*step(abs(D2-e),.07)*step(.35+.6*e,h(g+float(i)))*(1.-e);b+=w1;bc+=own(s,c1)*w1;}bc/=max(b,.001);b=min(b,1.);A=max(a,b);ST(2,mix(c,IM>.5?bc:c2,b*(1.-a))) return mix(F*a,(IM>.5?bc:mix(c1,c2,.6))*b,step(a,.01));`,
   ae: function (c, L) {
-    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1), r = t.sourceRectAtTime(0, false), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
+    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1, true), r = FX.box(t, L), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
     t.name = "Chu nguyen"; FX.add(t, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p,0,100)"), "Wipe Angle": 90, "Feather": 90 * u });
     for (i = 0; i < 3; i++) {
-      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)]); b.name = "Bui " + (i + 1);
+      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)], true); b.name = "Bui " + (i + 1);
       FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p-" + (9 * (i + 1)) + ",0,100)"), "Wipe Angle": 90, "Feather": 160 * u });
       FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(100-p+" + (9 * i) + ",0,100)"), "Wipe Angle": 270, "Feather": 160 * u });
       FX.add(b, "ADBE Turbulent Displace", { "Displacement": 1, "Amount": (35 + 45 * i) * L.am, "Size": 90 * u, "Complexity": 3, "Random Seed": L.seed + i });
@@ -52,10 +52,11 @@ FXS.push(
   d: 'Chữ rỗng, ánh sáng chạy vòng quanh theo nét viền.',
   ln: 'Dải sáng quay trọn số vòng nguyên quanh tâm chữ.',
   st: [['Text chỉ có Stroke', 'Viền mờ làm nền'], ['Dải sáng quay (Multiply)', 'Hai hình quạt mờ xoay quanh tâm'], ['Glow', 'Quầng màu chính']],
-  g: `vec2 q=p/sc;float r=.005;float a=max(max(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),max(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r))-min(min(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),min(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r));ST(1,c1*a) float an=atan(q.y*3.2,q.x);float s=pow(.5+.5*cos(2.*an+turn(2.)*2.*PI),5.);ST(2,(c1*.3+c2*s)*a) return (c1*.35+c2*s*1.2)*a+c1*tx(q).b*s*1.1*am;`,
+  g: `vec2 q=p/sc;float r=.005;float a=max(max(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),max(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r))-min(min(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),min(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r));ST(1,pic(q)+c1*a) float an=atan(q.y*3.2,q.x);float s=pow(.5+.5*cos(2.*an+turn(1.)*4.*PI),5.);ST(2,pic(q)+(c1*.3+c2*s)*a) return pic(q)+(c1*.35+c2*s*1.2)*a+c1*tx(q).b*s*1.1*am*(1.-IM*tx(q).r);`,
   ae: function (c, L) {
     var u = L.u, s = 250 * u * L.sc, n = FX.comp("Vien sang", L, c.duration), q = FX.comp("Dai quay", { w: L.w, h: L.w, fps: L.fps }, c.duration), l, W = L.w, a;
-    FX.solid(c, "Nen den"); FX.tr(FX.outline(FX.text(c, L.text, s, [1, 1, 1]), L.c1, 6 * u), { op: 40 });
+    FX.solid(c, "Nen den"); if (FX.pic) { FX.text(c, "", 0, null, true); }
+    FX.tr(FX.outline(FX.text(c, L.text, s, [1, 1, 1]), L.c1, 6 * u), { op: 40 });
     FX.solid(n, "Nen den"); FX.outline(FX.text(n, L.text, s, [1, 1, 1]), L.c2, 7 * u);
     FX.solid(q, "Nen den"); l = FX.shape(q, "Hai hinh quat", [{ path: [[0, 0], [W, -0.55 * W], [W, 0.55 * W]], fill: [1, 1, 1] }, { path: [[0, 0], [-W, -0.55 * W], [-W, 0.55 * W]], fill: [1, 1, 1] }]);
     FX.tr(l, { rot: FX.x("time*" + (360 * L.turn(1))) }); FX.blur(l, 60 * u);

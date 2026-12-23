@@ -4,7 +4,7 @@
 (function () {
 
 var FX = (function () {
-  var F = { warn: [], folder: null };
+  var F = { warn: [], folder: null, pic: null, sc: 1 };
 
   /* ---------- giá trị đặc biệt cho tham số ---------- */
   F.x = function (s) { return { expr: s }; };          // expression
@@ -45,7 +45,7 @@ var FX = (function () {
 
   /* ---------- comp và layer ---------- */
   F.comp = function (name, o, dur) {
-    var c = app.project.items.addComp(name, o.w, o.h, 1, dur, o.fps);
+    var c = app.project.items.addComp(name, o.w, o.h, 1, Math.ceil(dur * o.fps - 0.001) / o.fps, o.fps);   /* luôn tròn frame */
     c.bgColor = [0, 0, 0];
     if (F.folder) { c.parentFolder = F.folder; }
     return c;
@@ -60,18 +60,24 @@ var FX = (function () {
     for (k in p) { if (p.hasOwnProperty(k)) { F.set(l.property("ADBE Transform Group").property(map[k]), p[k], l.name + " > " + k); } }
     return l;
   };
-  F.text = function (c, str, size, col) {
-    var l = c.layers.addText(str), dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value, r;
+  /* Nội dung chính: chữ, hoặc hình người dùng (F.pic, comp ART). Hình được tô một màu, keep = giữ màu gốc của hình */
+  F.text = function (c, str, size, col, keep) {
+    var m = Math.min(1.493 * c.height, 0.9 * c.width) * F.sc, l, dp, d, r;
+    if (F.pic) { l = c.layers.add(F.pic); l.name = "Hinh"; if (!keep) { F.add(l, "ADBE Fill", { "Color": col }); } return l; }
+    l = c.layers.addText(str); dp = l.property("ADBE Text Properties").property("ADBE Text Document"); d = dp.value;
     d.resetCharStyle(); d.fontSize = size; d.applyFill = true; d.fillColor = col; d.applyStroke = false;
     d.justification = ParagraphJustification.CENTER_JUSTIFY;
     try { d.font = "Arial-Black"; } catch (e) {}
     dp.setValue(d);
     r = l.sourceRectAtTime(0, false);
+    if (r.width > m) { d.fontSize = size * m / r.width; dp.setValue(d); r = l.sourceRectAtTime(0, false); }   /* chữ dài thì thu lại cho vừa khung, giống preview */
     F.tr(l, { anchor: [r.left + r.width / 2, r.top + r.height / 2], pos: [c.width / 2, c.height / 2] });
     return l;
   };
-  /* chữ chỉ có viền */
+  F.box = function (l, L) { return F.pic ? { width: L.pw, height: L.ph } : l.sourceRectAtTime(0, false); };
+  /* chữ chỉ có viền. Hình: nở bóng ra rồi khoét chính nó (Set Matte đọc layer trước khi có effect) */
   F.outline = function (l, col, w) {
+    if (F.pic) { l.property("ADBE Effect Parade").property(1).property("Color").setValue(col); F.add(l, "ADBE Minimax", { "Operation": 2, "Radius": Math.max(1, Math.round(w * 0.8)), "Channel": 2 }); F.matte(l, l, 4, true); return l; }
     var dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value;
     d.applyFill = false; d.applyStroke = true; d.strokeColor = col; d.strokeWidth = w; dp.setValue(d); return l;
   };
@@ -85,6 +91,7 @@ var FX = (function () {
   };
   /* Animator dời từng ký tự [dx,dy], lượng 0..100 theo expression (dùng được textIndex) */
   F.hop = function (l, off, amount) {
+    if (F.pic) { F.tr(l, { pos: F.x("a=" + amount.replace(/textIndex/g, "1") + "/100; [value[0]+" + off[0] + "*a,value[1]+" + off[1] + "*a]") }); return l; }
     var a = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator"), s;
     a.property("ADBE Text Animator Properties").addProperty("ADBE Text Position 3D").setValue([off[0], off[1], 0]);
     s = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
@@ -222,6 +229,56 @@ var FX = (function () {
     if (!L.art) { L.art = F.comp("ART - thay hinh cua ban vao day", L, L.dur); draw(L.art); }
     return L.art;
   };
+  /* giải mã hình gói trong file .jsx rồi ghi ra cạnh project (chưa lưu project thì vào Documents) */
+  F.unpack = function (q) {
+    var K = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", T = {}, C = [], out = [], i, j, s, n, sum = 0, len = 0, dir, f, ok;
+    for (i = 0; i < 64; i++) { T[K.charAt(i)] = i; }
+    for (i = 0; i < 256; i++) { C[i] = String.fromCharCode(i); }
+    for (i = 0; i < q.data.length; i++) { s = q.data[i]; len += s.length; for (j = 0; j < s.length; j += 97) { sum = (sum * 31 + s.charCodeAt(j)) % 1000003; } }
+    dir = new Folder((app.project.file ? app.project.file.parent.fsName : Folder.myDocuments.fsName) + "/AE FX hinh");
+    if (!dir.exists) { dir.create(); }
+    f = new File(dir.fsName + "/" + (q.name.replace(/[^A-Za-z0-9_-]+/g, "-") || "hinh") + "-" + len + sum + "." + q.ext);
+    if (f.exists && f.length > 0) { return f; }
+    f.encoding = "BINARY"; ok = f.open("w");
+    if (!ok) { return null; }
+    for (i = 0; i < q.data.length && ok; i++) {
+      s = q.data[i]; out = [];
+      for (j = 0; j < s.length; j += 4) {
+        n = (T[s.charAt(j)] << 18) | (T[s.charAt(j + 1)] << 12) | ((T[s.charAt(j + 2)] || 0) << 6) | (T[s.charAt(j + 3)] || 0);
+        out.push(C[(n >> 16) & 255]); if (s.charAt(j + 2) !== "=") { out.push(C[(n >> 8) & 255]); } if (s.charAt(j + 3) !== "=") { out.push(C[n & 255]); }
+      }
+      ok = f.write(out.join(""));
+    }
+    f.close(); if (!ok) { f.remove(); return null; }
+    return f;
+  };
+  /* q: hình gói sẵn {name,ext,data}, hoặc {file}, hoặc null = hỏi chọn file. Trả về footage đã import */
+  F.footage = function (q) {
+    var f = null, it = null, can = true;
+    if (q && q.item) { return q.item; }
+    if (q && q.file) { f = q.file; }
+    else if (q && q.data) {
+      try { can = app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY") === 1; } catch (e) {}
+      if (can) { try { f = F.unpack(q); } catch (e2) { f = null; } }
+      if (!f) { alert("AE dang chan script ghi file nen khong tu bung hinh ra duoc.\nBat: Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network.\n\nGio hay chon hinh tu may cua ban."); }
+    }
+    if (!f) { f = File.openDialog("Chon hinh de ap hieu ung"); }
+    if (!f) { return null; }
+    it = app.project.importFile(new ImportOptions(f)); if (F.folder) { it.parentFolder = F.folder; }
+    if (q) { q.item = it; }
+    return it;
+  };
+  /* đặt hình vào comp ART, vừa khung 1.3H x 0.5H giống preview */
+  F.photo = function (it, o) {
+    var c = F.comp("ART - " + it.name, o, 2 * o.D + 2), l = c.layers.add(it), k = Math.min(Math.min(1.3 * o.h, 0.9 * o.w) / it.width, 0.5 * o.h / it.height) * o.sc;
+    F.tr(l, { scale: [k * 100, k * 100], pos: [o.w / 2, o.h / 2] }); o.art = c; o.pw = it.width * k; o.ph = it.height * k;
+  };
+  F.grab = function (sel, o) {             /* layer đang chọn trong comp, giữ nguyên vị trí và cỡ */
+    var c = F.comp("ART - " + sel.name, o, 2 * o.D + 2), l, r, s;
+    sel.copyToComp(c); l = c.layer(1); l.startTime -= sel.inPoint; l.outPoint = c.duration; l.enabled = true;
+    r = sel.sourceRectAtTime(sel.inPoint, false); s = sel.property("ADBE Transform Group").property("ADBE Scale").value;
+    o.art = c; o.pw = Math.abs(r.width * s[0] / 100); o.ph = Math.abs(r.height * s[1] / 100);
+  };
   /* đồng xu: S = đường kính, ang = biểu thức góc lật (radian), head = đầu expression */
   F.coin = function (S, ang, head, C1, C2, i) {
     var a = head + "a=" + ang + "; ", sx = F.x(a + "[Math.max(9,Math.abs(Math.cos(a))*100),100]"), m = function (c, k) { return [c[0] * k, c[1] * k, c[2] * k]; };
@@ -245,6 +302,7 @@ var FX = (function () {
     L.rnd = function (n) { var x = Math.sin((n + o.seed * 13.7) * 78.233) * 43758.5453; return x - Math.floor(x); };   // ngẫu nhiên cố định theo seed
     L.step = function (f) { return "Math.floor((time%" + o.D + ")*" + f + ")"; };
     L.dur = pre + o.D + X;
+    F.sc = L.sc; F.pic = def.noimg ? null : (L.art || null);
 
     src = F.comp(def.name + " - src", o, L.dur);
     def.make(src, L);
@@ -271,8 +329,9 @@ var FX = (function () {
     if (black === "unmult" && !def.alpha) {
       if (X) { mid = out; out = F.comp("FX - " + def.name, o, o.D); b = out.layers.add(mid); }
       F.unmult(b);
+      if (F.pic && def.txt) { a = out.layers.add(F.pic); a.name = "Giu phan toi cua hinh"; F.add(a, "ADBE Fill", { "Color": [0, 0, 0] }); a.moveToEnd(); }
     }
-    return out;
+    F.pic = null; return out;
   };
 
   /* chèn vào comp đang mở và kéo dài vô hạn bằng time remap */
@@ -280,6 +339,7 @@ var FX = (function () {
     var l = target.layers.add(comp);
     if (!alpha && black === "add") { l.blendingMode = BlendingMode.ADD; }
     if (!alpha && black === "screen") { l.blendingMode = BlendingMode.SCREEN; }
+    if (Math.abs(target.frameRate - o.fps) > 0.01) { comp.preserveNestedFrameRate = true; }   /* giữ nhịp fps đã chọn trên web */
     if (o.loop !== "none") {
       l.timeRemapEnabled = true;
       l.property("ADBE Time Remapping").expression = "(time-startTime)%" + o.D;
@@ -290,7 +350,7 @@ var FX = (function () {
 
   /* chạy 1 job: {name, items:[{def,o,blend,op,x,y,scale,rot}], o, black, insert} */
   F.run = function (job) {
-    var active, target, out, m, i, it, c, l, multi = job.items.length > 1, o = job.o, clear = true, sel = null, k;
+    var active, target, out, m, i, it, c, l, q, one, multi = job.items.length > 1, o = job.o, clear = true, sel = null, k;
     if (!app.project) { app.newProject(); }
     active = app.project.activeItem;
     target = (active && active instanceof CompItem) ? active : null;
@@ -299,10 +359,17 @@ var FX = (function () {
     try {
       F.folder = app.project.items.addFolder("FX - " + job.name);
       it = job.items[0];
-      if (target && !multi && it.def.art && target.selectedLayers && target.selectedLayers.length === 1) {
-        sel = target.selectedLayers[0];
-        for (i = 0; i < 2; i++) { k = i ? o : it.o; k.w = target.width; k.h = target.height; k.fps = target.frameRate; }
-        c = F.comp("ART - " + sel.name, o, 2 * o.D + 2); sel.copyToComp(c); l = c.layer(1); l.startTime -= sel.inPoint; l.outPoint = c.duration; it.o.art = c;
+      one = target && target.selectedLayers && target.selectedLayers.length === 1 ? target.selectedLayers[0] : null;
+      for (i = 0; i < job.items.length; i++) {      /* hình cho từng hiệu ứng: gói sẵn, layer đang chọn, hoặc chọn file */
+        it = job.items[i]; q = it.o.src; if (!it.def.txt || it.def.noimg) { continue; }
+        if (one && (q === "layer" || (!multi && it.def.art && !q && it.o.text === "AE FX"))) {
+          if (!multi) { sel = one; for (k = 0; k < 2; k++) { c = k ? o : it.o; c.w = target.width; c.h = target.height; } }
+          F.grab(one, it.o);
+        } else if (q === "layer" || q === "img") {
+          if (!it.o.img) { it.o.img = job.pick = job.pick || {}; }
+          c = it.o.img.none ? null : F.footage(it.o.img);
+          if (c) { F.photo(c, it.o); } else { it.o.img.none = true; it.o.src = "text"; F.warn.push("Khong co hinh nen dung chu thay the"); }
+        }
       }
       if (!multi) { out = F.build(job.items[0].def, job.items[0].o, job.black); }
       else {                                /* GOM: từng hiệu ứng trên nền đen, cộng lại, khử đen 1 lần */
@@ -333,7 +400,7 @@ var FX = (function () {
 })();
 
 var DEF_aura = {
-  id: "aura", name: "H\u00e0o quang", alpha: false, full: false, art: false, pre: 0,
+  id: "aura", name: "H\u00e0o quang", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
     var u = L.u, s, a;
     FX.solid(c, "Nen den");
@@ -350,10 +417,10 @@ FX.run({
   name: "H\u00e0o quang",
   black: "unmult",
   insert: true,
-  o: { w: 1920, h: 1080, fps: 30, D: 3, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#ffb400", c2: "#fffbd6", text: "AE FX" },
+  o: { w: 1920, h: 1080, fps: 15, D: 3, loop: "native", sp: 1, sc: 1, am: 1, seed: 1, c1: "#ffb400", c2: "#fffbd6", text: "AE FX" },
   items: [
     { def: DEF_aura, blend: "ADD", op: 100, scale: 100, rot: 0, x: 0, y: 0,
-      o: { w: 1920, h: 1080, fps: 30, D: 3, loop: "cross", sp: 1, sc: 1, am: 1, seed: 1, c1: "#ffb400", c2: "#fffbd6", text: "AE FX" } }
+      o: { w: 1920, h: 1080, fps: 15, D: 3, loop: "cross", sp: 1, sc: 1, am: 1, seed: 1, c1: "#ffb400", c2: "#fffbd6", text: "AE FX" } }
   ]
 });
 })();

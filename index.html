@@ -66,7 +66,7 @@ input[type=checkbox]{accent-color:var(--hot);width:16px;height:16px}
 .view{border:1px solid var(--line);background:#000;border-radius:4px;overflow:hidden}
 .view canvas{aspect-ratio:16/9;max-height:62vh;object-fit:contain}
 .vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 16px}
-.vbar label{display:flex;align-items:center;gap:8px;color:var(--dim)}.vbar select{height:30px}.time{min-width:92px;color:var(--hot)}
+.vbar label{display:flex;align-items:center;gap:8px;color:var(--dim)}.vbar select{height:30px}.time{min-width:150px;font-variant-numeric:tabular-nums;color:var(--hot)}
 /* timeline */
 .tl{border:1px solid var(--line);border-radius:4px;background:var(--panel);overflow:hidden}
 .tl .ruler,.tl .lay{display:grid;grid-template-columns:minmax(150px,38%) 1fr}
@@ -82,7 +82,10 @@ input[type=checkbox]{accent-color:var(--hot);width:16px;height:16px}
 .tl .bk.lp>span{position:absolute;top:13px;width:auto;border-radius:2px;font-size:11px;line-height:16px;overflow:hidden;white-space:nowrap;padding:0 6px;color:#101114;opacity:1}
 .tlw{position:relative}.ph{position:absolute;top:0;bottom:0;left:max(150px,38%);right:0;pointer-events:none}.ph i{position:absolute;top:0;bottom:0;width:1px;background:var(--hot)}.ph i::before{content:"";position:absolute;top:0;left:-5px;border:5px solid transparent;border-top:8px solid var(--hot)}
 .f{display:grid;grid-template-columns:86px 1fr 46px;gap:10px;align-items:center;min-height:32px}.f>span{color:var(--dim)}.f output{color:var(--hot);text-align:right}
-.f.w{grid-template-columns:86px 1fr}.f.w select,.f.w input[type=text]{width:100%}.f .cols{display:flex;gap:8px}
+.f.w{padding:3px 0}.f.w{grid-template-columns:86px minmax(0,1fr)}.f.w select,.f.w input[type=text]{width:100%}.f .cols{display:flex;gap:8px}
+.fps{display:flex;gap:8px;align-items:center;color:var(--dim)}.f .fps input{width:64px;flex:none;padding:0 4px 0 8px}.f.w .fps select{width:auto;min-width:0;margin-left:auto;color:#e8e9ec}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}.seg button{flex:1;height:32px;border:0;background:#17181b;cursor:pointer;color:var(--dim)}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:#2c2e34;color:#fff}.seg button:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+.pic{display:flex;gap:8px;align-items:center;min-width:0}.pic img{width:44px;height:32px;object-fit:contain;border-radius:4px;background:repeating-conic-gradient(#3a3c42 0 25%,#26282c 0 50%) 0 0/12px 12px}.pic>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pic label{position:relative;cursor:pointer;white-space:nowrap}.pic input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.pic label:focus-within{outline:2px solid var(--hot);outline-offset:2px}
 .chk{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}
 .loops{display:grid;gap:4px}.loops label{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;cursor:pointer}
 .loops label:has(:checked){border-color:var(--hot);background:#253140}.loops label.no{opacity:.55;cursor:not-allowed}.loops small{display:block;color:var(--dim);line-height:1.4}
@@ -134,12 +137,12 @@ kbd,code{font:13px Consolas,monospace;background:var(--panel2);padding:1px 5px;b
 .mi button{padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel2);overflow:hidden;cursor:grab;text-align:left;touch-action:pan-y;user-select:none;min-width:0}.mi button:hover{border-color:var(--hot)}
 .mi canvas{display:block;width:100%;aspect-ratio:16/9;pointer-events:none}.mi span{display:block;padding:5px 7px 6px;font-size:12px;line-height:1.35}
 #mw{position:relative}.drop{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none;border:1px dashed #4b4f59;margin:14px;border-radius:4px}.drop[hidden]{display:none}.drop.in{position:static;margin:0;padding:22px 14px;text-align:center}
-#mw.hot,#ml.hot{outline:2px solid var(--hot);outline-offset:2px;border-radius:5px}#ml{min-height:60px;align-content:start}#mv{touch-action:none;cursor:move}
+.view.hot,#ml.hot{outline:2px solid var(--hot);outline-offset:2px;border-radius:5px}#ml{min-height:60px;align-content:start}#mv{touch-action:none;cursor:move}
 .ml{position:relative}.ml.bt::before,.ml.bb::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--hot);top:-5px}.ml.bb::after{top:auto;bottom:-5px}
 .gr{flex:none;width:14px;height:22px;cursor:grab;touch-action:none;background:radial-gradient(circle,#8b909b 1.3px,#0000 1.6px) 0 1px/7px 7px}
 .ghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;background:var(--panel2);border:1px solid var(--hot);border-radius:5px;padding:5px 9px;font-size:13px;box-shadow:0 8px 24px #0009;display:grid;gap:4px}.ghost canvas{width:130px;border-radius:3px}
 body.drg,body.drg *{cursor:grabbing!important;user-select:none}
-@media(max-width:1240px){.mixw{grid-template-columns:200px minmax(0,1fr) 300px}.mi{grid-template-columns:1fr}}
+@media(max-width:1240px){.mixw .f .fps input{width:46px;padding:0 0 0 6px}.mixw .f.w .fps select{padding:0 2px;font-size:14px}.mixw .fps{gap:5px}.mixw{grid-template-columns:200px minmax(0,1fr) 300px}.mi{grid-template-columns:1fr}}
 @media(max-width:1000px){.mixw{grid-template-columns:minmax(0,1fr)}.mlib{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}.mf{grid-template-columns:1fr 1fr}.mi{display:flex;overflow-x:auto;padding:0 0 10px}.mi button{flex:none;width:124px;touch-action:pan-x}}
 </style>
 </head>
@@ -157,7 +160,7 @@ body.drg,body.drg *{cursor:grabbing!important;user-select:none}
    Không dùng backtick hay cú pháp JS mới trong chuỗi này. */
 var AE_LIB = String.raw`
 var FX = (function () {
-  var F = { warn: [], folder: null };
+  var F = { warn: [], folder: null, pic: null, sc: 1 };
 
   /* ---------- giá trị đặc biệt cho tham số ---------- */
   F.x = function (s) { return { expr: s }; };          // expression
@@ -198,7 +201,7 @@ var FX = (function () {
 
   /* ---------- comp và layer ---------- */
   F.comp = function (name, o, dur) {
-    var c = app.project.items.addComp(name, o.w, o.h, 1, dur, o.fps);
+    var c = app.project.items.addComp(name, o.w, o.h, 1, Math.ceil(dur * o.fps - 0.001) / o.fps, o.fps);   /* luôn tròn frame */
     c.bgColor = [0, 0, 0];
     if (F.folder) { c.parentFolder = F.folder; }
     return c;
@@ -213,18 +216,24 @@ var FX = (function () {
     for (k in p) { if (p.hasOwnProperty(k)) { F.set(l.property("ADBE Transform Group").property(map[k]), p[k], l.name + " > " + k); } }
     return l;
   };
-  F.text = function (c, str, size, col) {
-    var l = c.layers.addText(str), dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value, r;
+  /* Nội dung chính: chữ, hoặc hình người dùng (F.pic, comp ART). Hình được tô một màu, keep = giữ màu gốc của hình */
+  F.text = function (c, str, size, col, keep) {
+    var m = Math.min(1.493 * c.height, 0.9 * c.width) * F.sc, l, dp, d, r;
+    if (F.pic) { l = c.layers.add(F.pic); l.name = "Hinh"; if (!keep) { F.add(l, "ADBE Fill", { "Color": col }); } return l; }
+    l = c.layers.addText(str); dp = l.property("ADBE Text Properties").property("ADBE Text Document"); d = dp.value;
     d.resetCharStyle(); d.fontSize = size; d.applyFill = true; d.fillColor = col; d.applyStroke = false;
     d.justification = ParagraphJustification.CENTER_JUSTIFY;
     try { d.font = "Arial-Black"; } catch (e) {}
     dp.setValue(d);
     r = l.sourceRectAtTime(0, false);
+    if (r.width > m) { d.fontSize = size * m / r.width; dp.setValue(d); r = l.sourceRectAtTime(0, false); }   /* chữ dài thì thu lại cho vừa khung, giống preview */
     F.tr(l, { anchor: [r.left + r.width / 2, r.top + r.height / 2], pos: [c.width / 2, c.height / 2] });
     return l;
   };
-  /* chữ chỉ có viền */
+  F.box = function (l, L) { return F.pic ? { width: L.pw, height: L.ph } : l.sourceRectAtTime(0, false); };
+  /* chữ chỉ có viền. Hình: nở bóng ra rồi khoét chính nó (Set Matte đọc layer trước khi có effect) */
   F.outline = function (l, col, w) {
+    if (F.pic) { l.property("ADBE Effect Parade").property(1).property("Color").setValue(col); F.add(l, "ADBE Minimax", { "Operation": 2, "Radius": Math.max(1, Math.round(w * 0.8)), "Channel": 2 }); F.matte(l, l, 4, true); return l; }
     var dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value;
     d.applyFill = false; d.applyStroke = true; d.strokeColor = col; d.strokeWidth = w; dp.setValue(d); return l;
   };
@@ -238,6 +247,7 @@ var FX = (function () {
   };
   /* Animator dời từng ký tự [dx,dy], lượng 0..100 theo expression (dùng được textIndex) */
   F.hop = function (l, off, amount) {
+    if (F.pic) { F.tr(l, { pos: F.x("a=" + amount.replace(/textIndex/g, "1") + "/100; [value[0]+" + off[0] + "*a,value[1]+" + off[1] + "*a]") }); return l; }
     var a = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator"), s;
     a.property("ADBE Text Animator Properties").addProperty("ADBE Text Position 3D").setValue([off[0], off[1], 0]);
     s = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
@@ -375,6 +385,56 @@ var FX = (function () {
     if (!L.art) { L.art = F.comp("ART - thay hinh cua ban vao day", L, L.dur); draw(L.art); }
     return L.art;
   };
+  /* giải mã hình gói trong file .jsx rồi ghi ra cạnh project (chưa lưu project thì vào Documents) */
+  F.unpack = function (q) {
+    var K = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", T = {}, C = [], out = [], i, j, s, n, sum = 0, len = 0, dir, f, ok;
+    for (i = 0; i < 64; i++) { T[K.charAt(i)] = i; }
+    for (i = 0; i < 256; i++) { C[i] = String.fromCharCode(i); }
+    for (i = 0; i < q.data.length; i++) { s = q.data[i]; len += s.length; for (j = 0; j < s.length; j += 97) { sum = (sum * 31 + s.charCodeAt(j)) % 1000003; } }
+    dir = new Folder((app.project.file ? app.project.file.parent.fsName : Folder.myDocuments.fsName) + "/AE FX hinh");
+    if (!dir.exists) { dir.create(); }
+    f = new File(dir.fsName + "/" + (q.name.replace(/[^A-Za-z0-9_-]+/g, "-") || "hinh") + "-" + len + sum + "." + q.ext);
+    if (f.exists && f.length > 0) { return f; }
+    f.encoding = "BINARY"; ok = f.open("w");
+    if (!ok) { return null; }
+    for (i = 0; i < q.data.length && ok; i++) {
+      s = q.data[i]; out = [];
+      for (j = 0; j < s.length; j += 4) {
+        n = (T[s.charAt(j)] << 18) | (T[s.charAt(j + 1)] << 12) | ((T[s.charAt(j + 2)] || 0) << 6) | (T[s.charAt(j + 3)] || 0);
+        out.push(C[(n >> 16) & 255]); if (s.charAt(j + 2) !== "=") { out.push(C[(n >> 8) & 255]); } if (s.charAt(j + 3) !== "=") { out.push(C[n & 255]); }
+      }
+      ok = f.write(out.join(""));
+    }
+    f.close(); if (!ok) { f.remove(); return null; }
+    return f;
+  };
+  /* q: hình gói sẵn {name,ext,data}, hoặc {file}, hoặc null = hỏi chọn file. Trả về footage đã import */
+  F.footage = function (q) {
+    var f = null, it = null, can = true;
+    if (q && q.item) { return q.item; }
+    if (q && q.file) { f = q.file; }
+    else if (q && q.data) {
+      try { can = app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY") === 1; } catch (e) {}
+      if (can) { try { f = F.unpack(q); } catch (e2) { f = null; } }
+      if (!f) { alert("AE dang chan script ghi file nen khong tu bung hinh ra duoc.\nBat: Edit > Preferences > Scripting & Expressions > Allow Scripts to Write Files and Access Network.\n\nGio hay chon hinh tu may cua ban."); }
+    }
+    if (!f) { f = File.openDialog("Chon hinh de ap hieu ung"); }
+    if (!f) { return null; }
+    it = app.project.importFile(new ImportOptions(f)); if (F.folder) { it.parentFolder = F.folder; }
+    if (q) { q.item = it; }
+    return it;
+  };
+  /* đặt hình vào comp ART, vừa khung 1.3H x 0.5H giống preview */
+  F.photo = function (it, o) {
+    var c = F.comp("ART - " + it.name, o, 2 * o.D + 2), l = c.layers.add(it), k = Math.min(Math.min(1.3 * o.h, 0.9 * o.w) / it.width, 0.5 * o.h / it.height) * o.sc;
+    F.tr(l, { scale: [k * 100, k * 100], pos: [o.w / 2, o.h / 2] }); o.art = c; o.pw = it.width * k; o.ph = it.height * k;
+  };
+  F.grab = function (sel, o) {             /* layer đang chọn trong comp, giữ nguyên vị trí và cỡ */
+    var c = F.comp("ART - " + sel.name, o, 2 * o.D + 2), l, r, s;
+    sel.copyToComp(c); l = c.layer(1); l.startTime -= sel.inPoint; l.outPoint = c.duration; l.enabled = true;
+    r = sel.sourceRectAtTime(sel.inPoint, false); s = sel.property("ADBE Transform Group").property("ADBE Scale").value;
+    o.art = c; o.pw = Math.abs(r.width * s[0] / 100); o.ph = Math.abs(r.height * s[1] / 100);
+  };
   /* đồng xu: S = đường kính, ang = biểu thức góc lật (radian), head = đầu expression */
   F.coin = function (S, ang, head, C1, C2, i) {
     var a = head + "a=" + ang + "; ", sx = F.x(a + "[Math.max(9,Math.abs(Math.cos(a))*100),100]"), m = function (c, k) { return [c[0] * k, c[1] * k, c[2] * k]; };
@@ -398,6 +458,7 @@ var FX = (function () {
     L.rnd = function (n) { var x = Math.sin((n + o.seed * 13.7) * 78.233) * 43758.5453; return x - Math.floor(x); };   // ngẫu nhiên cố định theo seed
     L.step = function (f) { return "Math.floor((time%" + o.D + ")*" + f + ")"; };
     L.dur = pre + o.D + X;
+    F.sc = L.sc; F.pic = def.noimg ? null : (L.art || null);
 
     src = F.comp(def.name + " - src", o, L.dur);
     def.make(src, L);
@@ -424,8 +485,9 @@ var FX = (function () {
     if (black === "unmult" && !def.alpha) {
       if (X) { mid = out; out = F.comp("FX - " + def.name, o, o.D); b = out.layers.add(mid); }
       F.unmult(b);
+      if (F.pic && def.txt) { a = out.layers.add(F.pic); a.name = "Giu phan toi cua hinh"; F.add(a, "ADBE Fill", { "Color": [0, 0, 0] }); a.moveToEnd(); }
     }
-    return out;
+    F.pic = null; return out;
   };
 
   /* chèn vào comp đang mở và kéo dài vô hạn bằng time remap */
@@ -433,6 +495,7 @@ var FX = (function () {
     var l = target.layers.add(comp);
     if (!alpha && black === "add") { l.blendingMode = BlendingMode.ADD; }
     if (!alpha && black === "screen") { l.blendingMode = BlendingMode.SCREEN; }
+    if (Math.abs(target.frameRate - o.fps) > 0.01) { comp.preserveNestedFrameRate = true; }   /* giữ nhịp fps đã chọn trên web */
     if (o.loop !== "none") {
       l.timeRemapEnabled = true;
       l.property("ADBE Time Remapping").expression = "(time-startTime)%" + o.D;
@@ -443,7 +506,7 @@ var FX = (function () {
 
   /* chạy 1 job: {name, items:[{def,o,blend,op,x,y,scale,rot}], o, black, insert} */
   F.run = function (job) {
-    var active, target, out, m, i, it, c, l, multi = job.items.length > 1, o = job.o, clear = true, sel = null, k;
+    var active, target, out, m, i, it, c, l, q, one, multi = job.items.length > 1, o = job.o, clear = true, sel = null, k;
     if (!app.project) { app.newProject(); }
     active = app.project.activeItem;
     target = (active && active instanceof CompItem) ? active : null;
@@ -452,10 +515,17 @@ var FX = (function () {
     try {
       F.folder = app.project.items.addFolder("FX - " + job.name);
       it = job.items[0];
-      if (target && !multi && it.def.art && target.selectedLayers && target.selectedLayers.length === 1) {
-        sel = target.selectedLayers[0];
-        for (i = 0; i < 2; i++) { k = i ? o : it.o; k.w = target.width; k.h = target.height; k.fps = target.frameRate; }
-        c = F.comp("ART - " + sel.name, o, 2 * o.D + 2); sel.copyToComp(c); l = c.layer(1); l.startTime -= sel.inPoint; l.outPoint = c.duration; it.o.art = c;
+      one = target && target.selectedLayers && target.selectedLayers.length === 1 ? target.selectedLayers[0] : null;
+      for (i = 0; i < job.items.length; i++) {      /* hình cho từng hiệu ứng: gói sẵn, layer đang chọn, hoặc chọn file */
+        it = job.items[i]; q = it.o.src; if (!it.def.txt || it.def.noimg) { continue; }
+        if (one && (q === "layer" || (!multi && it.def.art && !q && it.o.text === "AE FX"))) {
+          if (!multi) { sel = one; for (k = 0; k < 2; k++) { c = k ? o : it.o; c.w = target.width; c.h = target.height; } }
+          F.grab(one, it.o);
+        } else if (q === "layer" || q === "img") {
+          if (!it.o.img) { it.o.img = job.pick = job.pick || {}; }
+          c = it.o.img.none ? null : F.footage(it.o.img);
+          if (c) { F.photo(c, it.o); } else { it.o.img.none = true; it.o.src = "text"; F.warn.push("Khong co hinh nen dung chu thay the"); }
+        }
       }
       if (!multi) { out = F.build(job.items[0].def, job.items[0].o, job.black); }
       else {                                /* GOM: từng hiệu ứng trên nền đen, cộng lại, khử đen 1 lần */
@@ -574,7 +644,7 @@ d=clamp(d*1.12*am,0.,1.);A=d;return mix(c1,c2,l)*d;`,
   g: `float d=0.;for(int i=0;i<5;i++){float f=float(i);vec2 q=p;q.x+=q.y*.12;q.x*=(16.+f*13.)/sc;q.y*=(1.3+f*.45)/sc;float k=floor(q.x);q.y+=t*sp*(3.4-f*.25)+h(vec2(k,f))*9.;float r=h(vec2(k,floor(q.y)+f*31.)),y=fract(q.y),x=fract(q.x)-.25-.5*r;d+=step(1.-.55*am,h(vec2(k+9.,floor(q.y)+f)))*smoothstep(.09,0.,abs(x))*smoothstep(0.,.25,y)*smoothstep(.36,.27,y)*(1.-f*.16)*.75;}ST(1,d) return mix(c1,c2,d)*d;`,
   ae: function (c, L) {
     var s = FX.solid(c, "Mua");
-    FX.add(s, "CC Rainfall", { "Drops": 2500 * L.am, "Size": 4 * L.sc, "Scene Depth": 5000, "Speed": 4000 * L.sp, "Wind": 500, "Variation % (Wind)": 10, "Opacity": 70, "Influence %": 0, "Transfer Mode": 2, "Random Seed": L.seed });
+    FX.add(s, "CC Rainfall", { "Drops": 2500 * L.am * Math.min(1.5, Math.max(0.4, L.fps / 30)), "Size": 4 * L.sc, "Scene Depth": 5000, "Speed": 4000 * L.sp, "Wind": 500, "Variation % (Wind)": 10, "Opacity": 70, "Influence %": 0, "Transfer Mode": 2, "Random Seed": L.seed });
     FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
   } },
 
@@ -582,7 +652,7 @@ d=clamp(d*1.12*am,0.,1.);A=d;return mix(c1,c2,l)*d;`,
   d: 'Bông tuyết rơi lững lờ, hạt gần to và mờ, hạt xa nhỏ và nét.',
   ln: 'CC Snowfall sinh hạt ngẫu nhiên, dùng crossfade. Kéo D dài 6 giây trở lên cho tự nhiên.',
   st: [['CC Snowfall', 'Flakes, Size, Wiggle để đung đưa'], ['Tint', 'Nhuộm màu tuyết']],
-  g: `float d=0.;for(int i=0;i<6;i++){float f=float(i);vec2 q=p;q.x+=.03*sin(t*sp*(.8+f*.2)+p.y*3.+f*4.);q*=(3.+f*2.)/sc;q.y+=t*sp*(.85+f*.12);q+=f*vec2(5.3,2.1);vec2 g=floor(q),u=fract(q)-.5;float r=h(g+f*17.);vec2 o=(vec2(h(g+5.),h(g+11.))-.5)*.7;float s=.05+.09*h(g+2.);d+=step(1.-.6*am,r)*smoothstep(s,s*mix(.1,.6,f/5.),length(u-o))*(.45+f*.1);}ST(1,d) return mix(c1,c2,d)*d;`,
+  g: `float d=0.;for(int i=0;i<6;i++){float f=float(i);vec2 q=p;q.x+=.03*sin(t*sp*(.8+f*.2)+p.y*3.+f*4.);q*=(3.+f*2.)/sc;q.y+=t*sp*(.6+f*.09);q+=f*vec2(5.3,2.1);vec2 g=floor(q),u=fract(q)-.5;float r=h(g+f*17.);vec2 o=(vec2(h(g+5.),h(g+11.))-.5)*.7;float s=.05+.09*h(g+2.);d+=step(1.-.6*am,r)*smoothstep(s,s*mix(.1,.6,f/5.),length(u-o))*(.45+f*.1);}ST(1,d) return mix(c1,c2,d)*d;`,
   ae: function (c, L) {
     var s = FX.solid(c, "Tuyet");
     FX.add(s, "CC Snowfall", { "Flakes": 2500 * L.am, "Size": 11 * L.sc, "Variation % (Size)": 80, "Scene Depth": 5000, "Speed": 220 * L.sp, "Wind": 25, "Amount": 40, "Frequency": 1, "Opacity": 90, "Flake Flatness %": 0, "Influence %": 0, "Random Seed": L.seed });
@@ -620,10 +690,10 @@ vec3 c=c2*v+c1*gl;ST(2,c) return c*(.35+.9*h(vec2(s,77.)));`,
   d: 'Bay nhanh qua trường sao như vào siêu không gian.',
   ln: 'CC Star Burst không có chu kỳ. Crossfade là cách sạch nhất vì sao luôn chuyển động nhanh.',
   st: [['CC Star Burst', 'Scatter 300, Speed âm để bay về phía mình'], ['CC Radial Fast Blur', 'Amount 80, Zoom Brightest: kéo sao thành vệt'], ['Tint + Glow', 'Màu và quầng']],
-  g: `vec3 c=vec3(0.);for(int i=0;i<14;i++){float f=float(i);float w=f/14.+t*sp*.14;float k=floor(w),z=1.-fract(w);vec2 q=p*(z*7.+.12)/sc+f*3.1;vec2 g=floor(q),u=fract(q)-.5;float r=h(g+vec2(f,k)*7.);vec2 o=(vec2(h(g+k+4.),h(g+k+6.))-.5)*.7;vec2 e=u-o;float L=uS>1.5?.12*(1.-z)+.02:0.;vec2 dir=normalize(p+1e-4);float a=clamp(dot(e,dir),-L,L);float d=length(e-dir*a);float s=.035;float v=step(.55-.3*am,r)*smoothstep(s,0.,d)*smoothstep(1.,.6,z)*smoothstep(0.,.08,z);c+=uS>2.5?mix(c1,c2,v)*v*1.2:vec3(v);}return c;`,
+  g: `vec3 c=vec3(0.);for(int i=0;i<14;i++){float f=float(i);float w=f/14.+t*sp*.07;float k=floor(w),z=1.-fract(w);vec2 q=p*(z*7.+.12)/sc+f*3.1;vec2 g=floor(q),u=fract(q)-.5;float r=h(g+vec2(f,k)*7.);vec2 o=(vec2(h(g+k+4.),h(g+k+6.))-.5)*.7;vec2 e=u-o;float L=uS>1.5?.12*(1.-z)+.02:0.;vec2 dir=normalize(p+1e-4);float a=clamp(dot(e,dir),-L,L);float d=length(e-dir*a);float s=.035;float v=step(.55-.3*am,r)*smoothstep(s,0.,d)*smoothstep(1.,.6,z)*smoothstep(0.,.08,z);c+=uS>2.5?mix(c1,c2,v)*v*1.2:vec3(v);}return c;`,
   ae: function (c, L) {
     var u = L.u, s = FX.solid(c, "Sao", [1, 1, 1]), a;
-    FX.add(s, "CC Star Burst", { "Scatter": 300, "Speed": -0.7 * L.sp, "Phase": L.seed * 30, "Grid Spacing": Math.max(2, 10 / L.am), "Size": 80 * L.sc, "Blend w. Original": 0 });
+    FX.add(s, "CC Star Burst", { "Scatter": 300, "Speed": -0.7 * L.sp, "Phase": L.seed * 30, "Grid Spacing": Math.max(2, 10 * u / L.am), "Size": 80 * u * L.sc, "Blend w. Original": 0 });
     FX.add(s, "CC Radial Fast Blur", { "Center": [L.cx, L.cy], "Amount": 80, "Zoom": 2 });
     a = FX.adj(c, "Mau + Glow"); FX.add(a, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 }); FX.glow(a, 20, 8 * u, 3);
     FX.solid(c, "Nen den").moveToEnd();
@@ -793,7 +863,7 @@ for(int i=1;i<5;i++){float f=float(i);vec2 g=p+s*(f*.45-.3)*1.6;float r=.03+.022
   ln: 'Vệt sáng vào từ ngoài mép trái và ra khỏi mép phải, nên frame đầu và frame cuối đều chỉ có hình gốc.',
   st: [['Hình gốc', 'Logo hoặc chữ có khối sáng tối'], ['Vệt trắng nghiêng', 'Shape Layer mảnh, chạy đều từ trái qua phải'], ['Displacement Map', 'Bản xám tăng tương phản của hình bẻ cong vệt sáng'], ['Set Matte + Glow', 'Vệt chỉ hiện trong hình, blend Add']],
   g: `vec2 q=p/sc;vec3 q0=tx(q);A=q0.r;vec2 e=vec2(.007,0.);float gx=tx(q+e.xy).g-tx(q-e.xy).g,gy=tx(q+e.yx).g-tx(q-e.yx).g;float bv=clamp((gy-gx)*1.1,-1.,1.),L=clamp(.5+bv*.62+(q.y)*.9,0.,1.);
-vec3 base=mix(c1*.42,c1*1.12,smoothstep(0.,.55,L));base=mix(base,mix(c1,c2,.75),smoothstep(.62,1.,L));base*=q0.r;ST(1,base)
+vec3 base=mix(c1*.42,c1*1.12,smoothstep(0.,.55,L));base=mix(base,mix(c1,c2,.75),smoothstep(.62,1.,L));base*=q0.r;if(uIs>1.5)base=pic(q);ST(1,base)
 float n=revs(1.),u=fract(T*(cyc>.5?n:n+.37)),x=mix(-1.25,1.25,u);float d0=p.x-p.y*.58-x;float w=.03*sc;ST(2,max(base*.35,vec3(smoothstep(w,w*.7,abs(d0)))))
 float d=d0+(L-.5)*.16*am;float s=smoothstep(w,w*.55,abs(d))+.5*smoothstep(w*.35,w*.1,abs(d+w*1.9));ST(3,max(base*.35,vec3(s)))
 s*=q0.r;return base+c2*s*.95+c2*(exp(-abs(d)*16.)*.28*q0.r+exp(-abs(d)*13.)*.35*q0.g*(1.-q0.r))*am;`,
@@ -836,7 +906,7 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
   d: 'Biển đèn neon với quầng sáng, thỉnh thoảng chớp tắt như lỏng điện.',
   ln: 'Nhịp chớp tắt lấy từ seedRandom theo time % D nên lặp đúng nhịp.',
   st: [['Text layer', 'Màu sáng làm ruột đèn'], ['Glow Radius 15', 'Quầng gần'], ['Glow Radius 90', 'Quầng xa'], ['Opacity expression', 'Chớp tắt ngẫu nhiên có chu kỳ']],
-  g: `vec3 q=tx(p/sc);ST(1,c2*q.r) vec3 c=c2*q.r+c1*q.g*1.1*(1.-.6*q.r);ST(2,c) c+=c1*q.b*1.5*am;ST(3,c) float s=stp(15.);float f=h(vec2(s,4.))<.16?.25+.3*h(vec2(s,6.)):1.;return c*f*(.94+.06*h(vec2(s,8.)));`,
+  g: `vec3 q=tx(p/sc),n=own(p/sc,c2);ST(1,n*q.r) vec3 c=n*q.r+c1*q.g*1.1*(1.-mix(.6,1.,IM)*q.r);ST(2,c) c+=c1*q.b*1.5*am*(1.-IM*q.r);ST(3,c) float s=stp(15.);float f=h(vec2(s,4.))<.16?.25+.3*h(vec2(s,6.)):1.;return c*f*(.94+.06*h(vec2(s,8.)));`,
   ae: function (c, L) {
     var u = L.u, t, st = L.step(15);
     FX.solid(c, "Nen den");
@@ -844,13 +914,14 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
     FX.add(t, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 18 * u, "Glow Intensity": 1.6, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
     FX.add(t, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 110 * u, "Glow Intensity": 1.4 * L.am, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
     FX.tr(t, { op: FX.x("seedRandom(" + st + "+" + (L.seed * 60) + ",true); random()<0.16?random(25,55):random(94,100)") });
+    if (FX.pic) { t.name = "Den"; FX.tr(FX.text(c, "", 0, null, true), { op: FX.x("thisComp.layer(\"Den\").transform.opacity") }); }   /* hình gốc nằm trên quầng, chớp cùng nhịp */
   } },
 
 { id: 'firetext', n: 'Chữ bốc cháy', tags: ['text', 'fire'], c: ['#ff4d00', '#fff1b0'], D: 3, nat: false, txt: true,
   d: 'Lửa liếm lên từ nét chữ, lòng chữ vẫn đọc được.',
   ln: 'Lửa trôi lên nên cần crossfade, giống hiệu ứng Lửa cháy.',
   st: [['Text layer', 'Chữ trắng làm nguồn lửa'], ['Directional Blur', 'Kéo chữ theo chiều dọc'], ['Turbulent Displace', 'Offset trôi lên: xé thành lưỡi lửa'], ['Tritone + Glow', 'Lên màu lửa'], ['Text phía trên', 'Chữ sắc nét để đọc']],
-  g: `vec2 q=p/sc;float b=tx(q).r;ST(1,b) float z=ev(3.);float v=0.;vec2 o=vec2(0.);if(uS>2.5)o=vec2(fbm(vec2(q.x*7.,q.y*5.-t*sp*2.6),z)-.5,fbm(vec2(q.x*9.+9.,q.y*4.-t*sp*2.9),z)-.5)*vec2(.12,.3)*am;for(int i=0;i<12;i++){float f=float(i)/11.;vec2 w=q+o*(f+.15)-vec2(0.,f*.24*am);v+=(tx(w).r*.55+tx(w).g*.45)*(1.-f)*.21;}ST(2,v) ST(3,v) vec3 c=tri(v*1.05)*1.1+c1*tx(q).b*.35;ST(4,c) return mix(c,c2*.35+c1*.12*(1.+v),b*.88);`,
+  g: `vec2 q=p/sc;float b=tx(q).r;ST(1,b) float z=ev(3.);float v=0.;vec2 o=vec2(0.);if(uS>2.5)o=vec2(fbm(vec2(q.x*7.,q.y*5.-t*sp*2.6),z)-.5,fbm(vec2(q.x*9.+9.,q.y*4.-t*sp*2.9),z)-.5)*vec2(.12,.3)*am;for(int i=0;i<12;i++){float f=float(i)/11.;vec2 w=q+o*(f+.15)-vec2(0.,f*.24*am);v+=(tx(w).r*.55+tx(w).g*.45)*(1.-f)*.21;}ST(2,v) ST(3,v) vec3 c=tri(v*1.05)*1.1+c1*tx(q).b*.35;ST(4,c) return mix(c,own(q,c2*.35+c1*.12*(1.+v)),b*(IM>.5?1.:.88));`,
   ae: function (c, L) {
     var u = L.u, t, a, i, sz = 250 * u * L.sc;
     FX.solid(c, "Nen den");
@@ -860,7 +931,7 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
       FX.add(t, "ADBE Turbulent Displace", FX.cycle({ "Displacement": 1, "Amount": (70 + 40 * i) * L.am, "Size": (45 + 25 * i) * u, "Complexity": 3, "Offset (Turbulence)": FX.x("[" + L.cx + "," + L.cy + "-time*" + (560 * u * L.sp) + "]") }, L, 3));
     }
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 45 * u, 1);
-    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2]); t.name = "Chu doc duoc"; FX.tr(t, { op: 80 });
+    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2], true); t.name = "Chu doc duoc"; FX.tr(t, { op: FX.pic ? 100 : 80 });
   } },
 
 /* ================= NỀN ================= */
@@ -944,24 +1015,26 @@ float k=.35+1.3*clamp(-q.x,0.,1.);d+=(n-.5)*2.2*k*am;float v=smoothstep(1.,.15,d
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 60 * u, 0.9);
   } },
 
-{ id: 'burn', n: 'Cháy thành tro', tags: ['fire', 'trans', 'frame'], c: ['#c2511d', '#fff0c4'], D: 4, nat: true, alpha: true, art: true, hit: true,
+{ id: 'burn', n: 'Cháy thành tro', tags: ['fire', 'trans', 'frame'], c: ['#c2511d', '#fff0c4'], D: 4, nat: true, alpha: true, art: true, txt: true, mau: true, hit: true,
   d: 'Hình bị lửa ăn lỗ chỗ rồi tan hết: mép cháy đỏ rực, viền than, tàn lửa bay lên và khói mỏng. Trong AE, chọn sẵn layer symbol hoặc cờ rồi chạy script là hình đó cháy.',
   ln: 'Cháy một lần từ nguyên vẹn tới hết. Muốn hiện hình ra thì đảo ngược thời gian bằng Time-Reverse Layer.',
   st: [['Hình gốc', 'Layer sẽ bị cháy'], ['CC Burn Film', 'Burn 0 → 70 tạo vùng cháy, dùng làm Set Matte để khoét hình'], ['Viền than', 'Bản mờ của vùng cháy, nhân tối vào hình'], ['Mép lửa', 'Đảo vùng cháy, Turbulent Displace, Tritone, Glow, blend Add'], ['Tàn lửa + khói', 'CC Wide Time kéo dài vết cháy, nhân với Fractal Noise trôi lên']],
   g: `float z=ev(4.),u=T;vec2 q=p/sc;vec2 b=abs(q)-vec2(.27,.36);float B=length(max(b+.05,0.))+min(max(b.x,b.y)+.05,0.)-.05;float in0=smoothstep(.003,-.003,B);
 float dm=abs(q.x)*1.25+abs(q.y);vec3 a=mix(vec3(.30,.03,.05),vec3(.62,.07,.09),.5+.5*q.y/.36+.12*sin(dm*60.));vec3 gd=mix(vec3(.55,.30,.07),vec3(1.,.86,.46),clamp(.5+.9*(q.y-q.x)+.3*sin(q.y*30.),0.,1.));
 a=mix(a,gd,smoothstep(.004,-.002,abs(B+.022)-.013)+smoothstep(.003,-.001,abs(B+.055)-.003));a=mix(a,gd,smoothstep(.004,-.002,abs(dm-.2)-.014));a=mix(a,mix(vec3(.75,.1,.1),vec3(1.,.55,.4),step(0.,q.x*q.y)*.7),smoothstep(.004,-.002,dm-.12));
+vec2 BX=vec2(.27,.36);if(uIs>.5){in0=tx(q).r;BX=vec2(uTi.y,uIh)*.5;a=own(q,mix(vec3(.55,.30,.07),vec3(1.,.86,.46),clamp(.5+2.2*q.y,0.,1.)));}
 A=in0;ST(1,a*in0)
 vec2 w=dsp(q,.06,.016*am,z);float o=fbm(w*4.2+3.,.5)*.8+fbm(w*13.,.5)*.2,O=fbm(q*4.2+3.,.5)*.8+.1;float th=mix(.12,.92,clamp(u/.72,0.,1.));float e=o-th;float on=smoothstep(0.,.04,u);
 float k=smoothstep(-.004,.006,e);k=mix(1.,k,on);A=in0*k;ST(2,a*A)
 float ch=smoothstep(.17,.0,e)*on;vec3 c=a*mix(1.,.05,pow(ch,.75));ST(3,c*A) c*=A;
 float n=fbm(q*11.-vec2(0.,t*.5),z);float ed=on*in0*(exp(-abs(e-.004)*60.)*(.45+1.2*n)+.35*exp(-max(e,0.)*26.)*step(0.,e)*n)*am;c+=tri(ed*.95)*1.15;A=max(A,ed*.9);ST(4,c)
-float hot=0.;for(int i=0;i<4;i++){float f=float(i)*.05+.015;vec2 r=q-vec2((n-.5)*.05,f);vec2 br=abs(r)-vec2(.27,.36);float g=fbm3(r*4.2+3.,.5)*.8+.1-th;hot+=exp(-g*g*170.)*step(max(br.x,br.y),0.)*(1.-f*3.4);}hot*=on*.6;
+float hot=0.;for(int i=0;i<4;i++){float f=float(i)*.05+.015;vec2 r=q-vec2((n-.5)*.05,f);vec2 br=abs(r)-BX;float g=fbm3(r*4.2+3.,.5)*.8+.1-th;hot+=exp(-g*g*170.)*step(max(br.x,br.y),0.)*(uIs>.5?min(tx(r).g*1.5,1.):1.)*(1.-f*3.4);}hot*=on*.6;
 vec2 m=dsp(q-vec2(0.,t*sp*.24),.13,.05,z);float s=fbm(m*31.,z*1.4);float em=smoothstep(.665,.73,s)*min(hot,1.)*1.5*am;c+=tri(em)*1.3;A=max(A,min(em,1.));
 float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(hot,1.)*.33;c+=vec3(.42,.4,.4)*sm*(1.-A);A=max(A,A+sm*(1.-A));return c;`,
   ae: function (c, L) {
     var u = L.u, k = u * L.sc, art = FX.art(L, function (a) {
       var h = 1080 * k, g = [0.86, 0.6, 0.22];
+      if (L.src === "text") { FX.ramp(FX.text(a, L.text, 380 * k, [1, 1, 1]), [L.cx, L.cy - 150 * k], [1, 0.86, 0.46], [L.cx, L.cy + 150 * k], [0.55, 0.3, 0.07]); return; }
       FX.shape(a, "Symbol mau", [{ star: [4, 0.12 * h], scale: [80, 100], fill: [0.85, 0.16, 0.13] }, { star: [4, 0.2 * h], scale: [80, 100], stroke: g, width: 0.026 * h },
         { rect: true, size: [0.43 * h, 0.61 * h], round: 0.02 * h, stroke: g, width: 0.006 * h }, { rect: true, size: [0.496 * h, 0.676 * h], round: 0.035 * h, stroke: g, width: 0.026 * h },
         { rect: true, size: [0.54 * h, 0.72 * h], round: 0.05 * h, fill: [0.46, 0.05, 0.07] }]);
@@ -981,11 +1054,11 @@ float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(
     FX.solid(E, "Nen den").moveToEnd();
     /* 4. ghép */
     s = c.layers.add(O); s.name = "Hinh dang chay";
-    s = c.layers.add(E); s.name = "Khoi"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": 20 }); FX.blur(s, 14 * u);
+    s = c.layers.add(E); s.name = "Khoi"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": Math.round(0.67 * L.fps) }); FX.blur(s, 14 * u);
     FX.noise(s, L, { "Fractal Type": 5, "Contrast": 150, "Brightness": 10, "Complexity": 10, "Sub Influence (%)": 90, "Sub Scaling": 65, W: 200, H: 200, "Offset Turbulence": up(170), "Blending Mode": 5 }, 2); FX.displace(s, L, 60, 110, 2, 2);
     FX.add(s, "ADBE Tint", { "Map White To": [0.62, 0.6, 0.6], "Amount to Tint": FX.pct(100) }); FX.unmult(s); FX.tr(s, { pos: [L.cx, L.cy - 50 * k], op: 45 });
     s = c.layers.add(E); s.name = "Mep lua"; FX.tritone(s, L); FX.glow(s, 30, 50 * u, 1.4 * L.am); FX.unmult(s); FX.blend(s, "ADD");
-    s = c.layers.add(E); s.name = "Tan lua"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": 60 }); FX.blur(s, 10 * k); FX.add(s, "ADBE Easy Levels2", { "Input White": 0.16 });
+    s = c.layers.add(E); s.name = "Tan lua"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": Math.round(2 * L.fps) }); FX.blur(s, 10 * k); FX.add(s, "ADBE Easy Levels2", { "Input White": 0.16 });
     FX.noise(s, L, { "Fractal Type": 1, "Contrast": 600, "Brightness": -165, "Complexity": 4, W: 22, H: 22, "Offset Turbulence": up(260), "Blending Mode": 5 }, 4); FX.displace(s, L, 50, 50, 4);
     FX.tritone(s, L); FX.glow(s, 30, 30 * u, 1.6 * L.am); FX.unmult(s); FX.tr(s, { pos: [L.cx, L.cy - 70 * k] }); FX.blend(s, "ADD");
   } },
@@ -1209,9 +1282,9 @@ FXS.push(
   d: 'Chữ chrome kiểu thập niên 80: nửa trên phản chiếu trời, nửa dưới phản chiếu đất, có vệt sáng lướt qua.',
   ln: 'Vệt sáng lướt trọn một lượt rồi nghỉ ngoài khung chữ.',
   st: [['Text + Ramp', 'Nửa trên: màu trời tới trắng'], ['Bản sao + Linear Wipe', 'Nửa dưới: nâu đậm tới màu đất'], ['Bevel Alpha', 'Vát cạnh sáng'], ['CC Light Sweep', 'Vệt sáng lướt']],
-  g: `vec2 q=p/sc;vec3 m=tx(q);float a=m.r;A=a;float y=clamp(q.y/.2+.5,0.,1.);if(uS>2.5||uS<.5)y=clamp(y+(m.g-.6)*.16,0.,1.);vec3 sk=mix(vec3(1.),mix(c1,c1*.35,smoothstep(.75,1.,y)),smoothstep(.5,.8,y)),gr=mix(c2,mix(c2*.16,vec3(.05),.4),smoothstep(.05,.5,y));ST(1,sk*a) vec3 c=y>.5?sk:gr;ST(2,c*a) float e=1.-smoothstep(.55,.95,tx(q+vec2(.004,-.006)).g);float b=a-tx(q+vec2(-.005,.007)).r;c=mix(c,vec3(1.),clamp(b,0.,1.)*.85);c*=1.-.55*clamp(a-tx(q+vec2(.005,-.007)).r,0.,1.);ST(3,c*a) float x=q.x+q.y*.45-mix(-1.4,1.4,fract(turn(1.)));c+=exp(-x*x*220.)*.9*am;return min(c,1.2)*a;`,
+  g: `vec2 q=p/sc;vec3 m=tx(q);float a=m.r;A=a;float y=clamp(q.y/uIh+.5,0.,1.);if(uS>2.5||uS<.5)y=clamp(y+(m.g-.6)*.16,0.,1.);vec3 sk=mix(vec3(1.),mix(c1,c1*.35,smoothstep(.75,1.,y)),smoothstep(.5,.8,y)),gr=mix(c2,mix(c2*.16,vec3(.05),.4),smoothstep(.05,.5,y));ST(1,sk*a) vec3 c=y>.5?sk:gr;ST(2,c*a) float e=1.-smoothstep(.55,.95,tx(q+vec2(.004,-.006)).g);float b=a-tx(q+vec2(-.005,.007)).r;c=mix(c,vec3(1.),clamp(b,0.,1.)*.85);c*=1.-.55*clamp(a-tx(q+vec2(.005,-.007)).r,0.,1.);ST(3,c*a) float x=q.x+q.y*.45-mix(-1.4,1.4,fract(turn(1.)));c+=exp(-x*x*220.)*.9*am;return min(c,1.2)*a;`,
   ae: function (c, L) {
-    var u = L.u, s = 250 * u * L.sc, h = s * 0.37, n = FX.comp("Chu hai nua", L, c.duration), t = FX.text(n, L.text, s, [1, 1, 1]), b, l, d = [L.c2[0] * 0.13 + 0.02, L.c2[1] * 0.13 + 0.02, L.c2[2] * 0.13 + 0.02];
+    var u = L.u, s = 250 * u * L.sc, h = FX.pic ? L.ph / 2 : s * 0.37, n = FX.comp("Chu hai nua", L, c.duration), t = FX.text(n, L.text, s, [1, 1, 1]), b, l, d = [L.c2[0] * 0.13 + 0.02, L.c2[1] * 0.13 + 0.02, L.c2[2] * 0.13 + 0.02];
     t.name = "Nua troi"; FX.ramp(t, [L.cx, L.cy], [1, 1, 1], [L.cx, L.cy - h], [L.c1[0] * 0.6, L.c1[1] * 0.6, L.c1[2] * 0.6]);
     b = FX.text(n, L.text, s, [1, 1, 1]); b.name = "Nua dat"; FX.ramp(b, [L.cx, L.cy], d, [L.cx, L.cy + h], L.c2);
     FX.add(b, "ADBE Linear Wipe", { "Transition Completion": 50, "Wipe Angle": 180, "Feather": 0 });
@@ -1224,11 +1297,11 @@ FXS.push(
   d: 'Từng chữ cái nảy lên lần lượt như sóng, có bóng khối phía sau. Vui, hợp phụ đề và tiêu đề.',
   ln: 'Mỗi ký tự nảy một số lần nguyên trong D giây, lệch pha theo thứ tự.',
   st: [['Text Animator: Position', 'Khoảng nảy lên'], ['Expression Selector', 'Amount theo textIndex và thời gian'], ['Bản sao màu phụ', 'Lệch xuống tạo khối']],
-  g: `vec2 q=p/sc;vec3 c=vec3(0.);A=0.;float w=turn(2.)*2.*PI,n=uTi.x;for(int j=4;j>-1;j--)for(int i=0;i<31;i++){if(float(i)>=n)break;float x0=uTc[i]-uTi.y*.5,x1=uTc[i+1]-uTi.y*.5;float f=float(j);vec2 k=q+vec2(-.0035,.0045)*f;if(k.x<x0||k.x>x1)continue;if(uS>1.5||uS<.5)k.y-=.13*am*pow(max(sin(w-float(i)*.7),0.),1.5);float a=tx(k).r;if(uS>.5&&uS<2.5&&j>0)a=0.;c=mix(c,j>0?c2*(j>2?.75:.9):c1,a);A=max(A,a);}ST(1,c) ST(2,c) return c;`.replace('for(int j=4;j>-1;j--)', 'for(int jj=0;jj<5;jj++)').replace(/\bj>/g, '4-jj>').replace('float(j)', 'float(4-jj)'),
+  g: `vec2 q=p/sc;vec3 c=vec3(0.);A=0.;float w=turn(2.)*2.*PI,n=uTi.x;for(int j=4;j>-1;j--)for(int i=0;i<31;i++){if(float(i)>=n)break;float x0=uTc[i]-uTi.y*.5,x1=uTc[i+1]-uTi.y*.5;float f=float(j);vec2 k=q+vec2(-.0035,.0045)*f;if(k.x<x0||k.x>x1)continue;if(uS>1.5||uS<.5)k.y-=.13*am*pow(max(sin(w-float(i)*.7),0.),1.5);float a=tx(k).r;if(uS>.5&&uS<2.5&&j>0)a=0.;c=mix(c,j>0?c2*(j>2?.75:.9):own(k,c1),a);A=max(A,a);}ST(1,c) ST(2,c) return c;`.replace('for(int j=4;j>-1;j--)', 'for(int jj=0;jj<5;jj++)').replace(/\bj>/g, '4-jj>').replace('float(j)', 'float(4-jj)'),
   ae: function (c, L) {
     var u = L.u, i, t, e = "100*Math.pow(Math.max(0,Math.sin(time*" + (2 * Math.PI * L.turn(2)) + "-(textIndex-1)*0.7)),1.5)";
     for (i = 4; i >= 0; i--) {
-      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1);
+      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1, !i);
       t.name = i ? "Khoi " + i : "Chu chinh"; FX.hop(t, [0, -140 * u * L.am * L.sc], e);
       FX.tr(t, { pos: [L.cx + 3.8 * u * i * L.sc, L.cy + 4.9 * u * i * L.sc] });
     }
@@ -1238,12 +1311,12 @@ FXS.push(
   d: 'Chữ rã thành hạt bụi từ trái sang phải, bụi bị gió cuốn bay đi.',
   ln: 'Tan rồi tụ lại theo cos. Chọn "Không loop" để chỉ tan một chiều.',
   st: [['Text + Linear Wipe', 'Phần chữ còn nguyên'], ['Bản sao trong dải hẹp', 'Hai Linear Wipe chỉ giữ vùng đang tan'], ['Scatter + Turbulent Displace', 'Rã thành hạt và cuốn theo gió']],
-  g: `vec2 q=p/sc;float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float n=fbm(q*4.,.5);float W=uTi.y*.5+.15;float f=(k*1.55-.12)*2.*W-W;float d=clamp((f-q.x+(n-.5)*.3)/.55,0.,1.);float a=tx(q).r*step(d,.001+.12*h(floor(q*260.)));A=a;ST(1,c1*a) vec3 c=c1*a;float b=0.;for(int i=1;i<9;i++){float e=float(i)/9.;vec2 o=vec2(.42*e*e,.2*e*e)*am+.16*e*(vec2(fbm(q*3.+7.,.5),fbm(q*3.+31.,.5))-.5);vec2 s=q-o;vec2 g=floor(s*240.);float D2=clamp((f-s.x+(fbm3(s*4.,.5)-.5)*.3)/.55,0.,1.);b+=tx(s).r*step(abs(D2-e),.07)*step(.35+.6*e,h(g+float(i)))*(1.-e);}b=min(b,1.);A=max(a,b);ST(2,mix(c,c2,b*(1.-a))) return mix(c1*a,mix(c1,c2,.6)*b,step(a,.01));`,
+  g: `vec2 q=p/sc;float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float n=fbm(q*4.,.5);float W=uTi.y*.5+.15;float f=(k*1.55-.12)*2.*W-W;float d=clamp((f-q.x+(n-.5)*.3)/.55,0.,1.);float a=tx(q).r*step(d,.001+.12*h(floor(q*260.)));A=a;vec3 F=own(q,c1);ST(1,F*a) vec3 c=F*a,bc=vec3(0.);float b=0.;for(int i=1;i<9;i++){float e=float(i)/9.;vec2 o=vec2(.42*e*e,.2*e*e)*am+.16*e*(vec2(fbm(q*3.+7.,.5),fbm(q*3.+31.,.5))-.5);vec2 s=q-o;vec2 g=floor(s*240.);float D2=clamp((f-s.x+(fbm3(s*4.,.5)-.5)*.3)/.55,0.,1.);float w1=tx(s).r*step(abs(D2-e),.07)*step(.35+.6*e,h(g+float(i)))*(1.-e);b+=w1;bc+=own(s,c1)*w1;}bc/=max(b,.001);b=min(b,1.);A=max(a,b);ST(2,mix(c,IM>.5?bc:c2,b*(1.-a))) return mix(F*a,(IM>.5?bc:mix(c1,c2,.6))*b,step(a,.01));`,
   ae: function (c, L) {
-    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1), r = t.sourceRectAtTime(0, false), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
+    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1, true), r = FX.box(t, L), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
     t.name = "Chu nguyen"; FX.add(t, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p,0,100)"), "Wipe Angle": 90, "Feather": 90 * u });
     for (i = 0; i < 3; i++) {
-      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)]); b.name = "Bui " + (i + 1);
+      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)], true); b.name = "Bui " + (i + 1);
       FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p-" + (9 * (i + 1)) + ",0,100)"), "Wipe Angle": 90, "Feather": 160 * u });
       FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(100-p+" + (9 * i) + ",0,100)"), "Wipe Angle": 270, "Feather": 160 * u });
       FX.add(b, "ADBE Turbulent Displace", { "Displacement": 1, "Amount": (35 + 45 * i) * L.am, "Size": 90 * u, "Complexity": 3, "Random Seed": L.seed + i });
@@ -1256,10 +1329,11 @@ FXS.push(
   d: 'Chữ rỗng, ánh sáng chạy vòng quanh theo nét viền.',
   ln: 'Dải sáng quay trọn số vòng nguyên quanh tâm chữ.',
   st: [['Text chỉ có Stroke', 'Viền mờ làm nền'], ['Dải sáng quay (Multiply)', 'Hai hình quạt mờ xoay quanh tâm'], ['Glow', 'Quầng màu chính']],
-  g: `vec2 q=p/sc;float r=.005;float a=max(max(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),max(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r))-min(min(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),min(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r));ST(1,c1*a) float an=atan(q.y*3.2,q.x);float s=pow(.5+.5*cos(2.*an+turn(2.)*2.*PI),5.);ST(2,(c1*.3+c2*s)*a) return (c1*.35+c2*s*1.2)*a+c1*tx(q).b*s*1.1*am;`,
+  g: `vec2 q=p/sc;float r=.005;float a=max(max(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),max(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r))-min(min(tx(q+vec2(r,0.)).r,tx(q-vec2(r,0.)).r),min(tx(q+vec2(0.,r)).r,tx(q-vec2(0.,r)).r));ST(1,pic(q)+c1*a) float an=atan(q.y*3.2,q.x);float s=pow(.5+.5*cos(2.*an+turn(1.)*4.*PI),5.);ST(2,pic(q)+(c1*.3+c2*s)*a) return pic(q)+(c1*.35+c2*s*1.2)*a+c1*tx(q).b*s*1.1*am*(1.-IM*tx(q).r);`,
   ae: function (c, L) {
     var u = L.u, s = 250 * u * L.sc, n = FX.comp("Vien sang", L, c.duration), q = FX.comp("Dai quay", { w: L.w, h: L.w, fps: L.fps }, c.duration), l, W = L.w, a;
-    FX.solid(c, "Nen den"); FX.tr(FX.outline(FX.text(c, L.text, s, [1, 1, 1]), L.c1, 6 * u), { op: 40 });
+    FX.solid(c, "Nen den"); if (FX.pic) { FX.text(c, "", 0, null, true); }
+    FX.tr(FX.outline(FX.text(c, L.text, s, [1, 1, 1]), L.c1, 6 * u), { op: 40 });
     FX.solid(n, "Nen den"); FX.outline(FX.text(n, L.text, s, [1, 1, 1]), L.c2, 7 * u);
     FX.solid(q, "Nen den"); l = FX.shape(q, "Hai hinh quat", [{ path: [[0, 0], [W, -0.55 * W], [W, 0.55 * W]], fill: [1, 1, 1] }, { path: [[0, 0], [-W, -0.55 * W], [-W, 0.55 * W]], fill: [1, 1, 1] }]);
     FX.tr(l, { rot: FX.x("time*" + (360 * L.turn(1))) }); FX.blur(l, 60 * u);
@@ -1362,7 +1436,7 @@ FXS.push(
     }
   } },
 
-{ id: 'sabertext', n: 'Chữ Saber neon', tags: ['plug', 'text'], need: 'Saber', alt: 'neon', c: ['#12a8ff', '#ffffff'], D: 4, nat: true, txt: true,
+{ id: 'sabertext', noimg: true, n: 'Chữ Saber neon', tags: ['plug', 'text'], need: 'Saber', alt: 'neon', c: ['#12a8ff', '#ffffff'], D: 4, nat: true, txt: true,
   d: 'Viền chữ phát sáng, chập chờn như bóng neon sắp cháy rồi sáng ổn định.',
   ln: 'Nhịp chập chờn lấy theo bước có chu kỳ, phần sáng ổn định thở theo sin.',
   st: [['Text Layer', 'Chữ nguồn, tắt mắt hiển thị'], ['Saber', 'Core Type: Text Layer, chọn lớp chữ'], ['Glow Intensity', 'Quầng xanh tỏa rộng'], ['Expression', 'Chập chờn 12 bước mỗi giây']],
@@ -1458,12 +1532,12 @@ FXS.push(
   d: 'Tia sáng phóng ra từ nét chữ, nguồn sáng lướt ngang phía sau. Kiểu tựa phim kinh điển.',
   ln: 'Source Point đi qua rồi về theo sin, khớp đúng một vòng.',
   st: [['Text Layer', 'Chữ sáng trên nền đen'], ['Shine', 'Ray Length kéo tia từ chữ'], ['Source Point', 'Expression sin quét ngang'], ['Chữ gốc phủ lên', 'Giữ nét chữ rõ']],
-  g: `vec3 m=tx(p/sc);ST(1,c2*m.r) float u=turn(1.)*2.*PI;vec2 s=uS>.5&&uS<2.5?vec2(0.):vec2(.62*sin(u),.1*cos(u));float a=0.,w=1.;for(int i=0;i<44;i++){vec2 q=mix(p,s,float(i)/44.*.72);a+=tx(q/sc).r*w;w*=.965;}a=a/17.*am;vec3 c=tri(a*(.9-.35*length(p-s)));c+=c1*.3*exp(-length(p-s)*4.)*a;ST(3,c) return min(mix(c,c2,m.r),1.);`,
+  g: `vec3 m=tx(p/sc),n=own(p/sc,c2);ST(1,n*m.r) float u=turn(1.)*2.*PI;vec2 s=uS>.5&&uS<2.5?vec2(0.):vec2(.62*sin(u),.1*cos(u));float a=0.,w=1.;for(int i=0;i<44;i++){vec2 q=mix(p,s,float(i)/44.*.72);a+=tx(q/sc).r*w;w*=.965;}a=a/17.*am;vec3 c=tri(a*(.9-.35*length(p-s)));c+=c1*.3*exp(-length(p-s)*4.)*a;ST(3,c) return min(mix(c,n,m.r),1.);`,
   ae: function (c, L) {
     var u = L.u, w = 2 * Math.PI * L.turn(1), t, a;
-    FX.text(c, L.text, 330 * u * L.sc, [1, 1, 1]); t = FX.adj(c, "Shine");
+    a = FX.pic ? 0.35 : 1; FX.text(c, L.text, 330 * u * L.sc, [a, a, a]); t = FX.adj(c, "Shine");
     FX.plug(t, "tc Shine", { "0001": FX.x("[" + L.cx + "+Math.sin(time*" + w + ")*" + (670 * u) + "," + L.cy + "-Math.cos(time*" + w + ")*" + (108 * u) + "]"), "0002": 6, "0003": 2.2 * L.am, "0005": 1, "0015": 0 });
-    FX.tritone(t, L); a = FX.text(c, L.text, 330 * u * L.sc, L.c2); a.name = "Chu goc";
+    FX.tritone(t, L); a = FX.text(c, L.text, 330 * u * L.sc, L.c2, true); a.name = "Chu goc";
   } },
 
 { id: 'starglow', n: 'Sao lấp lánh Starglow', tags: ['plug', 'light', 'coin'], need: 'Trapcode Starglow', alt: 'sparkle', c: ['#4d8dff', '#ffc46b'], D: 4, nat: true,
@@ -1524,10 +1598,10 @@ FXS.push(
   d: 'Chữ hiện lên, đứng một nhịp rồi vỡ thành mảnh, văng ra và rơi khỏi khung.',
   ln: 'Mảnh rơi hết khỏi khung, vòng sau chữ hiện lại từ đầu.',
   st: [['Text', 'Chữ có chuyển màu'], ['Shatter', 'View: Rendered, Pattern: Glass'], ['Force 1 > Radius', 'Expression từ 0 lên để bắt đầu vỡ'], ['Gravity', 'Mảnh rơi xuống']],
-  g: `float u=T,b=max(0.,(u-.3)/.7)*D/3.;vec2 q=p/sc;if(uS>.5&&uS<1.5){vec3 m=tx(q);A=m.r;return mix(c1,c2,.5+q.y*3.)*m.r;}float al=0.;vec3 c=vec3(0.);for(int i=0;i<60;i++){float f=float(i);vec2 id=vec2(mod(f,12.),floor(f/12.)),o=(id+.5+.6*(vec2(h(id+1.),h(id+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,.34)-vec2(uTi.y+.1,.34)*.5;vec2 v=(normalize(o+vec2(.001))*(.35+.6*h(id+5.))+vec2(0.,.25))*am;vec2 P=o+v*b*1.3-vec2(0.,uS>.5&&uS<3.5?0.:2.1)*b*b;float a=(h(id+3.)-.5)*13.*b,sx=cos((h(id+4.)-.5)*16.*b);vec2 l=rot(-a)*(q-P);l.x/=max(abs(sx),.12);vec2 g=l+o;if(max(abs(l.x),abs(l.y))>.09)continue;float d0=length(l),near=1.;for(int k=0;k<9;k++){vec2 n=vec2(mod(float(k),3.)-1.,floor(float(k)/3.)-1.);if(dot(n,n)<.5)continue;vec2 j=id+n,oo=(j+.5+.6*(vec2(h(j+1.),h(j+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,.34)-vec2(uTi.y+.1,.34)*.5;if(length(g-oo)<d0)near=0.;}float m=tx(g).r*near;if(m>al){al=m;c=mix(c1,c2,clamp(.5+g.y*3.,0.,1.))*(.55+.45*abs(sx));}}float f=smoothstep(0.,.08,u);A=al*f;return c*al*f;`,
+  g: `float u=T,b=max(0.,(u-.3)/.7)*D/3.,GH=uIs>1.5?uIh+.04:.34;vec2 q=p/sc;if(uS>.5&&uS<1.5){vec3 m=tx(q);A=m.r;return own(q,mix(c1,c2,.5+q.y*3.))*m.r;}float al=0.;vec3 c=vec3(0.);for(int i=0;i<60;i++){float f=float(i);vec2 id=vec2(mod(f,12.),floor(f/12.)),o=(id+.5+.6*(vec2(h(id+1.),h(id+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,GH)-vec2(uTi.y+.1,GH)*.5;vec2 v=(normalize(o+vec2(.001))*(.35+.6*h(id+5.))+vec2(0.,.25))*am;vec2 P=o+v*b*1.3-vec2(0.,uS>.5&&uS<3.5?0.:2.1)*b*b;float a=(h(id+3.)-.5)*13.*b,sx=cos((h(id+4.)-.5)*16.*b);vec2 l=rot(-a)*(q-P);l.x/=max(abs(sx),.12);vec2 g=l+o;if(max(abs(l.x),abs(l.y))>.09+.04*IM)continue;float d0=length(l),near=1.;for(int k=0;k<9;k++){vec2 n=vec2(mod(float(k),3.)-1.,floor(float(k)/3.)-1.);if(dot(n,n)<.5)continue;vec2 j=id+n,oo=(j+.5+.6*(vec2(h(j+1.),h(j+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,GH)-vec2(uTi.y+.1,GH)*.5;if(length(g-oo)<d0)near=0.;}float m=tx(g).r*near;if(m>al){al=m;c=own(g,mix(c1,c2,clamp(.5+g.y*3.,0.,1.)))*(.55+.45*abs(sx));}}float f=smoothstep(0.,.08,u);A=al*f;return c*al*f;`,
   ae: function (c, L) {
-    var u = L.u, t = FX.text(c, L.text, 330 * u * L.sc, L.c2), a = FX.adj(c, "Shatter"), T0 = L.D * 0.3;
-    FX.ramp(t, [L.cx, L.cy - 130 * u * L.sc], L.c2, [L.cx, L.cy + 130 * u * L.sc], L.c1);
+    var u = L.u, t = FX.text(c, L.text, 330 * u * L.sc, L.c2, true), a = FX.adj(c, "Shatter"), T0 = L.D * 0.3;
+    if (!FX.pic) { FX.ramp(t, [L.cx, L.cy - 130 * u * L.sc], L.c2, [L.cx, L.cy + 130 * u * L.sc], L.c1); }
     a = FX.add(a, "APC Shatter", { "View": 1, "Pattern": 5, "Repetitions": 16 / L.sc, "Origin": [L.cx, L.cy], "Extrusion Depth": 0.08, "Gravity": 2.4, "Rotation Speed": 0.5, "Randomness": 0.4, "Viscosity": 0.02 });
     if (a) {                                /* Force 1 và Force 2 trùng tên tham số nên gọi theo số thứ tự */
       FX.set(a.property(13), [L.cx, L.cy], "Force 1 > Position"); FX.set(a.property(15), FX.x("time<" + T0 + "?0:1"), "Force 1 > Radius"); FX.set(a.property(16), 2.4 * L.am, "Force 1 > Strength");
@@ -1539,17 +1613,19 @@ FXS.push(
   d: 'Các đoạn sáng đuổi nhau quanh viền chữ bằng effect Vegas, chữ gốc chỉ còn bóng mờ.',
   ln: 'Rotation của Vegas quay trọn vòng.',
   st: [['Text Layer', 'Chữ nguồn để dò viền'], ['Vegas > Image Contours', 'Vẽ nét theo viền chữ'], ['Rotation', 'Expression cho đoạn sáng chạy'], ['Bản màu 2 + Glow', 'Lệch nửa vòng, phát sáng']],
-  g: `vec2 q=p/sc;vec3 m=tx(q);ST(1,vec3(m.r)) float o=smoothstep(.06,.5,m.g)*(1.-smoothstep(.5,.94,m.g));o=pow(o,.7)*2.2;o=min(o*o,1.);float ph=uS>.5&&uS<2.5?0.:turn(1.),i=floor(q.x*uTi.x/uTi.y+20.),x=fract(q.x*uTi.x/uTi.y+20.)-.5,a=atan(q.y,x*uTi.y/uTi.x)/(2.*PI)+h(i);float w=pow(fract(a*2.+ph*2.),1.6),w2=pow(fract(a*2.+ph*2.+.5),1.6);vec3 c=c1*w*(o+m.b*.8*am);if(uS<.5||uS>3.5)c+=c2*w2*(o+m.b*.8*am)+mix(c1,c2,.5)*m.r*.1;return min(c+o*pow(max(w,w2),4.)*.5,1.);`,
+  g: `vec2 q=p/sc;vec3 m=tx(q);ST(1,vec3(m.r)) float o=smoothstep(.06,.5,m.g)*(1.-smoothstep(.5,.94,m.g));o=pow(o,.7)*2.2;o=min(o*o,1.);float ph=uS>.5&&uS<2.5?0.:turn(1.),G=q.x*uTi.x/uTi.y+20.+.5*mod(uTi.x,2.),i=floor(G),x=fract(G)-.5,gl=m.b*.8*am*(1.-IM*m.r),a=atan(q.y,x*uTi.y/uTi.x)/(2.*PI)+h(i);float w=pow(fract(a*2.+ph*2.),1.6),w2=pow(fract(a*2.+ph*2.+.5),1.6);vec3 c=c1*w*(o+gl);if(uS<.5||uS>3.5)c+=c2*w2*(o+gl)+mix(c1,c2,.5)*m.r*.1*(1.-IM);c+=pic(q);return min(c+o*pow(max(w,w2),4.)*.5,1.);`,
   ae: function (c, L) {
-    var u = L.u, sz = 330 * u * L.sc, t = FX.text(c, L.text, sz, [(L.c1[0] + L.c2[0]) * 0.05, (L.c1[1] + L.c2[1]) * 0.05, (L.c1[2] + L.c2[2]) * 0.05]), i, s, v;
-    t.name = "Chu mo"; t = FX.text(c, L.text, sz, [1, 1, 1]); t.name = "Chu nguon";
+    var u = L.u, sz = 330 * u * L.sc, t = FX.text(c, L.text, sz, [(L.c1[0] + L.c2[0]) * 0.05, (L.c1[1] + L.c2[1]) * 0.05, (L.c1[2] + L.c2[2]) * 0.05], true), i, s, v;
+    t.name = "Chu mo"; s = FX.pic ? FX.comp("Bong hinh", L, c.duration) : c; t = FX.text(s, L.text, sz, [1, 1, 1]); if (FX.pic) { t = c.layers.add(s); }
+    t.name = "Chu nguon";   /* Vegas đọc layer trước khi có effect nên hình phải tô trắng trong comp riêng */
     for (i = 0; i < 2; i++) {
       s = FX.solid(c, "Vegas " + (i + 1));
       v = FX.add(s, "APC Vegas", { "Stroke": 1, "Input Layer": t.index, "Length": 0.7, "Rotation": FX.x("-time*" + (360 * L.turn(1)) + "+" + (90 * i)), "Blend Mode": 1, "Color": i ? L.c2 : L.c1, "Width": 6 * u, "Hardness": 0.5, "Start Opacity": 0, "Mid-point Opacity": 0.5, "End Opacity": 1 });
       if (v) { FX.set(v.property(18), 2, "Vegas > Segments"); }   /* tên "Segments" trùng với nhóm chứa nó */
+      if (FX.pic) { FX.glow(s, 20, 36 * u, 1.4 * L.am); }   /* có hình thì chỉ viền phát sáng, không làm cháy màu hình */
       FX.blend(s, "ADD");
     }
-    t.enabled = false; FX.glow(FX.adj(c, "Glow"), 20, 36 * u, 1.4 * L.am);
+    t.enabled = false; if (!FX.pic) { FX.glow(FX.adj(c, "Glow"), 20, 36 * u, 1.4 * L.am); }
   } }
 
 );
@@ -1777,7 +1853,7 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   var win = (thisObj instanceof Panel) ? thisObj : new Window("palette", "AE FX Library", undefined, { resizeable: true });
   var LOOPS = [["auto", "T\u1ef1 ch\u1ecdn"], ["native", "Loop g\u1ed1c (Cycle)"], ["cross", "Crossfade"], ["echo", "Loop Echo"], ["saber", "Loop Saber"], ["pingpong", "Ping-pong"], ["none", "Kh\u00f4ng loop"]];
   var BLACKS = [["unmult", "Trong su\u1ed1t (unmult)"], ["add", "Blend Add"], ["screen", "Blend Screen"], ["none", "Gi\u1eef n\u1ec1n \u0111en"]];
-  var shown = [], c1 = "#ff5a0a", c2 = "#ffe9a0", g, i, ui = {};
+  var shown = [], c1 = "#ff5a0a", c2 = "#ffe9a0", g, i, ui = {}, pic = null;
   win.orientation = "column"; win.alignChildren = ["fill", "top"]; win.margins = 8; win.spacing = 6;
 
   function row(parent, label) { var r = parent.add("group"), t; r.alignChildren = ["left", "center"]; r.spacing = 6; if (label) { t = r.add("statictext", undefined, label); t.preferredSize.width = 74; } return r; }
@@ -1793,8 +1869,10 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   g = row(win, "Loop"); ui.loop = drop(g, LOOPS);
   g = row(win, "N\u1ec1n \u0111en"); ui.black = drop(g, BLACKS);
   g = row(win, "Th\u00f4ng s\u1ed1"); ui.sp = field(g, "T\u1ed1c \u0111\u1ed9", "1"); ui.sc = field(g, "C\u1ee1", "1"); ui.am = field(g, "M\u1ea1nh", "1");
-  g = row(win, ""); ui.D = field(g, "Gi\u00e2y", "4"); ui.seed = field(g, "Seed", "1");
+  g = row(win, ""); ui.seed = field(g, "Seed", "1");
+  g = row(win, "Th\u1eddi gian"); ui.D = field(g, "Gi\u00e2y", "4"); ui.fr = field(g, "Frame", "60"); ui.fps = field(g, "fps", "15");
   g = row(win, "M\u00e0u"); ui.own = g.add("checkbox", undefined, "\u0110\u1ed5i m\u00e0u"); ui.c1 = g.add("button", undefined, c1); ui.c2 = g.add("button", undefined, c2);
+  g = row(win, "N\u1ed9i dung"); ui.src = drop(g, [["", "Ch\u1eef"], ["layer", "Layer \u0111ang ch\u1ecdn"], ["img", "File h\u00ecnh"]]); ui.pick = g.add("button", undefined, "Ch\u1ecdn h\u00ecnh...");
   g = row(win, "Ch\u1eef"); ui.text = g.add("edittext", undefined, "AE FX"); ui.text.characters = 18;
   ui.insert = win.add("checkbox", undefined, "Ch\u00e8n v\u00e0o comp \u0111ang m\u1edf"); ui.insert.value = true;
   g = win.add("group"); g.alignChildren = ["fill", "center"]; ui.make = g.add("button", undefined, "T\u1ea1o hi\u1ec7u \u1ee9ng"); ui.mix = g.add("button", undefined, "G\u1ed9p c\u00e1c m\u1ee5c \u0111\u00e3 ch\u1ecdn");
@@ -1815,13 +1893,17 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
     var s = ui.list.selection, a = [], k; if (!s) { return a; } if (s.length === undefined) { s = [s]; }
     for (k = 0; k < s.length; k++) { a.push(shown[s[k].index]); } return a;
   }
+  function rate() { return Math.min(99, Math.max(1, val(ui.fps, 15))); }
+  function snap(s) { return Math.max(5, Math.round(s * rate())) / rate(); }       /* luôn tròn frame, ít nhất 5 frame */
+  function show(s) { s = snap(s); ui.D.text = String(Math.round(s * 1000) / 1000); ui.fr.text = String(Math.round(s * rate())); }
   function opts(it, D) {
-    var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, lp = LOOPS[ui.loop.selection.index][0];
+    var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, tx = ui.text.text || "AE FX", sr = ["", "layer", "img"][ui.src.selection.index], lp = LOOPS[ui.loop.selection.index][0];
     if (lp === "auto" || (lp === "native" && !it.nat) || (lp === "saber" && !it.saber)) { lp = it.nat ? "native" : it.saber ? "saber" : "cross"; }
-    return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: use ? a.frameRate : 30, D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: ui.text.text || "AE FX" };
+    return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: rate(), D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: tx, src: sr || (tx === "AE FX" ? "" : "text"), img: sr === "img" ? pic : null };
   }
   function go(list, name) {
-    var D = val(ui.D, 4), items = [], k;
+    var D = snap(val(ui.D, 4)), items = [], k;
+    D = Math.floor(D * 1000000 + 0.0005) / 1000000; if (pic) { pic.item = null; pic.none = false; }
     for (k = 0; k < list.length; k++) { items.push({ def: list[k].def, o: opts(list[k], D), blend: list[k].def.alpha ? "NORMAL" : "ADD", op: 100, scale: 100, rot: 0, x: 0, y: 0 }); }
     FX.run({ name: name, items: items, o: items[0].o, black: list.length === 1 && list[0].def.full ? "none" : BLACKS[ui.black.selection.index][0], insert: ui.insert.value });
   }
@@ -1833,7 +1915,10 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
     app.endUndoGroup(); if (FX.warn.length) { alert(FX.warn.join("\n")); }
   }
   ui.tag.onChange = fill; ui.q.onChanging = fill;
-  ui.list.onChange = function () { var p = picked(); if (p.length === 1) { ui.D.text = String(p[0].D); } };
+  ui.list.onChange = function () { var p = picked(); if (p.length === 1) { show(p[0].D); } };
+  ui.D.onChange = ui.fps.onChange = function () { show(val(ui.D, 4)); };
+  ui.fr.onChange = function () { show(val(ui.fr, 60) / rate()); };
+  ui.pick.onClick = function () { var f = File.openDialog("Ch\u1ecdn h\u00ecnh PNG, JPG, PSD..."); if (f) { pic = { file: f }; ui.src.selection = 2; ui.pick.text = decodeURI(f.name); } };
   ui.c1.onClick = function () { var n = $.colorPicker(parseInt(c1.substr(1), 16)); if (n >= 0) { c1 = toHex(n); ui.c1.text = c1; ui.own.value = true; } };
   ui.c2.onClick = function () { var n = $.colorPicker(parseInt(c2.substr(1), 16)); if (n >= 0) { c2 = toHex(n); ui.c2.text = c2; ui.own.value = true; } };
   ui.make.onClick = function () { var p = picked(), k; if (!p.length) { alert("Ch\u1ecdn m\u1ed9t hi\u1ec7u \u1ee9ng trong danh s\u00e1ch."); return; } for (k = 0; k < p.length; k++) { go([p[k]], p[k].def.name); } };
@@ -1883,20 +1968,27 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
 /* Sinh mã .jsx. Chạy được cả trong trình duyệt lẫn Node (tools/build.js). */
 var Exporter = (function () {
   function str(s) { return JSON.stringify(String(s)).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }); }
-  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', art: ' + !!fx.art + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
+  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', art: ' + !!fx.art + ', txt: ' + !!fx.txt + ', noimg: ' + !!fx.noimg + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
   function num(v) { return String(Math.round(v * 1e4) / 1e4); }
-  function opt(s, x) {
-    return '{ w: ' + x.w + ', h: ' + x.h + ', fps: ' + num(x.fps) + ', D: ' + num(s.D) + ', loop: ' + str(s.loop) + ', sp: ' + num(s.sp) + ', sc: ' + num(s.sc) + ', am: ' + num(s.am) +
-      ', seed: ' + num(s.sd) + ', c1: ' + str(s.c1) + ', c2: ' + str(s.c2) + ', text: ' + str(s.text || 'AE FX') + ' }';
+  function opt(s, x, f, pic) {
+    /* D làm tròn xuống: dư một chút là time % D rơi vào sau frame cuối, chớp trống một frame */
+    var D = String(Math.floor(s.D * 1e6 + .5e-3) / 1e6), k = !f || !f.txt || f.noimg ? '' : s.src === 'img' ? (s.img ? 'img' : 'layer') : s.src === 'text' && !(f.art && !f.mau && (s.text || 'AE FX') === 'AE FX') ? 'text' : '';
+    return '{ w: ' + x.w + ', h: ' + x.h + ', fps: ' + num(x.fps) + ', D: ' + D + ', loop: ' + str(s.loop) + ', sp: ' + num(s.sp) + ', sc: ' + num(s.sc) + ', am: ' + num(s.am) +
+      ', seed: ' + num(s.sd) + ', c1: ' + str(s.c1) + ', c2: ' + str(s.c2) + ', text: ' + str(s.text || 'AE FX') + (k ? ', src: ' + str(k) : '') + (k === 'img' ? ', img: ' + pic(s.img) : '') + ' }';
   }
   function head(t) { return '\ufeff/* ' + t.replace(/\*\//g, '') + '\n   Chạy: After Effects > File > Scripts > Run Script File...\n   Mở sẵn một comp trước khi chạy thì hiệu ứng được chèn thẳng vào comp đó. */\n'; }
+  function chunks(d) { for (var a = [], i = 0; i < d.length; i += 4000) a.push('"' + d.slice(i, i + 4000) + '"'); return a.join(',\n'); }
   /* items: [{fx,s,blend,op,scale,rot,x,y}], x: {w,h,fps,black,insert} */
   function job(name, items, x, D) {
-    var seen = {}, defs = '', list = items.map(function (it) {
+    var seen = {}, defs = '', pics = {}, list = items.map(function (it) {
       if (!seen[it.fx.id]) { seen[it.fx.id] = 1; defs += 'var DEF_' + it.fx.id + ' = ' + def(it.fx) + ';\n\n'; }
       var s = Object.assign({}, it.s, { D: D });
-      return '    { def: DEF_' + it.fx.id + ', blend: ' + str(it.blend || 'ADD') + ', op: ' + num(it.op == null ? 100 : it.op) + ', scale: ' + num(it.scale || 100) + ', rot: ' + num(it.rot || 0) + ', x: ' + num(it.x || 0) + ', y: ' + num(it.y || 0) + ',\n      o: ' + opt(s, x) + ' }';
+      return '    { def: DEF_' + it.fx.id + ', blend: ' + str(it.blend || 'ADD') + ', op: ' + num(it.op == null ? 100 : it.op) + ', scale: ' + num(it.scale || 100) + ', rot: ' + num(it.rot || 0) + ', x: ' + num(it.x || 0) + ', y: ' + num(it.y || 0) + ',\n      o: ' + opt(s, x, it.fx, pic) + ' }';
     });
+    function pic(m) {
+      if (!pics[m.id]) { pics[m.id] = 1; defs += 'var IMG_' + m.id + ' = { name: ' + str(m.name) + ', ext: ' + str(m.ext) + ', data: [\n' + chunks(m.data) + '\n] };\n\n'; }
+      return 'IMG_' + m.id;
+    }
     var allFull = items.length === 1 && items[0].fx.full, o = opt(Object.assign({}, items[0].s, { D: D, loop: items.every(function (i) { return i.s.loop === 'none'; }) ? 'none' : 'native' }), x);
     return head(name) + '(function () {\n' + AE_LIB + '\n' + defs + 'FX.run({\n  name: ' + str(name) + ',\n  black: ' + str(allFull ? 'none' : x.black) + ',\n  insert: ' + !!x.insert + ',\n  o: ' + o + ',\n  items: [\n' + list.join(',\n') + '\n  ]\n});\n})();\n';
   }
@@ -1917,7 +2009,9 @@ var Exporter = (function () {
 var MODES = ['none', 'native', 'cross', 'pingpong', 'echo', 'saber'];
 var GLSL_HEAD = `precision highp float;
 uniform vec2 R; uniform float uT,D,uMode,uS,sp,sc,am,sd,uBg,uBlend,uOut,uAlpha,uOp,uScl,uRot; uniform vec2 uOff,uTi; uniform float uTc[32];
-uniform vec3 c1,c2; uniform sampler2D uTx;
+uniform vec3 c1,c2; uniform sampler2D uTx,uIm; uniform float uIs,uIh;
+// uIs: 0 = hình mẫu của hiệu ứng, 1 = chữ, 2 = hình người dùng. uIh = chiều cao nội dung
+#define IM step(1.5,uIs)
 #define PI 3.14159265
 #define ST(n,e) if(uS<float(n)+.5) return vec3(e);
 float t,T,cyc,A,PX=1e4,PZ=1e4;
@@ -1944,6 +2038,9 @@ mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
 vec2 pol(vec2 p){return vec2(atan(p.x,p.y)/(2.*PI)+.5,length(p));}
 float vor(vec2 p,float ph,out float edge){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=vec2(h(n+g),h(n+g+57.));o=.5+.45*sin(ph*2.*PI*(cyc>.5?1.+floor(o.yx*2.):1.+o.yx*2.)+o*6.2832);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}edge=b-a;return a;}
 vec3 tx(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(0.):texture2D(uTx,u).rgb;}
+// màu gốc của hình (đã nhân alpha, đen nếu đang dùng chữ); own = màu hình, hoặc màu c khi là chữ
+vec3 pic(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(uIs<1.5||u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(0.):texture2D(uIm,u).rgb;}
+vec3 own(vec2 p,vec3 c){return uIs<1.5?c:min(pic(p)/max(tx(p).r,.02),1.);}
 float mx(vec3 c){return max(c.r,max(c.g,c.b));}
 // đồng xu (v: toạ độ/bán kính, a: góc lật), vị trí 0..1 quanh khung, khoảng cách tới khung bo góc
 #define COIN(v,a,W,K) {float cs=cos(a),sn=sin(a),w=max(abs(cs),.1);vec2 e0=vec2(v.x/w,v.y);float r0=length(e0),r1=length(vec2((v.x+.2*sn*sign(cs))/w,v.y));W=smoothstep(1.04,.97,min(r0,r1));float f0=smoothstep(1.02,.96,r0),lg=clamp(.5+.42*v.y-.3*v.x*sign(cs)+.25*sn,0.,1.);vec3 g0=mix(c1*.75,c2,lg);g0=mix(g0,mix(c1*.55,c1,lg),smoothstep(.84,.8,r0));g0=mix(g0,mix(c1*.9,c2,lg),smoothstep(.06,-.02,abs(e0.x)*1.15+abs(e0.y)-.5));g0+=c2*.55*smoothstep(.25,0.,abs(v.x*.8+v.y-1.1*sn))*step(.3,abs(cs));K=mix(c1*(.3+.3*lg),g0,f0);}
@@ -1970,44 +2067,65 @@ void main(){
  else if(uBlend<.5)o=c.rgb;
  else if(uBlend<1.5)o=1.-(1.-c.rgb)*(1.-b);
  else if(uBlend<2.5)o=c.rgb+b;
- else if(uBlend<3.5)o=c.rgb+b*(1.-mx(c.rgb));
+ else if(uBlend<3.5)o=c.rgb+b*(1.-max(mx(c.rgb),IM*tx(p/sc).r));
  else{float l=dot(c.rgb,vec3(.299,.587,.114));o=min(c.rgb/max(l,.001),1.)*l+b*(1.-l);}
  gl_FragColor=vec4(o,1.);}
 `;
 
 var Engine = (function () {
   var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
-  var progs = {}, text = null, E = { canvas: cv, ok: !!gl, errors: [] };
+  var progs = {}, cache = [], cur = null, E = { canvas: cv, ok: !!gl, errors: [] };
   if (!gl) return E;
   cv.width = 960; cv.height = 540;
-  var par = gl.getExtension('KHR_parallel_shader_compile'), tex;
+  var par = gl.getExtension('KHR_parallel_shader_compile');
   function init() {
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  }
+  function upload(c) {
+  var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
     .forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); });
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); return tex;
   }
   init();
   // GPU có thể thu hồi context (máy yếu, driver khởi động lại): dựng lại từ đầu thay vì để màn hình đen
-  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); progs = {}; text = null; });
+  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); progs = {}; cache = []; cur = null; });
   cv.addEventListener('webglcontextrestored', function () { par = gl.getExtension('KHR_parallel_shader_compile'); init(); });
 
-  // R = chữ nét, G = blur nhỏ, B = blur lớn
-  var ti = [5, 1], tc = new Float32Array(32);                      // số ký tự và bề rộng chữ, cho hiệu ứng gõ máy
-  function setText(s) {
-    if (s === text) return; text = s;
-    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 576;
-    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 576); g.globalCompositeOperation = 'lighter';
+  function kind(fx, s) { return s.src === 'img' && s.img && !fx.noimg ? 2 : fx.mau && s.src !== 'text' ? 0 : 1; }
+  /* Nội dung (chữ hoặc hình) vẽ thành texture: R = nét, G = blur nhỏ, B = blur lớn. Giữ sẵn vài cái để mỗi lớp trộn có nội dung riêng */
+  function content(fx, s) {
+    var k = kind(fx, s), str = s.text || 'AE FX', key = k === 2 ? 'i' + s.img.id : 't' + str, i;
+    for (i = 0; i < cache.length; i++) if (cache[i].key === key) { cur = cache[i]; cache.splice(i, 1); cache.push(cur); break; }
+    if (i > cache.length - 1 && (!cur || cur.key !== key || cache.indexOf(cur) < 0)) {
+      if (cache.length > 11) { var o = cache.shift(); gl.deleteTexture(o.m); if (o.p) gl.deleteTexture(o.p); }
+      cur = k === 2 ? drawImg(s.img) : drawText(str); cur.key = key; cache.push(cur);
+    }
+    cur.k = k;
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.p || cur.m); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.m);
+  }
+  function sheet() { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 576; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 576); return g; }
+  function masks(g, put) { // put(dx): vẽ nội dung lệch dx, chỉ lấy bóng của nó làm bản blur
+    [['#0f0', 16], ['#00f', 70]].forEach(function (a) { g.shadowColor = a[0]; g.shadowBlur = a[1]; g.shadowOffsetX = 3000; put(-3000); });
+  }
+  function drawText(s) {
+    var g = sheet(), tc = new Float32Array(32), fs = 210; g.globalCompositeOperation = 'lighter';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    var fs = 210; g.font = '900 ' + fs + 'px "Arial Black",Arial'; fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width));
+    g.font = '900 ' + fs + 'px "Arial Black",Arial'; fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width));
     g.font = '900 ' + fs + 'px "Arial Black",Arial';
-    ti = [Math.max(1, Math.min(31, s.length)), g.measureText(s).width / 576]; for (var i = 0; i < 32; i++) tc[i] = g.measureText(s.slice(0, i)).width / 576;
-    g.fillStyle = '#f00'; g.fillText(s, 512, 295);
-    [['#0f0', 16], ['#00f', 70]].forEach(function (a) { g.shadowColor = a[0]; g.shadowBlur = a[1]; g.shadowOffsetX = 3000; g.fillStyle = '#fff'; g.fillText(s, 512 - 3000, 295); });
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    for (var i = 0; i < 32; i++) tc[i] = g.measureText(s.slice(0, i)).width / 576;
+    g.fillStyle = '#f00'; g.fillText(s, 512, 295); g.fillStyle = '#fff'; masks(g, function (d) { g.fillText(s, 512 + d, 295); });
+    return { m: upload(g.canvas), n: Math.max(1, Math.min(31, s.length)), w: g.measureText(s).width / 576, h: .2, tc: tc };
+  }
+  function drawImg(im) { // vừa khung 1.3H x 0.5H, giống FX.photo trong ae-lib.js
+    var k = Math.min(1.3 * 576 / im.w, .5 * 576 / im.h), w = im.w * k, h = im.h * k, x = 512 - w / 2, y = 288 - h / 2, g = sheet(), p = sheet(), q = document.createElement('canvas'), r = q.getContext('2d'), tc = new Float32Array(32);
+    p.drawImage(im.cv, x, y, w, h);
+    q.width = 1024; q.height = 576; r.drawImage(im.cv, x, y, w, h); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#f00'; r.fillRect(0, 0, 1024, 576);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(q, 0, 0); masks(g, function (d) { g.drawImage(q, d, 0); });
+    for (var i = 1; i < 32; i++) tc[i] = w / 576;
+    return { m: upload(g.canvas), p: upload(p.canvas), n: 1, w: w / 576, h: h / 576, tc: tc };
   }
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   // Biên dịch chạy nền: start() nộp shader, poll() hỏi xong chưa, prog() thì chờ cho bằng xong
@@ -2035,7 +2153,7 @@ var Engine = (function () {
   function rgb(x) { return [1, 3, 5].map(function (i) { return parseInt(x.substr(i, 2), 16) / 255; }); }
   var BG = { black: 0, checker: 1, scene: 2, white: 3 }, BL = { normal: 0, screen: 1, add: 2, unmult: 3, luma: 4 };
 
-  // s: {t,D,loop,sp,sc,am,sd,c1,c2,step,bg,blend}, tr: transform khi trộn
+  // s: {t,D,loop,sp,sc,am,sd,c1,c2,text,src,img,step,bg,blend}, tr: transform khi trộn
   function draw(fx, s, w, h, out, tr) {
     var t = ((s.t % s.D) + s.D) % s.D, x = s.loop === 'echo' ? s.D : Math.min(s.D * .5, 2), k = t / x;
     if (s.loop === 'pingpong') t = t < s.D * .5 ? t : s.D - t;
@@ -2050,7 +2168,8 @@ var Engine = (function () {
     var P = prog(fx); if (!P) return false;
     var u = P.u, f = function (n, v) { if (u[n]) gl.uniform1f(u[n], v); };
     gl.viewport(0, 0, w, h); gl.useProgram(P.p);
-    if (u.R) gl.uniform2f(u.R, w, h); if (u.uTi) gl.uniform2f(u.uTi, ti[0], ti[1]); if (u['uTc[0]']) gl.uniform1fv(u['uTc[0]'], tc);
+    if (u.R) gl.uniform2f(u.R, w, h); if (u.uTi) gl.uniform2f(u.uTi, cur.n, cur.w); if (u['uTc[0]']) gl.uniform1fv(u['uTc[0]'], cur.tc);
+    if (u.uTx) gl.uniform1i(u.uTx, 0); if (u.uIm) gl.uniform1i(u.uIm, 1); f('uIs', cur.k); f('uIh', cur.h);
     f('uT', time); f('D', s.D); f('uMode', s.loop === 'saber' ? 1 : MODES.indexOf(s.loop)); f('uS', s.step || 99);
     f('sp', s.sp); f('sc', s.sc); f('am', s.am); f('sd', s.sd); f('uBg', BG[s.bg] || 0); f('uBlend', BL[s.blend] || 0);
     f('uAlpha', fx.alpha ? 1 : 0); f('uOut', out || 0);
@@ -2065,12 +2184,12 @@ var Engine = (function () {
   E.ready = poll;
   E.compile = start;
   E.render = function (dst, fx, s) {
-    var w = dst.width, h = dst.height; size(w, h); setText(s.text || 'AE FX'); gl.disable(gl.BLEND);
+    var w = dst.width, h = dst.height; size(w, h); content(fx, s); gl.disable(gl.BLEND);
     if (draw(fx, s, w, h, 0)) blit(dst, w, h);
   };
   var BGFX = { id: '__bg', g: 'return vec3(0.);' };
   E.mix = function (dst, items, base) {
-    var w = dst.width, h = dst.height; size(w, h); setText(base.text || 'AE FX'); gl.disable(gl.BLEND);
+    var w = dst.width, h = dst.height; size(w, h); content(BGFX, base); gl.disable(gl.BLEND);
     var b = Object.assign({}, items[0] ? items[0].s : { sp: 1, sc: 1, am: 1, sd: 1, c1: '#000000', c2: '#000000' }, base, { blend: 'add', loop: 'none' });
     draw(BGFX, b, w, h, 0); gl.enable(gl.BLEND);
     items.forEach(function (it) {
@@ -2079,14 +2198,14 @@ var Engine = (function () {
       else if (it.blend === 'SCREEN') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
       else if (it.blend === 'MULTIPLY') gl.blendFunc(gl.DST_COLOR, gl.ZERO);
       else gl.blendFunc(gl.ONE, gl.ONE);
-      draw(it.fx, Object.assign({}, it.s, { t: base.t, D: base.D }), w, h, 1, it);
+      content(it.fx, it.s); draw(it.fx, Object.assign({}, it.s, { t: base.t, D: base.D }), w, h, 1, it);
     });
     gl.disable(gl.BLEND); blit(dst, w, h);
   };
   // sai lệch trung bình giữa 2 thời điểm (0..255), dùng để đo "vết nối" của loop
   E.diff = function (fx, s, ta, tb) {
     var w = 160, h = 90, a = new Uint8Array(w * h * 4), b = new Uint8Array(w * h * 4), d = 0, i;
-    setText(s.text || 'AE FX'); gl.disable(gl.BLEND); s = Object.assign({}, s, { bg: 'black', blend: 'normal' });
+    content(fx, s); gl.disable(gl.BLEND); s = Object.assign({}, s, { bg: 'black', blend: 'normal' });
     draw(fx, Object.assign({}, s, { t: ta }), w, h, 0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a);
     draw(fx, Object.assign({}, s, { t: tb }), w, h, 0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
     for (i = 0; i < a.length; i++) if (i % 4 < 3) d += Math.abs(a[i] - b[i]);
@@ -2100,12 +2219,16 @@ var Engine = (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var app = $('#app'), byId = {}, tagBy = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   FXS.forEach(function (f) { byId[f.id] = f; }); TAGS.forEach(function (t) { tagBy[t[0]] = t; });
-  var X = { size: '1920x1080', fps: 30, black: 'unmult', insert: true }, lib = { tag: '', q: '' }, states = {}, mix = null;
+  var X = { size: '1920x1080', fps: 15, black: 'unmult', insert: true }, lib = { tag: '', q: '' }, states = {}, mix = null;
   var clock = { t: 0, play: !still }, tick = null, views = [];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function best(f) { return f.nat ? 'native' : f.need === 'Saber' ? 'saber' : 'cross'; }
   function can(f, m) { return m === 'native' ? !!f.nat : m === 'saber' ? f.need === 'Saber' : true; }
-  function defs(f, over) { return Object.assign({ D: f.D, loop: best(f), sp: 1, sc: 1, am: 1, sd: 1, c1: f.c[0], c2: f.c[1], text: 'AE FX' }, over || {}); }
+  function defs(f, over) { return Object.assign({ D: snap(f.D), loop: best(f), sp: 1, sc: 1, am: 1, sd: 1, c1: f.c[0], c2: f.c[1], text: 'AE FX', src: f.mau ? '' : 'text' }, over || {}); }
+  /* D tính bằng giây nhưng luôn tròn frame, giống comp trong AE */
+  function snap(d) { return Math.max(5, Math.round(d * X.fps)) / X.fps; }
+  function fr(d) { return Math.round(d * X.fps); }
+  function sec(d) { return +d.toFixed(2) + 's'; }
   function toast(m) { var t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toast.k); toast.k = setTimeout(function () { t.className = ''; }, 2200); }
   function save(name, src) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain;charset=utf-8' })); a.download = name + '.jsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); toast('Đã tải ' + name + '.jsx'); }
   function copy(s) {
@@ -2113,7 +2236,7 @@ var Engine = (function () {
     if (navigator.clipboard) navigator.clipboard.writeText(s).then(function () { toast('Đã chép mã'); }, old); else old();
   }
   function xo() { var a = X.size.split('x'); return { w: +a[0], h: +a[1], fps: +X.fps, black: X.black, insert: X.insert }; }
-  function jsx1(f, s) { return Exporter.job(f.n, [{ fx: f, s: s }], xo(), s.D); }
+  function jsx1(f, s) { return Exporter.job(f.n, [{ fx: f, s: s }], xo(), snap(s.D)); }
   function sw(t) { return '<i class="sw" style="--c:' + tagBy[t][2] + '" title="' + tagBy[t][1] + '"></i>'; }
   function sel(id, list, v) { return '<select id="' + id + '">' + list.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
   function fxSel(id, v, all) { return sel(id, FXS.filter(all || function () { return true; }).map(function (f) { return [f.id, f.n]; }), v); }
@@ -2127,16 +2250,20 @@ var Engine = (function () {
   /* ---------- vòng vẽ ---------- */
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._v.on = e.isIntersecting; }); }, { rootMargin: '80px' });
   function view(cv, fn, fx) { var v = { cv: cv, fn: fn, fx: fx || [], on: false, done: false }; cv._v = v; views.push(v); io.observe(cv); return v; }
-  var last = 0;
+  /* Đồng hồ đếm giờ thật và vẽ theo từng frame: máy vẽ không kịp thì bỏ frame chứ không chạy chậm lại */
+  var last = 0, wet = 0;
+  function touch() { wet = performance.now() + 250; }
+  ['input', 'change', 'click', 'keydown', 'pointerdown'].forEach(function (n) { addEventListener(n, touch, true); }); addEventListener('pointermove', function (e) { if (e.buttons) touch(); }, true);
   function loop(now) {
-    requestAnimationFrame(loop); if (now - last < 30) return;
-    var dt = Math.min(.1, (now - last) / 1000); last = now; if (clock.play) clock.t += dt;
+    requestAnimationFrame(loop);
+    var dt = (now - last) / 1000; last = now; if (clock.play) clock.t += dt > 1 ? 1 / X.fps : dt;
+    var k = Math.floor(clock.t * X.fps + 1e-6), t = k / X.fps, n = k + '/' + X.fps;
     views.forEach(function (v) {
-      if (!v.on) return;
+      if (!v.on || v.at === n && (v.small || now > wet)) return;
       for (var i = 0; i < v.fx.length; i++) if (!Engine.ready(v.fx[i])) return;
-      if (v.small && still && v.done) return; v.fn(clock.t); v.done = true;
+      if (v.small && still && v.done) return; v.fn(t); v.done = true; v.at = n;
     });
-    if (tick) tick(clock.t);
+    if (tick) tick(t);
   }
 
   /* ---------- thư viện ---------- */
@@ -2160,36 +2287,89 @@ var Engine = (function () {
 
   /* ---------- mảnh giao diện dùng chung ---------- */
   function slider(k, label, v, a, b, st, fmt) { return '<label class="f"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + v + '"><output>' + (fmt || String)(v) + '</output></label>'; }
-  var FM = { D: function (v) { return v + 's'; }, op: function (v) { return v + '%'; }, scale: function (v) { return v + '%'; }, rot: function (v) { return v + '°'; } };
+  function timeUI(D) {
+    return '<div class="f"><span>Thời gian</span><input type="range" id="xd" min="5" max="' + 12 * X.fps + '" step="1" value="' + fr(D) + '" aria-label="Thời gian một vòng, tính bằng frame"><output id="xo"></output></div><div class="f w"><span></span><div class="fps"><input type="number" id="xn" min="5" max="' + 12 * X.fps + '" value="' + fr(D) + '" aria-label="Số frame">frame' + sel('xf', [12, 15, 24, 25, 30, 60].map(function (n) { return [n, n + ' fps']; }), X.fps) + '</div></div>';
+  }
+  function bindTime(get, set) {
+    function paint(no) { var D = get(); $('#xd').max = $('#xn').max = 12 * X.fps; $('#xd').value = fr(D); if (!no) $('#xn').value = fr(D); $('#xo').textContent = sec(D); }
+    function put(n, no) { set(Math.max(5, Math.min(12 * X.fps, Math.round(n))) / X.fps); paint(no); }
+    $('#xd').oninput = function () { put(+this.value); }; $('#xn').oninput = function () { if (+this.value >= 5) put(+this.value, true); }; $('#xn').onchange = function () { put(+this.value || 15); };
+    $('#xf').onchange = function () { X.fps = +this.value; set(snap(get())); paint(); }; paint(); return paint;
+  }
+
+  /* Nội dung: chữ hoặc hình của người dùng. Hình chỉ nằm trong bộ nhớ trang, không gửi đi đâu */
+  var pics = 0, lastPic = null;
+  function loadImg(file, cb) {
+    if (!file || !/^image\//.test(file.type)) return toast('File này không phải hình. Hãy chọn PNG, JPG hoặc WebP.');
+    var im = new Image(), u = URL.createObjectURL(file);
+    im.onerror = function () { URL.revokeObjectURL(u); toast('Không đọc được hình này. Thử lưu lại thành PNG.'); };
+    im.onload = function () {
+      var W = im.naturalWidth || 1000, H = im.naturalHeight || 1000, k = Math.min(1, 2400 / Math.max(W, H)), a = cvs(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))), g = a.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, 0, 0, a.width, a.height); URL.revokeObjectURL(u);
+      var d = g.getImageData(0, 0, a.width, a.height).data, x0 = a.width, y0 = a.height, x1 = -1, y1 = -1, solid = true, x, y, p = 3;
+      for (y = 0; y < a.height; y++) for (x = 0; x < a.width; x++, p += 4) { if (d[p] < 250) solid = false; if (d[p] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < 0) return toast('Hình này trong suốt hoàn toàn.');
+      var w = x1 - x0 + 1, h = y1 - y0 + 1, q = Math.min(1, 1200 / Math.max(w, h)), c = cvs(Math.max(1, Math.round(w * q)), Math.max(1, Math.round(h * q))); c.getContext('2d').drawImage(a, x0, y0, w, h, 0, 0, c.width, c.height);
+      var url = solid ? c.toDataURL('image/jpeg', .92) : c.toDataURL('image/png');
+      lastPic = { id: ++pics, name: file.name.replace(/\.[^.]*$/, ''), ext: solid ? 'jpg' : 'png', w: c.width, h: c.height, cv: c, url: url, data: url.slice(url.indexOf(',') + 1) }; cb(lastPic); touch();
+      if (solid) toast('Hình không có nền trong suốt nên hiệu ứng chạy theo cả khung chữ nhật.');
+    };
+    im.src = u;
+  }
+  function cvs(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function cnUI(f, s) {
+    if (!f.txt) return ''; var L = (f.mau ? [['', 'Mẫu']] : []).concat([['text', 'Chữ']], f.noimg ? [] : [['img', 'Hình']]), k = s.src || '', m = s.img;
+    return '<div class="f w"><span>Nội dung</span><div class="seg" role="group" aria-label="Nội dung">' + L.map(function (a) { return '<button type="button" data-src="' + a[0] + '" aria-pressed="' + (a[0] === k || f.noimg) + '">' + a[1] + '</button>'; }).join('') + '</div></div>' +
+      (k === 'text' || f.noimg ? '<label class="f w"><span>Thay chữ</span><input type="text" class="ctx" maxlength="24" value="' + esc(s.text) + '"></label>' :
+        k === 'img' ? '<div class="f w"><span>Thay hình</span><div class="pic">' + (m ? '<img src="' + m.url + '" alt=""><span title="' + esc(m.name) + '">' + esc(m.name) + '</span><button type="button" class="ib" data-rm aria-label="Bỏ hình" title="Bỏ hình">✕</button>' : '') + '<label class="btn sm">' + (m ? 'Đổi' : 'Chọn hình') + '<input type="file" accept="image/*"></label></div></div><p class="note">' + (m ? 'Hình được gói sẵn trong file .jsx.' : 'PNG nền trong suốt là đẹp nhất. Có thể thả hình thẳng vào khung xem. Chưa chọn hình thì file .jsx lấy layer đang chọn trong AE.') + '</p>' : '') +
+      (f.noimg ? '<p class="note">Hiệu ứng này chạy theo nét chữ nên không nhận hình. Muốn viền sáng quanh hình thì dùng <a href="#/fx/vegas">' + byId.vegas.n + '</a> hoặc <a href="#/fx/neon">' + byId.neon.n + '</a>.</p>' : '');
+  }
+  function bindCn(root, f, s, cb) {
+    function re(q) { root.innerHTML = cnUI(f, s); on(); var e = q && $(q, root); if (e) e.focus(); touch(); if (cb) cb(); }
+    function on() {
+      $$('[data-src]', root).forEach(function (b) { b.onclick = function () { s.src = b.dataset.src; if (s.src === 'img' && !s.img) s.img = lastPic; re('[data-src="' + s.src + '"]'); }; });
+      var t = $('.ctx', root), i = $('input[type=file]', root), r = $('[data-rm]', root);
+      if (t) t.oninput = function () { s.text = this.value; if (cb) cb(); }; if (i) i.onchange = function () { load(this.files[0]); this.value = ''; }; if (r) r.onclick = function () { s.img = null; re('input[type=file]'); };
+    }
+    function load(file) { loadImg(file, function (m) { s.img = m; s.src = 'img'; if (root.isConnected) re(); }); }
+    if (root) on(); return load;
+  }
+  function dropImg(el, get) {
+    function has(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+    el.ondragover = function (e) { if (has(e)) { e.preventDefault(); el.classList.add('hot'); } }; el.ondragleave = function () { el.classList.remove('hot'); };
+    el.ondrop = function (e) { if (!has(e)) return; e.preventDefault(); el.classList.remove('hot'); var go = get(); if (go) go(e.dataTransfer.files[0]); };
+  }
+  var FM = { op: function (v) { return v + '%'; }, scale: function (v) { return v + '%'; }, rot: function (v) { return v + '°'; } };
   function bind(root, obj, cb) {
     $$('[data-k]', root).forEach(function (i) {
       i.addEventListener('input', function () { var k = i.dataset.k; obj[k] = i.type === 'range' ? +i.value : i.value; if (i.type === 'range') i.nextElementSibling.textContent = (FM[k] || String)(+i.value); if (cb) cb(k); });
     });
   }
   function exportUI(full, matte) {
-    return '<section><h2>Xuất ra After Effects</h2><label class="f w"><span>Kích thước</span>' + sel('xs', [['1920x1080', '1920 × 1080'], ['1080x1920', '1080 × 1920 (dọc)'], ['1080x1080', '1080 × 1080'], ['3840x2160', '3840 × 2160']], X.size) + '</label><label class="f w"><span>Khung hình</span>' + sel('xf', [[24, '24 fps'], [25, '25 fps'], [30, '30 fps'], [60, '60 fps']], X.fps) + '</label>' +
+    return '<section><h2>Xuất ra After Effects</h2><label class="f w"><span>Kích thước</span>' + sel('xs', [['1920x1080', '1920 × 1080'], ['1080x1920', '1080 × 1920 (dọc)'], ['1080x1080', '1080 × 1080'], ['3840x2160', '3840 × 2160']], X.size) + '</label>' +
       (full ? '<p class="note">' + full + '</p>' : '<label class="f w"><span>Nền đen</span>' + sel('xb', [['unmult', 'Khử thành trong suốt'], ['add', 'Để blend Add'], ['screen', 'Để blend Screen'], ['none', 'Giữ nền đen' + (matte ? ' (Luma Matte)' : '')]], X.black) + '</label>') +
       '<label class="chk"><input type="checkbox" id="xi"' + (X.insert ? ' checked' : '') + '>Chèn vào comp đang mở</label><div class="acts"><button class="btn pri" id="dl">Tải file .jsx</button><button class="btn" id="cp">Chép mã</button></div></section>';
   }
   function bindExport(get, name) {
-    $('#xs').onchange = function () { X.size = this.value; }; $('#xf').onchange = function () { X.fps = +this.value; }; if ($('#xb')) $('#xb').onchange = function () { X.black = this.value; }; $('#xi').onchange = function () { X.insert = this.checked; };
+    $('#xs').onchange = function () { X.size = this.value; }; if ($('#xb')) $('#xb').onchange = function () { X.black = this.value; }; $('#xi').onchange = function () { X.insert = this.checked; };
     $('#dl').onclick = function () { var s = get(); if (s) save(Exporter.file(name()), s); }; $('#cp').onclick = function () { var s = get(); if (s) copy(s.replace(/^\ufeff/, '')); };
   }
   function vbar(bg, bl) { return '<div class="vbar"><button class="btn sm" id="pp"></button><span class="time" id="tm"></span><label>Nền ' + sel('bg', BGS, bg) + '</label>' + (bl ? '<label>Cách ghép ' + sel('bl', BLS, bl) + '</label>' : '') + '</div>'; }
+  function rd(t, D) { return 'frame ' + (fr(t) + 1) + '/' + fr(D) + ' · ' + t.toFixed(2) + 's'; }
   function bindPlay() { var b = $('#pp'); function l() { b.textContent = clock.play ? 'Dừng' : 'Chạy'; } b.onclick = function () { clock.play = !clock.play; l(); }; l(); return l; }
 
   /* ---------- chi tiết ---------- */
   function pageFx(id) {
     var f = byId[id]; if (!f) return pageLib();
-    var s = states[id] = states[id] || defs(f), step = 0, bg = f.alpha ? 'checker' : 'black', bl = 'unmult', col = tagBy[f.tags[0]][2];
+    var s = states[id] = states[id] || defs(f); s.D = snap(s.D); var step = 0, bg = f.alpha ? 'checker' : 'black', bl = 'unmult', col = tagBy[f.tags[0]][2];
     app.innerHTML = '<div class="work"><div class="stage"><div class="head"><h1>' + f.n + '</h1><div class="tags">' + f.tags.map(function (t) { return '<a href="#/" data-t="' + t + '">' + sw(t) + tagBy[t][1] + '</a>'; }).join('') + '</div></div><p>' + f.d + '</p>' + (f.need ? '<p class="need">File .jsx này cần plugin <b>' + f.need + '</b> cài sẵn trong AE. <a href="#/plug/' + slug(f.need) + '">Cách dùng plugin</a>' + (byId[f.alt] ? '. Chưa có plugin thì dùng <a href="#/fx/' + f.alt + '">' + byId[f.alt].n + '</a>, dựng bằng effect có sẵn' : '') + '.</p>' : '') +
       '<div class="view"><canvas id="cv" width="960" height="540" role="img" aria-label="Xem trước ' + f.n + '"></canvas></div>' + vbar(bg, f.alpha || f.full ? '' : bl) +
       '<div class="tlw"><div class="tl"><div class="ruler"><span>Các lớp dựng, bấm để xem từng bước</span><div class="rt" id="rt"></div></div>' + f.st.map(function (r, i) { return '<button class="lay" data-s="' + (i + 1) + '"><span class="nm">' + (i + 1) + '. ' + r[0] + '<small>' + r[1] + '</small></span><span class="bk" style="--c:' + col + '"><span></span></span></button>'; }).join('') +
       '<div class="lay" style="cursor:default"><span class="nm">Loop<small id="ln2"></small></span><span class="bk lp" id="lp"></span></div></div><div class="ph"><i id="ph"></i></div></div><p class="note">' + f.ln + '</p>' +
       '<details style="margin-top:18px"><summary>Xem mã dựng của riêng hiệu ứng này</summary><pre>' + esc(f.ae.toString().replace(/^ {2}/gm, '')) + '</pre></details></div>' +
-      '<aside class="ctl"><section id="par"><h2>Thông số</h2>' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + slider('D', 'Độ dài', s.D, 1, 12, .5, FM.D) +
+      '<aside class="ctl"><section id="par"><h2>Thông số</h2>' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + timeUI(s.D) +
       '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính">' + (f.matte || id === 'speed' ? '' : '<input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng">') + '<button class="btn sm" id="rs">Về mặc định</button></div></div>' +
-      (f.txt ? '<label class="f w"><span>Chữ</span><input type="text" data-k="text" maxlength="24" value="' + esc(s.text) + '"></label>' : '') + '</section>' +
+      '<div id="cn">' + cnUI(f, s) + '</div></section>' +
       '<section><h2>Kiểu loop</h2><div class="loops">' + LOOPS.filter(function (m) { return m !== 'saber' || can(f, m); }).map(function (m) { var no = !can(f, m); return '<label' + (no ? ' class="no"' : '') + '><input type="radio" name="lo" value="' + m + '"' + (s.loop === m ? ' checked' : '') + (no ? ' disabled' : '') + '><span>' + LOOPN[m][0] + (m === best(f) ? ' (hợp nhất)' : '') + '<small>' + (no ? 'Hiệu ứng này trôi hoặc sinh hạt nên không dùng được' : LOOPN[m][1]) + '</small></span></label>'; }).join('') + '</div><p class="note" id="sm"></p></section>' +
       exportUI(f.full ? 'Hiệu ứng này phủ kín khung nên không cần khử đen.' : f.alpha ? 'Hiệu ứng này trong suốt sẵn, không cần khử đen.' : '', f.matte) +
       '<section><a class="btn" href="#/mix" id="tm2">Thêm vào bàn trộn</a></section></aside></div>';
@@ -2197,7 +2377,7 @@ var Engine = (function () {
     function draw(t) { Engine.render(cv, f, Object.assign({}, s, { t: t, step: step, bg: bg, blend: bl })); }
     view(cv, draw, [f]);
     function meta() {
-      var r = '', n = s.D <= 4 ? 4 : s.D <= 8 ? 4 : 6; for (var i = 0; i < n; i++) r += '<i style="left:' + i / n * 100 + '%">' + +(s.D * i / n).toFixed(1) + 's</i>'; $('#rt').innerHTML = r;
+      var r = '', N = fr(s.D), n = N <= 60 ? 4 : 6; for (var i = 0; i < n; i++) { var q = Math.round(N * i / n); r += '<i style="left:' + q / N * 100 + '%">' + q + 'f</i>'; } $('#rt').innerHTML = r;
       var xp = Math.min(50, 200 / s.D), b = function (l, w, c, t) { return '<span style="left:' + l + '%;width:' + w + '%;background:' + c + '">' + t + '</span>'; };
       $('#lp').innerHTML = s.loop === 'echo' ? b(0, 100, 'linear-gradient(90deg,#4448,' + col + ')', '') + b(0, 100, 'linear-gradient(90deg,#fffc,#fff0)', 'bản echo') : s.loop === 'saber' ? b(0, 100, col, '') + b(0, xp, 'linear-gradient(90deg,#fff,#fff0)', 'nhiễu') : s.loop === 'cross' ? b(0, 100, col, '') + b(0, xp, 'linear-gradient(90deg,#fff,#fff0)', 'đoạn dư') : s.loop === 'pingpong' ? b(0, 50, 'linear-gradient(90deg,#4448,' + col + ')', 'tới') + b(50, 50, 'linear-gradient(270deg,#4448,' + col + ')', 'lùi') : s.loop === 'native' ? b(0, 100, col, 'cycle trọn vòng') : b(0, 98, '#8a8d95', 'một lượt') + b(98, 2, '#ff6a5a', '');
       $('#ln2').textContent = LOOPN[s.loop][0]; clearTimeout(meta.k); meta.k = setTimeout(function () { if ($('#sm') && cv.isConnected) { var m = seam(f, s); $('#sm').textContent = m.t; } }, 250);
@@ -2205,12 +2385,13 @@ var Engine = (function () {
     function steps() { $$('button.lay').forEach(function (b) { var n = +b.dataset.s; b.setAttribute('aria-pressed', n === step); b.classList.toggle('off', step > 0 && n > step); }); }
     $$('button.lay').forEach(function (b) { b.onclick = function () { var n = +b.dataset.s; step = n === step || n === f.st.length ? 0 : n; steps(); }; });
     $('.head .tags').onclick = function (e) { var a = e.target.closest('a'); if (a) { lib.tag = a.dataset.t; lib.q = ''; } };
-    bind($('#par'), s, meta); $('#rs').onclick = function () { delete states[id]; clean(); pageFx(id); };
+    bind($('#par'), s, meta); bindTime(function () { return s.D; }, function (d) { s.D = d; meta(); }); var pic = bindCn($('#cn'), f, s, meta);
+    dropImg($('.view'), function () { if (f.txt && !f.noimg) return pic; toast('Hiệu ứng này không nhận hình.'); }); $('#rs').onclick = function () { delete states[id]; clean(); pageFx(id); };
     $$('[name=lo]').forEach(function (r) { r.onchange = function () { s.loop = r.value; meta(); }; });
     $('#bg').onchange = function () { bg = this.value; }; if ($('#bl')) $('#bl').onchange = function () { bl = this.value; if (bg === 'black') { bg = 'scene'; $('#bg').value = bg; } };
     var pl = bindPlay(), rt = $('#rt'); function scrub(e) { var r = rt.getBoundingClientRect(); clock.t = Math.max(0, Math.min(.9999, (e.clientX - r.left) / r.width)) * s.D; }
     rt.onpointerdown = function (e) { rt.setPointerCapture(e.pointerId); clock.play = false; pl(); scrub(e); }; rt.onpointermove = function (e) { if (e.buttons) scrub(e); };
-    tick = function (t) { t = t % s.D; $('#ph').style.left = t / s.D * 100 + '%'; $('#tm').textContent = t.toFixed(2) + ' / ' + s.D + 's'; };
+    tick = function (t) { t = t % s.D; $('#ph').style.left = t / s.D * 100 + '%'; $('#tm').textContent = rd(t, s.D); };
     bindExport(function () { return jsx1(f, s); }, function () { return f.n; });
     $('#tm2').onclick = function () { put(f, Object.assign({}, s)); };
     meta(); steps();
@@ -2218,7 +2399,7 @@ var Engine = (function () {
 
   /* so vết nối với chuyển động bình thường giữa 2 frame */
   function seam(f, s) {
-    var d = 1 / 30, D = s.D, j = Engine.diff(f, s, D - d, 0), n = 0, m = 0, i, x; for (i = 1; i <= 20; i++) { x = Engine.diff(f, s, D * i / 21, D * i / 21 + d); n += x / 20; m = Math.max(m, x); }
+    var d = 1 / X.fps, D = s.D, j = Engine.diff(f, s, D - d, 0), n = 0, m = 0, i, x; for (i = 1; i <= 20; i++) { x = Engine.diff(f, s, D * i / 21, D * i / 21 + d); n += x / 20; m = Math.max(m, x); }
     m = Math.max(m, Engine.diff(f, s, D - 2 * d, D - d), Engine.diff(f, s, 0, d)); // hai bước ngay cạnh điểm nối
     var ok = j <= Math.max(m * 1.4, n * 1.7, .6), r = j / Math.max(n, .05);
     if (f.hit && s.loop === 'native' && !ok) return { ok: true, j: j, n: n, t: 'Cú nổ bắt đầu ngay ở frame đầu của mỗi vòng. Đây là nhịp của hiệu ứng, không phải lỗi loop.' };
@@ -2246,11 +2427,11 @@ var Engine = (function () {
   }
   function inside(el, x, y) { var r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
   function pageMix() {
-    getMix(); var q = '', tg = '';
+    getMix(); mix.D = snap(mix.D); var q = '', tg = '';
     app.innerHTML = '<div class="work mixw"><aside class="mlib"><h2>Thư viện</h2><div class="mf"><input type="search" id="mq" placeholder="Tìm hiệu ứng" aria-label="Tìm hiệu ứng">' + sel('mt0', [['', 'Tất cả']].concat(TAGS.map(function (t) { return [t[0], t[1]]; })), '') + '</div><div class="mi" id="mi"></div></aside>' +
       '<div class="stage"><div class="head"><h1>Trộn nhiều hiệu ứng thành một</h1></div><p>Kéo hiệu ứng từ thư viện thả vào khung hình hoặc danh sách lớp. Bấm vào hiệu ứng cũng thêm được. Kéo trên khung hình để dời lớp đang chọn.</p><div class="view" id="mw"><canvas id="mv" width="960" height="540" role="img" aria-label="Xem trước bản trộn"></canvas><div class="drop" id="me">Thả hiệu ứng vào đây</div></div>' + vbar(mix.bg) +
-      '<h2 style="margin-top:32px">Mẹo ghép cho đẹp</h2><ol class="how"><li><b>Chọn một lớp chính.</b> Các lớp còn lại để opacity 30–70% hoặc nhỏ hơn, nếu không hình sẽ cháy trắng.</li><li><b>Mỗi lớp một nhiệm vụ.</b> Ví dụ Big Win: tia xoay làm nền, vòng sáng nổ, xu phun, rồi tới chữ và light sweep trên cùng.</li><li><b>Chung bảng màu.</b> Lớp nền dùng màu tối hơn cùng tông, lớp trên cùng dùng màu sáng.</li><li><b>Chung độ dài loop.</b> Mọi lớp phải lặp trong cùng D giây, bàn trộn tự lo việc này.</li><li><b>Khử đen sau cùng.</b> Khử từng lớp rồi mới ghép sẽ làm quầng sáng bị viền xám.</li></ol></div>' +
-      '<aside class="ctl"><section><label class="f w"><span>Tên</span><input type="text" id="mn" maxlength="40"></label><label class="f"><span>Độ dài</span><input type="range" id="md" min="1" max="12" step=".5"><output></output></label></section><section><h2>Các lớp (trên cùng nằm trước)</h2><div class="mxl" id="ml"></div></section>' + exportUI('') + '</aside></div>';
+      '<h2 style="margin-top:32px">Mẹo ghép cho đẹp</h2><ol class="how"><li><b>Chọn một lớp chính.</b> Các lớp còn lại để opacity 30–70% hoặc nhỏ hơn, nếu không hình sẽ cháy trắng.</li><li><b>Mỗi lớp một nhiệm vụ.</b> Ví dụ Big Win: tia xoay làm nền, vòng sáng nổ, xu phun, rồi tới chữ và light sweep trên cùng.</li><li><b>Chung bảng màu.</b> Lớp nền dùng màu tối hơn cùng tông, lớp trên cùng dùng màu sáng.</li><li><b>Chung thời gian loop.</b> Mọi lớp phải lặp trong cùng D giây, bàn trộn tự lo việc này.</li><li><b>Khử đen sau cùng.</b> Khử từng lớp rồi mới ghép sẽ làm quầng sáng bị viền xám.</li></ol></div>' +
+      '<aside class="ctl"><section><label class="f w"><span>Tên</span><input type="text" id="mn" maxlength="40"></label>' + timeUI(mix.D) + '</section><section><h2>Các lớp (trên cùng nằm trước)</h2><div class="mxl" id="ml"></div></section>' + exportUI('') + '</aside></div>';
     var cv = $('#mv'), v = view(cv, function (t) { Engine.mix(cv, mix.items, { t: t, D: mix.D, bg: mix.bg }); }), box = $('#ml');
     function lib2() {
       views.filter(function (w) { return w.lib; }).forEach(function (w) { io.unobserve(w.cv); }); views = views.filter(function (w) { return !w.lib; });
@@ -2259,18 +2440,19 @@ var Engine = (function () {
       $$('#mi canvas').forEach(function (c) { var f = byId[c.parentNode.dataset.id], s = defs(f), w = view(c, function (t) { s.t = still ? s.D * .4 : t; Engine.render(c, f, s); }, [f]); w.small = w.lib = true; });
     }
     function list() {
-      v.fx = mix.items.map(function (i) { return i.fx; }); $('#mn').value = mix.name; $('#md').value = mix.D; $('#md').nextElementSibling.textContent = mix.D + 's'; $('#bg').value = mix.bg; $('#me').hidden = !!mix.items.length;
+      v.fx = mix.items.map(function (i) { return i.fx; }); $('#mn').value = mix.name; time(); $('#bg').value = mix.bg; $('#me').hidden = !!mix.items.length;
       box.innerHTML = mix.items.map(function (it, i) {
         var on = i === mix.sel, s = it.s; return '<div class="ml' + (on ? ' sel' : '') + '" data-i="' + i + '"><div class="t"><span class="gr" title="Kéo để đổi thứ tự" aria-hidden="true"></span><button class="n" data-a="sel" aria-expanded="' + on + '">' + it.fx.n + '</button><button class="ib" data-a="eye" aria-pressed="' + !it.off + '" aria-label="Bật tắt lớp" title="Bật tắt lớp">' + (it.off ? '○' : '●') + '</button><button class="ib" data-a="up" aria-label="Đưa lên" title="Đưa lên"' + (i === mix.items.length - 1 ? ' disabled' : '') + '>↑</button><button class="ib" data-a="dn" aria-label="Đưa xuống" title="Đưa xuống"' + (i ? '' : ' disabled') + '>↓</button><button class="ib" data-a="rm" aria-label="Xóa lớp" title="Xóa lớp">✕</button></div>' +
-          (on ? '<div class="b"><label class="f w"><span>Blend</span>' + sel('mbl', [['ADD', 'Add'], ['SCREEN', 'Screen'], ['NORMAL', 'Normal'], ['MULTIPLY', 'Multiply']], it.blend) + '</label><label class="f w"><span>Loop</span>' + sel('mlo', LOOPS.filter(function (m) { return can(it.fx, m); }).map(function (m) { return [m, LOOPN[m][0]]; }), s.loop) + '</label><div id="g1">' + slider('op', 'Opacity', it.op, 0, 100, 1, FM.op) + slider('scale', 'Scale', it.scale, 10, 250, 1, FM.scale) + slider('rot', 'Xoay', it.rot, -180, 180, 1, FM.rot) + slider('x', 'X', it.x, -.9, .9, .01) + slider('y', 'Y', it.y, -.5, .5, .01) + '</div><div id="g2">' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ chi tiết', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính"><input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng"></div></div>' + (it.fx.txt ? '<label class="f w"><span>Chữ</span><input type="text" id="mt" maxlength="24" value="' + esc(s.text) + '"></label>' : '') + '</div></div>' : '') + '</div>';
+          (on ? '<div class="b"><label class="f w"><span>Blend</span>' + sel('mbl', [['ADD', 'Add'], ['SCREEN', 'Screen'], ['NORMAL', 'Normal'], ['MULTIPLY', 'Multiply']], it.blend) + '</label><label class="f w"><span>Loop</span>' + sel('mlo', LOOPS.filter(function (m) { return can(it.fx, m); }).map(function (m) { return [m, LOOPN[m][0]]; }), s.loop) + '</label><div id="g1">' + slider('op', 'Opacity', it.op, 0, 100, 1, FM.op) + slider('scale', 'Scale', it.scale, 10, 250, 1, FM.scale) + slider('rot', 'Xoay', it.rot, -180, 180, 1, FM.rot) + slider('x', 'X', it.x, -.9, .9, .01) + slider('y', 'Y', it.y, -.5, .5, .01) + '</div><div id="g2">' + slider('sp', 'Tốc độ', s.sp, .25, 3, .05) + slider('sc', 'Cỡ chi tiết', s.sc, .4, 2.5, .05) + slider('am', 'Cường độ', s.am, .3, 2, .05) + slider('sd', 'Seed', s.sd, 1, 50, 1) + '<div class="f w"><span>Màu</span><div class="cols"><input type="color" data-k="c1" value="' + s.c1 + '" aria-label="Màu chính"><input type="color" data-k="c2" value="' + s.c2 + '" aria-label="Màu sáng"></div></div>' + '</div><div id="cn">' + cnUI(it.fx, s) + '</div>' + (it.fx.txt && mix.items.filter(function (k) { return k.fx.txt; }).length > 1 ? '<button class="btn sm" id="ca">Dùng nội dung này cho mọi lớp</button>' : '') + '</div>' : '') + '</div>';
       }).reverse().join('') || '<p class="drop in">Chưa có lớp nào. Kéo hiệu ứng từ thư viện thả vào đây.</p>';
-      var it = mix.items[mix.sel]; if (it) { bind($('#g1'), it); bind($('#g2'), it.s); $('#mbl').onchange = function () { it.blend = this.value; }; $('#mlo').onchange = function () { it.s.loop = this.value; }; if ($('#mt')) $('#mt').oninput = function () { var t = this.value; mix.items.forEach(function (k) { k.s.text = t; }); }; }
+      var it = mix.items[mix.sel]; if (it) { bind($('#g1'), it); bind($('#g2'), it.s); $('#mbl').onchange = function () { it.blend = this.value; }; $('#mlo').onchange = function () { it.s.loop = this.value; }; if (it.fx.txt) bindCn($('#cn'), it.fx, it.s);
+        if ($('#ca')) $('#ca').onclick = function () { mix.items.forEach(function (k) { if (k.fx.txt) { k.s.text = it.s.text; k.s.img = it.s.img; if (it.s.src) k.s.src = it.s.src; } }); toast('Đã đổi nội dung mọi lớp'); }; }
       mix.items.forEach(function (k) { k.s.text = k.s.text || 'AE FX'; });
     }
     /* vị trí chèn trong danh sách (hiện ngược: hàng đầu là lớp trên cùng) */
     function slot(x, y) { if (!inside(box, x, y)) return -1; var a = $$('.ml', box), i; for (i = 0; i < a.length; i++) { var r = a[i].getBoundingClientRect(); if (y < r.top + r.height / 2) return a.length - i; } return 0; }
     function hint(x, y, addToo) { var n = slot(x, y), a = $$('.ml', box); a.forEach(function (d) { var i = +d.dataset.i; d.classList.toggle('bt', n === i + 1); d.classList.toggle('bb', n === 0 && i === 0); }); box.classList.toggle('hot', addToo && n >= 0); $('#mw').classList.toggle('hot', addToo && inside(cv, x, y)); }
-    function add(id, at, o) { var f = byId[id], s = defs(f); if (mix.items[0]) s.text = mix.items[0].s.text; put(f, s, at, o); list(); toast('Đã thêm ' + f.n); }
+    function add(id, at, o) { var f = byId[id], s = defs(f); var t = mix.items.filter(function (k) { return k.fx.txt; })[0]; if (t && f.txt) { s.text = t.s.text; s.img = t.s.img; if (!f.mau || t.s.src === 'img') s.src = t.s.src || 'text'; } put(f, s, at, o); list(); toast('Đã thêm ' + f.n); }
     var mi = $('#mi');
     mi.onpointerdown = function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -2290,11 +2472,13 @@ var Engine = (function () {
       var b = e.target.closest('[data-a]'); if (!b) return; var i = +b.closest('.ml').dataset.i, a = b.dataset.a, m = mix.items, t;
       if (a === 'sel') mix.sel = mix.sel === i ? -1 : i; else if (a === 'eye') m[i].off = !m[i].off; else if (a === 'rm') { m.splice(i, 1); mix.sel = Math.min(mix.sel, m.length - 1); } else { var j = a === 'up' ? i + 1 : i - 1; t = m[i]; m[i] = m[j]; m[j] = t; mix.sel = j; } list();
     };
-    $('#mn').oninput = function () { mix.name = this.value; }; $('#md').oninput = function () { mix.D = +this.value; this.nextElementSibling.textContent = mix.D + 's'; }; $('#bg').onchange = function () { mix.bg = this.value; };
+    $('#mn').oninput = function () { mix.name = this.value; }; $('#bg').onchange = function () { mix.bg = this.value; };
     var g = null; cv.onpointerdown = function (e) { var it = mix.items[mix.sel]; if (!it) return; cv.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY, ox: it.x, oy: it.y, it: it }; };
     cv.onpointermove = function (e) { if (!g) return; var h = Math.min(cv.clientHeight, cv.clientWidth * 9 / 16), r = function (n, k) { return Math.round(Math.max(-k, Math.min(k, n)) * 100) / 100; }; g.it.x = r(g.ox + (e.clientX - g.x) / h, .9); g.it.y = r(g.oy - (e.clientY - g.y) / h, .5); ['x', 'y'].forEach(function (k) { var i = $('#g1 [data-k=' + k + ']'); if (i) { i.value = g.it[k]; i.nextElementSibling.textContent = g.it[k]; } }); };
     cv.onpointerup = cv.onpointercancel = function () { g = null; };
-    tick = function (t) { $('#tm').textContent = (t % mix.D).toFixed(2) + ' / ' + mix.D + 's'; };
+    tick = function (t) { $('#tm').textContent = rd(t % mix.D, mix.D); };
+    var time = bindTime(function () { return mix.D; }, function (d) { mix.D = d; });
+    dropImg($('#mw'), function () { var it = mix.items[mix.sel]; if (it && it.fx.txt && !it.fx.noimg) return function (file) { loadImg(file, function (m) { it.s.img = m; it.s.src = 'img'; if (cv.isConnected) list(); }); }; toast('Chọn một lớp nhận được chữ hoặc hình trước, rồi thả hình vào.'); });
     bindPlay(); bindExport(function () { var a = mix.items.filter(function (i) { return !i.off; }); if (!a.length) { toast('Cần ít nhất một lớp đang bật'); return null; } return Exporter.job(mix.name || 'Ban tron', a, xo(), mix.D); }, function () { return mix.name || 'Ban tron'; });
     list(); lib2();
   }
@@ -2339,8 +2523,8 @@ var Engine = (function () {
     app.innerHTML = '<div class="doc"><h1>Đưa hiệu ứng vào After Effects</h1><p>' + FXS.filter(function (f) { return !f.need; }).length + ' hiệu ứng chỉ dùng effect có sẵn của AE và bộ Cycore đi kèm. ' + FXS.filter(function (f) { return f.need; }).length + ' hiệu ứng ghi "Cần …" thì phải có <a href="#/plug">Saber hoặc Trapcode</a>.</p>' +
       '<h2>Lấy một hiệu ứng</h2><ol class="how"><li>Mở hiệu ứng trong <a href="#/">Thư viện</a>, chỉnh rồi bấm <b>Tải file .jsx</b>.</li><li>Trong AE mở comp muốn chèn. Không mở comp nào thì script tạo comp mới.</li><li>Vào <b>File &gt; Scripts &gt; Run Script File…</b> rồi chọn file vừa tải.</li><li>Mở comp có đuôi <b>"- src"</b> để sửa từng lớp. Bấm <kbd>Ctrl</kbd>+<kbd>Z</kbd> một lần là gỡ sạch.</li></ol>' +
       '<h2>Cài panel chứa tất cả</h2><p>Panel có danh sách theo tag, ô tìm, chỉnh thông số, gộp nhiều hiệu ứng, cùng nút khử đen và loop cho layer đang chọn.</p><p style="margin-top:12px"><button class="btn pri" id="pn">Tải AE_FX_Library.jsx</button></p><ol class="how"><li>Chép file vào thư mục sau, đổi số năm theo bản AE của bạn:<pre style="margin-top:6px">C:\\Program Files\\Adobe\\Adobe After Effects 2024\\Support Files\\Scripts\\ScriptUI Panels</pre></li><li>Mở lại AE, panel nằm ở cuối menu <b>Window</b>.</li><li>Muốn dùng thử trước thì chạy thẳng bằng Run Script File.</li></ol>' +
-      '<h2>Các comp được tạo ra</h2><div class="scroll"><table><tr><th>Comp</th><th>Chứa gì</th></tr><tr><td>… - src</td><td>Các lớp gốc: noise, displace, màu, glow. Sửa ở đây.</td></tr><tr><td>loop - …</td><td>Hai bản của src xếp crossfade (chỉ có khi loop crossfade kèm khử đen).</td></tr><tr><td>mix - …</td><td>Các hiệu ứng cộng sáng vào nhau (chỉ có khi trộn).</td></tr><tr><td>FX - …</td><td>Bản dùng được: đã loop, đã khử đen. Kéo comp này vào video.</td></tr></table></div>' +
-      '<h2>Khi có cảnh báo</h2><ol class="how"><li><b>"AE nay khong co effect…"</b>: bản AE thiếu effect đó. Các lớp khác vẫn được dựng.</li><li><b>Hình trong AE khác preview.</b> Preview trên web chỉ mô phỏng bằng shader để xem nhanh. Bố cục, màu và cách loop giống, chi tiết noise sẽ khác.</li><li><b>Render chậm.</b> Giảm số hiệu ứng có glow bán kính lớn, hoặc Pre-render comp "FX -" rồi dùng file video.</li></ol></div>';
+      '<h2>Các comp được tạo ra</h2><div class="scroll"><table><tr><th>Comp</th><th>Chứa gì</th></tr><tr><td>… - src</td><td>Các lớp gốc: noise, displace, màu, glow. Sửa ở đây.</td></tr><tr><td>ART - …</td><td>Hình bạn đưa vào (chỉ có khi chọn Hình). Thay file bằng Replace Footage là đổi cả hiệu ứng.</td></tr><tr><td>loop - …</td><td>Hai bản của src xếp crossfade (chỉ có khi loop crossfade kèm khử đen).</td></tr><tr><td>mix - …</td><td>Các hiệu ứng cộng sáng vào nhau (chỉ có khi trộn).</td></tr><tr><td>FX - …</td><td>Bản dùng được: đã loop, đã khử đen. Kéo comp này vào video.</td></tr></table></div>' +
+      '<h2>Thay chữ, thay hình</h2><ol class="how"><li><b>Hiệu ứng có mục Nội dung</b> thì gõ chữ hoặc chọn hình ngay trên web. Hình được gói vào file .jsx, chạy ra là có sẵn.</li><li>Lần đầu cần cho phép script ghi file: <b>Edit &gt; Preferences &gt; Scripting &amp; Expressions</b>, bật <b>Allow Scripts to Write Files and Access Network</b>. Chưa bật thì script hỏi bạn chọn hình từ máy.</li><li>Muốn dùng layer có sẵn trong AE: chọn <b>Hình</b> mà không chọn file, rồi chọn layer trong comp trước khi chạy script.</li></ol><h2>Thời gian và fps</h2><p>Thời gian tính bằng frame. Trên web và trong AE chạy cùng số frame, cùng fps. Bấm play trong AE nhớ chờ thanh xanh render xong, chưa xong thì AE phát không đúng tốc độ.</p><h2>Khi có cảnh báo</h2><ol class="how"><li><b>"AE nay khong co effect…"</b>: bản AE thiếu effect đó. Các lớp khác vẫn được dựng.</li><li><b>Hình trong AE khác preview.</b> Preview trên web chỉ mô phỏng bằng shader để xem nhanh. Bố cục, màu và cách loop giống, chi tiết noise sẽ khác.</li><li><b>Render chậm.</b> Giảm số hiệu ứng có glow bán kính lớn, hoặc Pre-render comp "FX -" rồi dùng file video.</li></ol></div>';
     $('#pn').onclick = function () { save('AE_FX_Library', Exporter.panel()); };
   }
 

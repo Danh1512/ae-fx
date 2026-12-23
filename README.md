@@ -2,7 +2,7 @@
 
 Thư viện 68 hiệu ứng After Effects cho game slot: https://danh1512.github.io/ae-fx/
 
-Xem trực tiếp trên web, chỉnh thông số, rồi tải file `.jsx`. Trang Trộn hiệu ứng cho kéo thả nhiều hiệu ứng từ thư viện thành một file. Trong AE: File > Scripts > Run Script File.
+Xem trực tiếp trên web, chỉnh thông số, thay chữ hoặc thay hình của mình, rồi tải file `.jsx`. Thời gian tính theo frame, mặc định 15 fps, chạy đúng nhịp trong AE. Trang Trộn hiệu ứng cho kéo thả nhiều hiệu ứng từ thư viện thành một file. Trong AE: File > Scripts > Run Script File.
 Tải cả repo về thì mở `index.html` là dùng được, không cần cài gì.
 
 - `jsx/`: file sẵn cho 68 hiệu ứng và panel `AE_FX_Library.jsx`.

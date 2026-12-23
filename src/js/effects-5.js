@@ -29,7 +29,7 @@ FXS.push(
     }
   } },
 
-{ id: 'sabertext', n: 'Chữ Saber neon', tags: ['plug', 'text'], need: 'Saber', alt: 'neon', c: ['#12a8ff', '#ffffff'], D: 4, nat: true, txt: true,
+{ id: 'sabertext', noimg: true, n: 'Chữ Saber neon', tags: ['plug', 'text'], need: 'Saber', alt: 'neon', c: ['#12a8ff', '#ffffff'], D: 4, nat: true, txt: true,
   d: 'Viền chữ phát sáng, chập chờn như bóng neon sắp cháy rồi sáng ổn định.',
   ln: 'Nhịp chập chờn lấy theo bước có chu kỳ, phần sáng ổn định thở theo sin.',
   st: [['Text Layer', 'Chữ nguồn, tắt mắt hiển thị'], ['Saber', 'Core Type: Text Layer, chọn lớp chữ'], ['Glow Intensity', 'Quầng xanh tỏa rộng'], ['Expression', 'Chập chờn 12 bước mỗi giây']],
@@ -125,12 +125,12 @@ FXS.push(
   d: 'Tia sáng phóng ra từ nét chữ, nguồn sáng lướt ngang phía sau. Kiểu tựa phim kinh điển.',
   ln: 'Source Point đi qua rồi về theo sin, khớp đúng một vòng.',
   st: [['Text Layer', 'Chữ sáng trên nền đen'], ['Shine', 'Ray Length kéo tia từ chữ'], ['Source Point', 'Expression sin quét ngang'], ['Chữ gốc phủ lên', 'Giữ nét chữ rõ']],
-  g: `vec3 m=tx(p/sc);ST(1,c2*m.r) float u=turn(1.)*2.*PI;vec2 s=uS>.5&&uS<2.5?vec2(0.):vec2(.62*sin(u),.1*cos(u));float a=0.,w=1.;for(int i=0;i<44;i++){vec2 q=mix(p,s,float(i)/44.*.72);a+=tx(q/sc).r*w;w*=.965;}a=a/17.*am;vec3 c=tri(a*(.9-.35*length(p-s)));c+=c1*.3*exp(-length(p-s)*4.)*a;ST(3,c) return min(mix(c,c2,m.r),1.);`,
+  g: `vec3 m=tx(p/sc),n=own(p/sc,c2);ST(1,n*m.r) float u=turn(1.)*2.*PI;vec2 s=uS>.5&&uS<2.5?vec2(0.):vec2(.62*sin(u),.1*cos(u));float a=0.,w=1.;for(int i=0;i<44;i++){vec2 q=mix(p,s,float(i)/44.*.72);a+=tx(q/sc).r*w;w*=.965;}a=a/17.*am;vec3 c=tri(a*(.9-.35*length(p-s)));c+=c1*.3*exp(-length(p-s)*4.)*a;ST(3,c) return min(mix(c,n,m.r),1.);`,
   ae: function (c, L) {
     var u = L.u, w = 2 * Math.PI * L.turn(1), t, a;
-    FX.text(c, L.text, 330 * u * L.sc, [1, 1, 1]); t = FX.adj(c, "Shine");
+    a = FX.pic ? 0.35 : 1; FX.text(c, L.text, 330 * u * L.sc, [a, a, a]); t = FX.adj(c, "Shine");
     FX.plug(t, "tc Shine", { "0001": FX.x("[" + L.cx + "+Math.sin(time*" + w + ")*" + (670 * u) + "," + L.cy + "-Math.cos(time*" + w + ")*" + (108 * u) + "]"), "0002": 6, "0003": 2.2 * L.am, "0005": 1, "0015": 0 });
-    FX.tritone(t, L); a = FX.text(c, L.text, 330 * u * L.sc, L.c2); a.name = "Chu goc";
+    FX.tritone(t, L); a = FX.text(c, L.text, 330 * u * L.sc, L.c2, true); a.name = "Chu goc";
   } },
 
 { id: 'starglow', n: 'Sao lấp lánh Starglow', tags: ['plug', 'light', 'coin'], need: 'Trapcode Starglow', alt: 'sparkle', c: ['#4d8dff', '#ffc46b'], D: 4, nat: true,
@@ -191,10 +191,10 @@ FXS.push(
   d: 'Chữ hiện lên, đứng một nhịp rồi vỡ thành mảnh, văng ra và rơi khỏi khung.',
   ln: 'Mảnh rơi hết khỏi khung, vòng sau chữ hiện lại từ đầu.',
   st: [['Text', 'Chữ có chuyển màu'], ['Shatter', 'View: Rendered, Pattern: Glass'], ['Force 1 > Radius', 'Expression từ 0 lên để bắt đầu vỡ'], ['Gravity', 'Mảnh rơi xuống']],
-  g: `float u=T,b=max(0.,(u-.3)/.7)*D/3.;vec2 q=p/sc;if(uS>.5&&uS<1.5){vec3 m=tx(q);A=m.r;return mix(c1,c2,.5+q.y*3.)*m.r;}float al=0.;vec3 c=vec3(0.);for(int i=0;i<60;i++){float f=float(i);vec2 id=vec2(mod(f,12.),floor(f/12.)),o=(id+.5+.6*(vec2(h(id+1.),h(id+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,.34)-vec2(uTi.y+.1,.34)*.5;vec2 v=(normalize(o+vec2(.001))*(.35+.6*h(id+5.))+vec2(0.,.25))*am;vec2 P=o+v*b*1.3-vec2(0.,uS>.5&&uS<3.5?0.:2.1)*b*b;float a=(h(id+3.)-.5)*13.*b,sx=cos((h(id+4.)-.5)*16.*b);vec2 l=rot(-a)*(q-P);l.x/=max(abs(sx),.12);vec2 g=l+o;if(max(abs(l.x),abs(l.y))>.09)continue;float d0=length(l),near=1.;for(int k=0;k<9;k++){vec2 n=vec2(mod(float(k),3.)-1.,floor(float(k)/3.)-1.);if(dot(n,n)<.5)continue;vec2 j=id+n,oo=(j+.5+.6*(vec2(h(j+1.),h(j+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,.34)-vec2(uTi.y+.1,.34)*.5;if(length(g-oo)<d0)near=0.;}float m=tx(g).r*near;if(m>al){al=m;c=mix(c1,c2,clamp(.5+g.y*3.,0.,1.))*(.55+.45*abs(sx));}}float f=smoothstep(0.,.08,u);A=al*f;return c*al*f;`,
+  g: `float u=T,b=max(0.,(u-.3)/.7)*D/3.,GH=uIs>1.5?uIh+.04:.34;vec2 q=p/sc;if(uS>.5&&uS<1.5){vec3 m=tx(q);A=m.r;return own(q,mix(c1,c2,.5+q.y*3.))*m.r;}float al=0.;vec3 c=vec3(0.);for(int i=0;i<60;i++){float f=float(i);vec2 id=vec2(mod(f,12.),floor(f/12.)),o=(id+.5+.6*(vec2(h(id+1.),h(id+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,GH)-vec2(uTi.y+.1,GH)*.5;vec2 v=(normalize(o+vec2(.001))*(.35+.6*h(id+5.))+vec2(0.,.25))*am;vec2 P=o+v*b*1.3-vec2(0.,uS>.5&&uS<3.5?0.:2.1)*b*b;float a=(h(id+3.)-.5)*13.*b,sx=cos((h(id+4.)-.5)*16.*b);vec2 l=rot(-a)*(q-P);l.x/=max(abs(sx),.12);vec2 g=l+o;if(max(abs(l.x),abs(l.y))>.09+.04*IM)continue;float d0=length(l),near=1.;for(int k=0;k<9;k++){vec2 n=vec2(mod(float(k),3.)-1.,floor(float(k)/3.)-1.);if(dot(n,n)<.5)continue;vec2 j=id+n,oo=(j+.5+.6*(vec2(h(j+1.),h(j+9.))-.5))/vec2(12.,5.)*vec2(uTi.y+.1,GH)-vec2(uTi.y+.1,GH)*.5;if(length(g-oo)<d0)near=0.;}float m=tx(g).r*near;if(m>al){al=m;c=own(g,mix(c1,c2,clamp(.5+g.y*3.,0.,1.)))*(.55+.45*abs(sx));}}float f=smoothstep(0.,.08,u);A=al*f;return c*al*f;`,
   ae: function (c, L) {
-    var u = L.u, t = FX.text(c, L.text, 330 * u * L.sc, L.c2), a = FX.adj(c, "Shatter"), T0 = L.D * 0.3;
-    FX.ramp(t, [L.cx, L.cy - 130 * u * L.sc], L.c2, [L.cx, L.cy + 130 * u * L.sc], L.c1);
+    var u = L.u, t = FX.text(c, L.text, 330 * u * L.sc, L.c2, true), a = FX.adj(c, "Shatter"), T0 = L.D * 0.3;
+    if (!FX.pic) { FX.ramp(t, [L.cx, L.cy - 130 * u * L.sc], L.c2, [L.cx, L.cy + 130 * u * L.sc], L.c1); }
     a = FX.add(a, "APC Shatter", { "View": 1, "Pattern": 5, "Repetitions": 16 / L.sc, "Origin": [L.cx, L.cy], "Extrusion Depth": 0.08, "Gravity": 2.4, "Rotation Speed": 0.5, "Randomness": 0.4, "Viscosity": 0.02 });
     if (a) {                                /* Force 1 và Force 2 trùng tên tham số nên gọi theo số thứ tự */
       FX.set(a.property(13), [L.cx, L.cy], "Force 1 > Position"); FX.set(a.property(15), FX.x("time<" + T0 + "?0:1"), "Force 1 > Radius"); FX.set(a.property(16), 2.4 * L.am, "Force 1 > Strength");
@@ -206,17 +206,19 @@ FXS.push(
   d: 'Các đoạn sáng đuổi nhau quanh viền chữ bằng effect Vegas, chữ gốc chỉ còn bóng mờ.',
   ln: 'Rotation của Vegas quay trọn vòng.',
   st: [['Text Layer', 'Chữ nguồn để dò viền'], ['Vegas > Image Contours', 'Vẽ nét theo viền chữ'], ['Rotation', 'Expression cho đoạn sáng chạy'], ['Bản màu 2 + Glow', 'Lệch nửa vòng, phát sáng']],
-  g: `vec2 q=p/sc;vec3 m=tx(q);ST(1,vec3(m.r)) float o=smoothstep(.06,.5,m.g)*(1.-smoothstep(.5,.94,m.g));o=pow(o,.7)*2.2;o=min(o*o,1.);float ph=uS>.5&&uS<2.5?0.:turn(1.),i=floor(q.x*uTi.x/uTi.y+20.),x=fract(q.x*uTi.x/uTi.y+20.)-.5,a=atan(q.y,x*uTi.y/uTi.x)/(2.*PI)+h(i);float w=pow(fract(a*2.+ph*2.),1.6),w2=pow(fract(a*2.+ph*2.+.5),1.6);vec3 c=c1*w*(o+m.b*.8*am);if(uS<.5||uS>3.5)c+=c2*w2*(o+m.b*.8*am)+mix(c1,c2,.5)*m.r*.1;return min(c+o*pow(max(w,w2),4.)*.5,1.);`,
+  g: `vec2 q=p/sc;vec3 m=tx(q);ST(1,vec3(m.r)) float o=smoothstep(.06,.5,m.g)*(1.-smoothstep(.5,.94,m.g));o=pow(o,.7)*2.2;o=min(o*o,1.);float ph=uS>.5&&uS<2.5?0.:turn(1.),G=q.x*uTi.x/uTi.y+20.+.5*mod(uTi.x,2.),i=floor(G),x=fract(G)-.5,gl=m.b*.8*am*(1.-IM*m.r),a=atan(q.y,x*uTi.y/uTi.x)/(2.*PI)+h(i);float w=pow(fract(a*2.+ph*2.),1.6),w2=pow(fract(a*2.+ph*2.+.5),1.6);vec3 c=c1*w*(o+gl);if(uS<.5||uS>3.5)c+=c2*w2*(o+gl)+mix(c1,c2,.5)*m.r*.1*(1.-IM);c+=pic(q);return min(c+o*pow(max(w,w2),4.)*.5,1.);`,
   ae: function (c, L) {
-    var u = L.u, sz = 330 * u * L.sc, t = FX.text(c, L.text, sz, [(L.c1[0] + L.c2[0]) * 0.05, (L.c1[1] + L.c2[1]) * 0.05, (L.c1[2] + L.c2[2]) * 0.05]), i, s, v;
-    t.name = "Chu mo"; t = FX.text(c, L.text, sz, [1, 1, 1]); t.name = "Chu nguon";
+    var u = L.u, sz = 330 * u * L.sc, t = FX.text(c, L.text, sz, [(L.c1[0] + L.c2[0]) * 0.05, (L.c1[1] + L.c2[1]) * 0.05, (L.c1[2] + L.c2[2]) * 0.05], true), i, s, v;
+    t.name = "Chu mo"; s = FX.pic ? FX.comp("Bong hinh", L, c.duration) : c; t = FX.text(s, L.text, sz, [1, 1, 1]); if (FX.pic) { t = c.layers.add(s); }
+    t.name = "Chu nguon";   /* Vegas đọc layer trước khi có effect nên hình phải tô trắng trong comp riêng */
     for (i = 0; i < 2; i++) {
       s = FX.solid(c, "Vegas " + (i + 1));
       v = FX.add(s, "APC Vegas", { "Stroke": 1, "Input Layer": t.index, "Length": 0.7, "Rotation": FX.x("-time*" + (360 * L.turn(1)) + "+" + (90 * i)), "Blend Mode": 1, "Color": i ? L.c2 : L.c1, "Width": 6 * u, "Hardness": 0.5, "Start Opacity": 0, "Mid-point Opacity": 0.5, "End Opacity": 1 });
       if (v) { FX.set(v.property(18), 2, "Vegas > Segments"); }   /* tên "Segments" trùng với nhóm chứa nó */
+      if (FX.pic) { FX.glow(s, 20, 36 * u, 1.4 * L.am); }   /* có hình thì chỉ viền phát sáng, không làm cháy màu hình */
       FX.blend(s, "ADD");
     }
-    t.enabled = false; FX.glow(FX.adj(c, "Glow"), 20, 36 * u, 1.4 * L.am);
+    t.enabled = false; if (!FX.pic) { FX.glow(FX.adj(c, "Glow"), 20, 36 * u, 1.4 * L.am); }
   } }
 
 );

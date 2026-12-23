@@ -2,7 +2,9 @@
 var MODES = ['none', 'native', 'cross', 'pingpong', 'echo', 'saber'];
 var GLSL_HEAD = `precision highp float;
 uniform vec2 R; uniform float uT,D,uMode,uS,sp,sc,am,sd,uBg,uBlend,uOut,uAlpha,uOp,uScl,uRot; uniform vec2 uOff,uTi; uniform float uTc[32];
-uniform vec3 c1,c2; uniform sampler2D uTx;
+uniform vec3 c1,c2; uniform sampler2D uTx,uIm; uniform float uIs,uIh;
+// uIs: 0 = hình mẫu của hiệu ứng, 1 = chữ, 2 = hình người dùng. uIh = chiều cao nội dung
+#define IM step(1.5,uIs)
 #define PI 3.14159265
 #define ST(n,e) if(uS<float(n)+.5) return vec3(e);
 float t,T,cyc,A,PX=1e4,PZ=1e4;
@@ -29,6 +31,9 @@ mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
 vec2 pol(vec2 p){return vec2(atan(p.x,p.y)/(2.*PI)+.5,length(p));}
 float vor(vec2 p,float ph,out float edge){vec2 n=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j));vec2 o=vec2(h(n+g),h(n+g+57.));o=.5+.45*sin(ph*2.*PI*(cyc>.5?1.+floor(o.yx*2.):1.+o.yx*2.)+o*6.2832);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}edge=b-a;return a;}
 vec3 tx(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(0.):texture2D(uTx,u).rgb;}
+// màu gốc của hình (đã nhân alpha, đen nếu đang dùng chữ); own = màu hình, hoặc màu c khi là chữ
+vec3 pic(vec2 p){vec2 u=p/vec2(16./9.,1.)+.5;return(uIs<1.5||u.x<0.||u.x>1.||u.y<0.||u.y>1.)?vec3(0.):texture2D(uIm,u).rgb;}
+vec3 own(vec2 p,vec3 c){return uIs<1.5?c:min(pic(p)/max(tx(p).r,.02),1.);}
 float mx(vec3 c){return max(c.r,max(c.g,c.b));}
 // đồng xu (v: toạ độ/bán kính, a: góc lật), vị trí 0..1 quanh khung, khoảng cách tới khung bo góc
 #define COIN(v,a,W,K) {float cs=cos(a),sn=sin(a),w=max(abs(cs),.1);vec2 e0=vec2(v.x/w,v.y);float r0=length(e0),r1=length(vec2((v.x+.2*sn*sign(cs))/w,v.y));W=smoothstep(1.04,.97,min(r0,r1));float f0=smoothstep(1.02,.96,r0),lg=clamp(.5+.42*v.y-.3*v.x*sign(cs)+.25*sn,0.,1.);vec3 g0=mix(c1*.75,c2,lg);g0=mix(g0,mix(c1*.55,c1,lg),smoothstep(.84,.8,r0));g0=mix(g0,mix(c1*.9,c2,lg),smoothstep(.06,-.02,abs(e0.x)*1.15+abs(e0.y)-.5));g0+=c2*.55*smoothstep(.25,0.,abs(v.x*.8+v.y-1.1*sn))*step(.3,abs(cs));K=mix(c1*(.3+.3*lg),g0,f0);}
@@ -55,44 +60,65 @@ void main(){
  else if(uBlend<.5)o=c.rgb;
  else if(uBlend<1.5)o=1.-(1.-c.rgb)*(1.-b);
  else if(uBlend<2.5)o=c.rgb+b;
- else if(uBlend<3.5)o=c.rgb+b*(1.-mx(c.rgb));
+ else if(uBlend<3.5)o=c.rgb+b*(1.-max(mx(c.rgb),IM*tx(p/sc).r));
  else{float l=dot(c.rgb,vec3(.299,.587,.114));o=min(c.rgb/max(l,.001),1.)*l+b*(1.-l);}
  gl_FragColor=vec4(o,1.);}
 `;
 
 var Engine = (function () {
   var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
-  var progs = {}, text = null, E = { canvas: cv, ok: !!gl, errors: [] };
+  var progs = {}, cache = [], cur = null, E = { canvas: cv, ok: !!gl, errors: [] };
   if (!gl) return E;
   cv.width = 960; cv.height = 540;
-  var par = gl.getExtension('KHR_parallel_shader_compile'), tex;
+  var par = gl.getExtension('KHR_parallel_shader_compile');
   function init() {
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  }
+  function upload(c) {
+  var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
     .forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); });
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); return tex;
   }
   init();
   // GPU có thể thu hồi context (máy yếu, driver khởi động lại): dựng lại từ đầu thay vì để màn hình đen
-  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); progs = {}; text = null; });
+  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); progs = {}; cache = []; cur = null; });
   cv.addEventListener('webglcontextrestored', function () { par = gl.getExtension('KHR_parallel_shader_compile'); init(); });
 
-  // R = chữ nét, G = blur nhỏ, B = blur lớn
-  var ti = [5, 1], tc = new Float32Array(32);                      // số ký tự và bề rộng chữ, cho hiệu ứng gõ máy
-  function setText(s) {
-    if (s === text) return; text = s;
-    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 576;
-    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 576); g.globalCompositeOperation = 'lighter';
+  function kind(fx, s) { return s.src === 'img' && s.img && !fx.noimg ? 2 : fx.mau && s.src !== 'text' ? 0 : 1; }
+  /* Nội dung (chữ hoặc hình) vẽ thành texture: R = nét, G = blur nhỏ, B = blur lớn. Giữ sẵn vài cái để mỗi lớp trộn có nội dung riêng */
+  function content(fx, s) {
+    var k = kind(fx, s), str = s.text || 'AE FX', key = k === 2 ? 'i' + s.img.id : 't' + str, i;
+    for (i = 0; i < cache.length; i++) if (cache[i].key === key) { cur = cache[i]; cache.splice(i, 1); cache.push(cur); break; }
+    if (i > cache.length - 1 && (!cur || cur.key !== key || cache.indexOf(cur) < 0)) {
+      if (cache.length > 11) { var o = cache.shift(); gl.deleteTexture(o.m); if (o.p) gl.deleteTexture(o.p); }
+      cur = k === 2 ? drawImg(s.img) : drawText(str); cur.key = key; cache.push(cur);
+    }
+    cur.k = k;
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.p || cur.m); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.m);
+  }
+  function sheet() { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 576; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 576); return g; }
+  function masks(g, put) { // put(dx): vẽ nội dung lệch dx, chỉ lấy bóng của nó làm bản blur
+    [['#0f0', 16], ['#00f', 70]].forEach(function (a) { g.shadowColor = a[0]; g.shadowBlur = a[1]; g.shadowOffsetX = 3000; put(-3000); });
+  }
+  function drawText(s) {
+    var g = sheet(), tc = new Float32Array(32), fs = 210; g.globalCompositeOperation = 'lighter';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    var fs = 210; g.font = '900 ' + fs + 'px "Arial Black",Arial'; fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width));
+    g.font = '900 ' + fs + 'px "Arial Black",Arial'; fs = Math.min(210, fs * 860 / Math.max(1, g.measureText(s).width));
     g.font = '900 ' + fs + 'px "Arial Black",Arial';
-    ti = [Math.max(1, Math.min(31, s.length)), g.measureText(s).width / 576]; for (var i = 0; i < 32; i++) tc[i] = g.measureText(s.slice(0, i)).width / 576;
-    g.fillStyle = '#f00'; g.fillText(s, 512, 295);
-    [['#0f0', 16], ['#00f', 70]].forEach(function (a) { g.shadowColor = a[0]; g.shadowBlur = a[1]; g.shadowOffsetX = 3000; g.fillStyle = '#fff'; g.fillText(s, 512 - 3000, 295); });
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    for (var i = 0; i < 32; i++) tc[i] = g.measureText(s.slice(0, i)).width / 576;
+    g.fillStyle = '#f00'; g.fillText(s, 512, 295); g.fillStyle = '#fff'; masks(g, function (d) { g.fillText(s, 512 + d, 295); });
+    return { m: upload(g.canvas), n: Math.max(1, Math.min(31, s.length)), w: g.measureText(s).width / 576, h: .2, tc: tc };
+  }
+  function drawImg(im) { // vừa khung 1.3H x 0.5H, giống FX.photo trong ae-lib.js
+    var k = Math.min(1.3 * 576 / im.w, .5 * 576 / im.h), w = im.w * k, h = im.h * k, x = 512 - w / 2, y = 288 - h / 2, g = sheet(), p = sheet(), q = document.createElement('canvas'), r = q.getContext('2d'), tc = new Float32Array(32);
+    p.drawImage(im.cv, x, y, w, h);
+    q.width = 1024; q.height = 576; r.drawImage(im.cv, x, y, w, h); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#f00'; r.fillRect(0, 0, 1024, 576);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(q, 0, 0); masks(g, function (d) { g.drawImage(q, d, 0); });
+    for (var i = 1; i < 32; i++) tc[i] = w / 576;
+    return { m: upload(g.canvas), p: upload(p.canvas), n: 1, w: w / 576, h: h / 576, tc: tc };
   }
   function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   // Biên dịch chạy nền: start() nộp shader, poll() hỏi xong chưa, prog() thì chờ cho bằng xong
@@ -120,7 +146,7 @@ var Engine = (function () {
   function rgb(x) { return [1, 3, 5].map(function (i) { return parseInt(x.substr(i, 2), 16) / 255; }); }
   var BG = { black: 0, checker: 1, scene: 2, white: 3 }, BL = { normal: 0, screen: 1, add: 2, unmult: 3, luma: 4 };
 
-  // s: {t,D,loop,sp,sc,am,sd,c1,c2,step,bg,blend}, tr: transform khi trộn
+  // s: {t,D,loop,sp,sc,am,sd,c1,c2,text,src,img,step,bg,blend}, tr: transform khi trộn
   function draw(fx, s, w, h, out, tr) {
     var t = ((s.t % s.D) + s.D) % s.D, x = s.loop === 'echo' ? s.D : Math.min(s.D * .5, 2), k = t / x;
     if (s.loop === 'pingpong') t = t < s.D * .5 ? t : s.D - t;
@@ -135,7 +161,8 @@ var Engine = (function () {
     var P = prog(fx); if (!P) return false;
     var u = P.u, f = function (n, v) { if (u[n]) gl.uniform1f(u[n], v); };
     gl.viewport(0, 0, w, h); gl.useProgram(P.p);
-    if (u.R) gl.uniform2f(u.R, w, h); if (u.uTi) gl.uniform2f(u.uTi, ti[0], ti[1]); if (u['uTc[0]']) gl.uniform1fv(u['uTc[0]'], tc);
+    if (u.R) gl.uniform2f(u.R, w, h); if (u.uTi) gl.uniform2f(u.uTi, cur.n, cur.w); if (u['uTc[0]']) gl.uniform1fv(u['uTc[0]'], cur.tc);
+    if (u.uTx) gl.uniform1i(u.uTx, 0); if (u.uIm) gl.uniform1i(u.uIm, 1); f('uIs', cur.k); f('uIh', cur.h);
     f('uT', time); f('D', s.D); f('uMode', s.loop === 'saber' ? 1 : MODES.indexOf(s.loop)); f('uS', s.step || 99);
     f('sp', s.sp); f('sc', s.sc); f('am', s.am); f('sd', s.sd); f('uBg', BG[s.bg] || 0); f('uBlend', BL[s.blend] || 0);
     f('uAlpha', fx.alpha ? 1 : 0); f('uOut', out || 0);
@@ -150,12 +177,12 @@ var Engine = (function () {
   E.ready = poll;
   E.compile = start;
   E.render = function (dst, fx, s) {
-    var w = dst.width, h = dst.height; size(w, h); setText(s.text || 'AE FX'); gl.disable(gl.BLEND);
+    var w = dst.width, h = dst.height; size(w, h); content(fx, s); gl.disable(gl.BLEND);
     if (draw(fx, s, w, h, 0)) blit(dst, w, h);
   };
   var BGFX = { id: '__bg', g: 'return vec3(0.);' };
   E.mix = function (dst, items, base) {
-    var w = dst.width, h = dst.height; size(w, h); setText(base.text || 'AE FX'); gl.disable(gl.BLEND);
+    var w = dst.width, h = dst.height; size(w, h); content(BGFX, base); gl.disable(gl.BLEND);
     var b = Object.assign({}, items[0] ? items[0].s : { sp: 1, sc: 1, am: 1, sd: 1, c1: '#000000', c2: '#000000' }, base, { blend: 'add', loop: 'none' });
     draw(BGFX, b, w, h, 0); gl.enable(gl.BLEND);
     items.forEach(function (it) {
@@ -164,14 +191,14 @@ var Engine = (function () {
       else if (it.blend === 'SCREEN') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
       else if (it.blend === 'MULTIPLY') gl.blendFunc(gl.DST_COLOR, gl.ZERO);
       else gl.blendFunc(gl.ONE, gl.ONE);
-      draw(it.fx, Object.assign({}, it.s, { t: base.t, D: base.D }), w, h, 1, it);
+      content(it.fx, it.s); draw(it.fx, Object.assign({}, it.s, { t: base.t, D: base.D }), w, h, 1, it);
     });
     gl.disable(gl.BLEND); blit(dst, w, h);
   };
   // sai lệch trung bình giữa 2 thời điểm (0..255), dùng để đo "vết nối" của loop
   E.diff = function (fx, s, ta, tb) {
     var w = 160, h = 90, a = new Uint8Array(w * h * 4), b = new Uint8Array(w * h * 4), d = 0, i;
-    setText(s.text || 'AE FX'); gl.disable(gl.BLEND); s = Object.assign({}, s, { bg: 'black', blend: 'normal' });
+    content(fx, s); gl.disable(gl.BLEND); s = Object.assign({}, s, { bg: 'black', blend: 'normal' });
     draw(fx, Object.assign({}, s, { t: ta }), w, h, 0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a);
     draw(fx, Object.assign({}, s, { t: tb }), w, h, 0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
     for (i = 0; i < a.length; i++) if (i % 4 < 3) d += Math.abs(a[i] - b[i]);

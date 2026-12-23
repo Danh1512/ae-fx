@@ -35,12 +35,24 @@ Chép một mục có sẵn gần giống rồi sửa. Các trường:
 
 - `id`, `n` (tên, không được trùng tên file sau khi bỏ dấu), `tags`, `c` (2 màu), `D` (giây một vòng), `d` (mô tả), `ln` (giải thích cách loop).
 - `nat`: có loop gốc khít tuyệt đối không. `alpha`: đã trong suốt sẵn. `full`: phủ kín khung, không cần khử đen. `pre`: giây chạy đà cho hạt.
-- `txt`: có chữ. `art`: nhận layer người dùng đang chọn làm hình gốc (`FX.art`). `hit`: cú nổ bắt đầu ngay frame đầu, không tính là giật.
+- `txt`: có chữ. `art`: nhận layer người dùng đang chọn làm hình gốc (`FX.art`). `mau`: có sẵn hình mẫu, chỉ dùng chữ khi người dùng chọn. `noimg`: chỉ chạy với chữ (Saber Text). `hit`: cú nổ bắt đầu ngay frame đầu, không tính là giật.
 - `need`: plugin bắt buộc, `alt`: id hiệu ứng thay thế bằng đồ có sẵn.
 - `st`: các bước dựng, khớp với `ST(n, màu)` trong shader.
 - `g`: thân hàm GLSL `vec3 fx(vec2 p)`. `ae(c, L)`: dựng thật trong AE, viết ES3.
 
 Preview và bản AE phải trông giống nhau và nhận cùng thông số `sp`, `sc`, `am`, `sd`, màu 1, màu 2.
+
+## Thời gian
+
+- Mặc định 15 fps. `D` luôn tròn frame, ít nhất 5 frame; giao diện gọi là "Thời gian", nhập bằng frame hoặc kéo thanh.
+- Preview chạy theo đồng hồ thật và nhảy đúng nhịp fps đã chọn. Máy yếu thì bỏ frame chứ không chạy chậm lại, nên tốc độ luôn giống AE.
+- Bật `preserveNestedFrameRate` khi chèn vào comp khác fps. Thông số nào đếm bằng frame (CC Wide Time) phải nhân theo `L.fps`.
+
+## Thay chữ, thay hình
+
+- Mọi hiệu ứng có `txt` nhận cả chữ lẫn hình. Settings: `src` (`text`, `img`, rỗng = mặc định), `img` (hình đã cắt viền trống, tối đa 1200px, chỉ nằm trong trang).
+- Shader lấy nội dung qua `pic(p)` và `own(p, màu)`. Bên AE dùng `FX.text(c, chữ, cỡ, màu, keep)`: có hình thì nó trả layer hình, `keep` = giữ màu gốc của hình, không thì tô một màu. Cỡ nội dung lấy bằng `FX.box(layer, L)`, đang dùng hình thì `FX.pic` khác null.
+- File `.jsx` gói hình dạng base64, `FX.unpack` bung ra thư mục "AE FX hinh" cạnh project. AE chặn script ghi file thì hỏi chọn hình.
 
 ## Bài học khi test AE thật
 

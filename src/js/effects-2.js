@@ -20,7 +20,7 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
   d: 'Biển đèn neon với quầng sáng, thỉnh thoảng chớp tắt như lỏng điện.',
   ln: 'Nhịp chớp tắt lấy từ seedRandom theo time % D nên lặp đúng nhịp.',
   st: [['Text layer', 'Màu sáng làm ruột đèn'], ['Glow Radius 15', 'Quầng gần'], ['Glow Radius 90', 'Quầng xa'], ['Opacity expression', 'Chớp tắt ngẫu nhiên có chu kỳ']],
-  g: `vec3 q=tx(p/sc);ST(1,c2*q.r) vec3 c=c2*q.r+c1*q.g*1.1*(1.-.6*q.r);ST(2,c) c+=c1*q.b*1.5*am;ST(3,c) float s=stp(15.);float f=h(vec2(s,4.))<.16?.25+.3*h(vec2(s,6.)):1.;return c*f*(.94+.06*h(vec2(s,8.)));`,
+  g: `vec3 q=tx(p/sc),n=own(p/sc,c2);ST(1,n*q.r) vec3 c=n*q.r+c1*q.g*1.1*(1.-mix(.6,1.,IM)*q.r);ST(2,c) c+=c1*q.b*1.5*am*(1.-IM*q.r);ST(3,c) float s=stp(15.);float f=h(vec2(s,4.))<.16?.25+.3*h(vec2(s,6.)):1.;return c*f*(.94+.06*h(vec2(s,8.)));`,
   ae: function (c, L) {
     var u = L.u, t, st = L.step(15);
     FX.solid(c, "Nen den");
@@ -28,13 +28,14 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
     FX.add(t, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 18 * u, "Glow Intensity": 1.6, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
     FX.add(t, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 110 * u, "Glow Intensity": 1.4 * L.am, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
     FX.tr(t, { op: FX.x("seedRandom(" + st + "+" + (L.seed * 60) + ",true); random()<0.16?random(25,55):random(94,100)") });
+    if (FX.pic) { t.name = "Den"; FX.tr(FX.text(c, "", 0, null, true), { op: FX.x("thisComp.layer(\"Den\").transform.opacity") }); }   /* hình gốc nằm trên quầng, chớp cùng nhịp */
   } },
 
 { id: 'firetext', n: 'Chữ bốc cháy', tags: ['text', 'fire'], c: ['#ff4d00', '#fff1b0'], D: 3, nat: false, txt: true,
   d: 'Lửa liếm lên từ nét chữ, lòng chữ vẫn đọc được.',
   ln: 'Lửa trôi lên nên cần crossfade, giống hiệu ứng Lửa cháy.',
   st: [['Text layer', 'Chữ trắng làm nguồn lửa'], ['Directional Blur', 'Kéo chữ theo chiều dọc'], ['Turbulent Displace', 'Offset trôi lên: xé thành lưỡi lửa'], ['Tritone + Glow', 'Lên màu lửa'], ['Text phía trên', 'Chữ sắc nét để đọc']],
-  g: `vec2 q=p/sc;float b=tx(q).r;ST(1,b) float z=ev(3.);float v=0.;vec2 o=vec2(0.);if(uS>2.5)o=vec2(fbm(vec2(q.x*7.,q.y*5.-t*sp*2.6),z)-.5,fbm(vec2(q.x*9.+9.,q.y*4.-t*sp*2.9),z)-.5)*vec2(.12,.3)*am;for(int i=0;i<12;i++){float f=float(i)/11.;vec2 w=q+o*(f+.15)-vec2(0.,f*.24*am);v+=(tx(w).r*.55+tx(w).g*.45)*(1.-f)*.21;}ST(2,v) ST(3,v) vec3 c=tri(v*1.05)*1.1+c1*tx(q).b*.35;ST(4,c) return mix(c,c2*.35+c1*.12*(1.+v),b*.88);`,
+  g: `vec2 q=p/sc;float b=tx(q).r;ST(1,b) float z=ev(3.);float v=0.;vec2 o=vec2(0.);if(uS>2.5)o=vec2(fbm(vec2(q.x*7.,q.y*5.-t*sp*2.6),z)-.5,fbm(vec2(q.x*9.+9.,q.y*4.-t*sp*2.9),z)-.5)*vec2(.12,.3)*am;for(int i=0;i<12;i++){float f=float(i)/11.;vec2 w=q+o*(f+.15)-vec2(0.,f*.24*am);v+=(tx(w).r*.55+tx(w).g*.45)*(1.-f)*.21;}ST(2,v) ST(3,v) vec3 c=tri(v*1.05)*1.1+c1*tx(q).b*.35;ST(4,c) return mix(c,own(q,c2*.35+c1*.12*(1.+v)),b*(IM>.5?1.:.88));`,
   ae: function (c, L) {
     var u = L.u, t, a, i, sz = 250 * u * L.sc;
     FX.solid(c, "Nen den");
@@ -44,7 +45,7 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
       FX.add(t, "ADBE Turbulent Displace", FX.cycle({ "Displacement": 1, "Amount": (70 + 40 * i) * L.am, "Size": (45 + 25 * i) * u, "Complexity": 3, "Offset (Turbulence)": FX.x("[" + L.cx + "," + L.cy + "-time*" + (560 * u * L.sp) + "]") }, L, 3));
     }
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 45 * u, 1);
-    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2]); t.name = "Chu doc duoc"; FX.tr(t, { op: 80 });
+    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2], true); t.name = "Chu doc duoc"; FX.tr(t, { op: FX.pic ? 100 : 80 });
   } },
 
 /* ================= NỀN ================= */

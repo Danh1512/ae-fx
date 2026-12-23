@@ -3,7 +3,7 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   var win = (thisObj instanceof Panel) ? thisObj : new Window("palette", "AE FX Library", undefined, { resizeable: true });
   var LOOPS = [["auto", "T\u1ef1 ch\u1ecdn"], ["native", "Loop g\u1ed1c (Cycle)"], ["cross", "Crossfade"], ["echo", "Loop Echo"], ["saber", "Loop Saber"], ["pingpong", "Ping-pong"], ["none", "Kh\u00f4ng loop"]];
   var BLACKS = [["unmult", "Trong su\u1ed1t (unmult)"], ["add", "Blend Add"], ["screen", "Blend Screen"], ["none", "Gi\u1eef n\u1ec1n \u0111en"]];
-  var shown = [], c1 = "#ff5a0a", c2 = "#ffe9a0", g, i, ui = {};
+  var shown = [], c1 = "#ff5a0a", c2 = "#ffe9a0", g, i, ui = {}, pic = null;
   win.orientation = "column"; win.alignChildren = ["fill", "top"]; win.margins = 8; win.spacing = 6;
 
   function row(parent, label) { var r = parent.add("group"), t; r.alignChildren = ["left", "center"]; r.spacing = 6; if (label) { t = r.add("statictext", undefined, label); t.preferredSize.width = 74; } return r; }
@@ -19,8 +19,10 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
   g = row(win, "Loop"); ui.loop = drop(g, LOOPS);
   g = row(win, "N\u1ec1n \u0111en"); ui.black = drop(g, BLACKS);
   g = row(win, "Th\u00f4ng s\u1ed1"); ui.sp = field(g, "T\u1ed1c \u0111\u1ed9", "1"); ui.sc = field(g, "C\u1ee1", "1"); ui.am = field(g, "M\u1ea1nh", "1");
-  g = row(win, ""); ui.D = field(g, "Gi\u00e2y", "4"); ui.seed = field(g, "Seed", "1");
+  g = row(win, ""); ui.seed = field(g, "Seed", "1");
+  g = row(win, "Th\u1eddi gian"); ui.D = field(g, "Gi\u00e2y", "4"); ui.fr = field(g, "Frame", "60"); ui.fps = field(g, "fps", "15");
   g = row(win, "M\u00e0u"); ui.own = g.add("checkbox", undefined, "\u0110\u1ed5i m\u00e0u"); ui.c1 = g.add("button", undefined, c1); ui.c2 = g.add("button", undefined, c2);
+  g = row(win, "N\u1ed9i dung"); ui.src = drop(g, [["", "Ch\u1eef"], ["layer", "Layer \u0111ang ch\u1ecdn"], ["img", "File h\u00ecnh"]]); ui.pick = g.add("button", undefined, "Ch\u1ecdn h\u00ecnh...");
   g = row(win, "Ch\u1eef"); ui.text = g.add("edittext", undefined, "AE FX"); ui.text.characters = 18;
   ui.insert = win.add("checkbox", undefined, "Ch\u00e8n v\u00e0o comp \u0111ang m\u1edf"); ui.insert.value = true;
   g = win.add("group"); g.alignChildren = ["fill", "center"]; ui.make = g.add("button", undefined, "T\u1ea1o hi\u1ec7u \u1ee9ng"); ui.mix = g.add("button", undefined, "G\u1ed9p c\u00e1c m\u1ee5c \u0111\u00e3 ch\u1ecdn");
@@ -41,13 +43,17 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
     var s = ui.list.selection, a = [], k; if (!s) { return a; } if (s.length === undefined) { s = [s]; }
     for (k = 0; k < s.length; k++) { a.push(shown[s[k].index]); } return a;
   }
+  function rate() { return Math.min(99, Math.max(1, val(ui.fps, 15))); }
+  function snap(s) { return Math.max(5, Math.round(s * rate())) / rate(); }       /* luôn tròn frame, ít nhất 5 frame */
+  function show(s) { s = snap(s); ui.D.text = String(Math.round(s * 1000) / 1000); ui.fr.text = String(Math.round(s * rate())); }
   function opts(it, D) {
-    var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, lp = LOOPS[ui.loop.selection.index][0];
+    var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, tx = ui.text.text || "AE FX", sr = ["", "layer", "img"][ui.src.selection.index], lp = LOOPS[ui.loop.selection.index][0];
     if (lp === "auto" || (lp === "native" && !it.nat) || (lp === "saber" && !it.saber)) { lp = it.nat ? "native" : it.saber ? "saber" : "cross"; }
-    return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: use ? a.frameRate : 30, D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: ui.text.text || "AE FX" };
+    return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: rate(), D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: tx, src: sr || (tx === "AE FX" ? "" : "text"), img: sr === "img" ? pic : null };
   }
   function go(list, name) {
-    var D = val(ui.D, 4), items = [], k;
+    var D = snap(val(ui.D, 4)), items = [], k;
+    D = Math.floor(D * 1000000 + 0.0005) / 1000000; if (pic) { pic.item = null; pic.none = false; }
     for (k = 0; k < list.length; k++) { items.push({ def: list[k].def, o: opts(list[k], D), blend: list[k].def.alpha ? "NORMAL" : "ADD", op: 100, scale: 100, rot: 0, x: 0, y: 0 }); }
     FX.run({ name: name, items: items, o: items[0].o, black: list.length === 1 && list[0].def.full ? "none" : BLACKS[ui.black.selection.index][0], insert: ui.insert.value });
   }
@@ -59,7 +65,10 @@ var PANEL_MAIN = function (thisObj, FX, LIB, TAGS) {
     app.endUndoGroup(); if (FX.warn.length) { alert(FX.warn.join("\n")); }
   }
   ui.tag.onChange = fill; ui.q.onChanging = fill;
-  ui.list.onChange = function () { var p = picked(); if (p.length === 1) { ui.D.text = String(p[0].D); } };
+  ui.list.onChange = function () { var p = picked(); if (p.length === 1) { show(p[0].D); } };
+  ui.D.onChange = ui.fps.onChange = function () { show(val(ui.D, 4)); };
+  ui.fr.onChange = function () { show(val(ui.fr, 60) / rate()); };
+  ui.pick.onClick = function () { var f = File.openDialog("Ch\u1ecdn h\u00ecnh PNG, JPG, PSD..."); if (f) { pic = { file: f }; ui.src.selection = 2; ui.pick.text = decodeURI(f.name); } };
   ui.c1.onClick = function () { var n = $.colorPicker(parseInt(c1.substr(1), 16)); if (n >= 0) { c1 = toHex(n); ui.c1.text = c1; ui.own.value = true; } };
   ui.c2.onClick = function () { var n = $.colorPicker(parseInt(c2.substr(1), 16)); if (n >= 0) { c2 = toHex(n); ui.c2.text = c2; ui.own.value = true; } };
   ui.make.onClick = function () { var p = picked(), k; if (!p.length) { alert("Ch\u1ecdn m\u1ed9t hi\u1ec7u \u1ee9ng trong danh s\u00e1ch."); return; } for (k = 0; k < p.length; k++) { go([p[k]], p[k].def.name); } };

@@ -37,24 +37,26 @@ float k=.35+1.3*clamp(-q.x,0.,1.);d+=(n-.5)*2.2*k*am;float v=smoothstep(1.,.15,d
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 60 * u, 0.9);
   } },
 
-{ id: 'burn', n: 'Cháy thành tro', tags: ['fire', 'trans', 'frame'], c: ['#c2511d', '#fff0c4'], D: 4, nat: true, alpha: true, art: true, hit: true,
+{ id: 'burn', n: 'Cháy thành tro', tags: ['fire', 'trans', 'frame'], c: ['#c2511d', '#fff0c4'], D: 4, nat: true, alpha: true, art: true, txt: true, mau: true, hit: true,
   d: 'Hình bị lửa ăn lỗ chỗ rồi tan hết: mép cháy đỏ rực, viền than, tàn lửa bay lên và khói mỏng. Trong AE, chọn sẵn layer symbol hoặc cờ rồi chạy script là hình đó cháy.',
   ln: 'Cháy một lần từ nguyên vẹn tới hết. Muốn hiện hình ra thì đảo ngược thời gian bằng Time-Reverse Layer.',
   st: [['Hình gốc', 'Layer sẽ bị cháy'], ['CC Burn Film', 'Burn 0 → 70 tạo vùng cháy, dùng làm Set Matte để khoét hình'], ['Viền than', 'Bản mờ của vùng cháy, nhân tối vào hình'], ['Mép lửa', 'Đảo vùng cháy, Turbulent Displace, Tritone, Glow, blend Add'], ['Tàn lửa + khói', 'CC Wide Time kéo dài vết cháy, nhân với Fractal Noise trôi lên']],
   g: `float z=ev(4.),u=T;vec2 q=p/sc;vec2 b=abs(q)-vec2(.27,.36);float B=length(max(b+.05,0.))+min(max(b.x,b.y)+.05,0.)-.05;float in0=smoothstep(.003,-.003,B);
 float dm=abs(q.x)*1.25+abs(q.y);vec3 a=mix(vec3(.30,.03,.05),vec3(.62,.07,.09),.5+.5*q.y/.36+.12*sin(dm*60.));vec3 gd=mix(vec3(.55,.30,.07),vec3(1.,.86,.46),clamp(.5+.9*(q.y-q.x)+.3*sin(q.y*30.),0.,1.));
 a=mix(a,gd,smoothstep(.004,-.002,abs(B+.022)-.013)+smoothstep(.003,-.001,abs(B+.055)-.003));a=mix(a,gd,smoothstep(.004,-.002,abs(dm-.2)-.014));a=mix(a,mix(vec3(.75,.1,.1),vec3(1.,.55,.4),step(0.,q.x*q.y)*.7),smoothstep(.004,-.002,dm-.12));
+vec2 BX=vec2(.27,.36);if(uIs>.5){in0=tx(q).r;BX=vec2(uTi.y,uIh)*.5;a=own(q,mix(vec3(.55,.30,.07),vec3(1.,.86,.46),clamp(.5+2.2*q.y,0.,1.)));}
 A=in0;ST(1,a*in0)
 vec2 w=dsp(q,.06,.016*am,z);float o=fbm(w*4.2+3.,.5)*.8+fbm(w*13.,.5)*.2,O=fbm(q*4.2+3.,.5)*.8+.1;float th=mix(.12,.92,clamp(u/.72,0.,1.));float e=o-th;float on=smoothstep(0.,.04,u);
 float k=smoothstep(-.004,.006,e);k=mix(1.,k,on);A=in0*k;ST(2,a*A)
 float ch=smoothstep(.17,.0,e)*on;vec3 c=a*mix(1.,.05,pow(ch,.75));ST(3,c*A) c*=A;
 float n=fbm(q*11.-vec2(0.,t*.5),z);float ed=on*in0*(exp(-abs(e-.004)*60.)*(.45+1.2*n)+.35*exp(-max(e,0.)*26.)*step(0.,e)*n)*am;c+=tri(ed*.95)*1.15;A=max(A,ed*.9);ST(4,c)
-float hot=0.;for(int i=0;i<4;i++){float f=float(i)*.05+.015;vec2 r=q-vec2((n-.5)*.05,f);vec2 br=abs(r)-vec2(.27,.36);float g=fbm3(r*4.2+3.,.5)*.8+.1-th;hot+=exp(-g*g*170.)*step(max(br.x,br.y),0.)*(1.-f*3.4);}hot*=on*.6;
+float hot=0.;for(int i=0;i<4;i++){float f=float(i)*.05+.015;vec2 r=q-vec2((n-.5)*.05,f);vec2 br=abs(r)-BX;float g=fbm3(r*4.2+3.,.5)*.8+.1-th;hot+=exp(-g*g*170.)*step(max(br.x,br.y),0.)*(uIs>.5?min(tx(r).g*1.5,1.):1.)*(1.-f*3.4);}hot*=on*.6;
 vec2 m=dsp(q-vec2(0.,t*sp*.24),.13,.05,z);float s=fbm(m*31.,z*1.4);float em=smoothstep(.665,.73,s)*min(hot,1.)*1.5*am;c+=tri(em)*1.3;A=max(A,min(em,1.));
 float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(hot,1.)*.33;c+=vec3(.42,.4,.4)*sm*(1.-A);A=max(A,A+sm*(1.-A));return c;`,
   ae: function (c, L) {
     var u = L.u, k = u * L.sc, art = FX.art(L, function (a) {
       var h = 1080 * k, g = [0.86, 0.6, 0.22];
+      if (L.src === "text") { FX.ramp(FX.text(a, L.text, 380 * k, [1, 1, 1]), [L.cx, L.cy - 150 * k], [1, 0.86, 0.46], [L.cx, L.cy + 150 * k], [0.55, 0.3, 0.07]); return; }
       FX.shape(a, "Symbol mau", [{ star: [4, 0.12 * h], scale: [80, 100], fill: [0.85, 0.16, 0.13] }, { star: [4, 0.2 * h], scale: [80, 100], stroke: g, width: 0.026 * h },
         { rect: true, size: [0.43 * h, 0.61 * h], round: 0.02 * h, stroke: g, width: 0.006 * h }, { rect: true, size: [0.496 * h, 0.676 * h], round: 0.035 * h, stroke: g, width: 0.026 * h },
         { rect: true, size: [0.54 * h, 0.72 * h], round: 0.05 * h, fill: [0.46, 0.05, 0.07] }]);
@@ -74,11 +76,11 @@ float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(
     FX.solid(E, "Nen den").moveToEnd();
     /* 4. ghép */
     s = c.layers.add(O); s.name = "Hinh dang chay";
-    s = c.layers.add(E); s.name = "Khoi"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": 20 }); FX.blur(s, 14 * u);
+    s = c.layers.add(E); s.name = "Khoi"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": Math.round(0.67 * L.fps) }); FX.blur(s, 14 * u);
     FX.noise(s, L, { "Fractal Type": 5, "Contrast": 150, "Brightness": 10, "Complexity": 10, "Sub Influence (%)": 90, "Sub Scaling": 65, W: 200, H: 200, "Offset Turbulence": up(170), "Blending Mode": 5 }, 2); FX.displace(s, L, 60, 110, 2, 2);
     FX.add(s, "ADBE Tint", { "Map White To": [0.62, 0.6, 0.6], "Amount to Tint": FX.pct(100) }); FX.unmult(s); FX.tr(s, { pos: [L.cx, L.cy - 50 * k], op: 45 });
     s = c.layers.add(E); s.name = "Mep lua"; FX.tritone(s, L); FX.glow(s, 30, 50 * u, 1.4 * L.am); FX.unmult(s); FX.blend(s, "ADD");
-    s = c.layers.add(E); s.name = "Tan lua"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": 60 }); FX.blur(s, 10 * k); FX.add(s, "ADBE Easy Levels2", { "Input White": 0.16 });
+    s = c.layers.add(E); s.name = "Tan lua"; FX.add(s, "CC Wide Time", { "Forward Steps": 0, "Backward Steps": Math.round(2 * L.fps) }); FX.blur(s, 10 * k); FX.add(s, "ADBE Easy Levels2", { "Input White": 0.16 });
     FX.noise(s, L, { "Fractal Type": 1, "Contrast": 600, "Brightness": -165, "Complexity": 4, W: 22, H: 22, "Offset Turbulence": up(260), "Blending Mode": 5 }, 4); FX.displace(s, L, 50, 50, 4);
     FX.tritone(s, L); FX.glow(s, 30, 30 * u, 1.6 * L.am); FX.unmult(s); FX.tr(s, { pos: [L.cx, L.cy - 70 * k] }); FX.blend(s, "ADD");
   } },

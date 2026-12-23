@@ -85,7 +85,7 @@ d=clamp(d*1.12*am,0.,1.);A=d;return mix(c1,c2,l)*d;`,
   g: `float d=0.;for(int i=0;i<5;i++){float f=float(i);vec2 q=p;q.x+=q.y*.12;q.x*=(16.+f*13.)/sc;q.y*=(1.3+f*.45)/sc;float k=floor(q.x);q.y+=t*sp*(3.4-f*.25)+h(vec2(k,f))*9.;float r=h(vec2(k,floor(q.y)+f*31.)),y=fract(q.y),x=fract(q.x)-.25-.5*r;d+=step(1.-.55*am,h(vec2(k+9.,floor(q.y)+f)))*smoothstep(.09,0.,abs(x))*smoothstep(0.,.25,y)*smoothstep(.36,.27,y)*(1.-f*.16)*.75;}ST(1,d) return mix(c1,c2,d)*d;`,
   ae: function (c, L) {
     var s = FX.solid(c, "Mua");
-    FX.add(s, "CC Rainfall", { "Drops": 2500 * L.am, "Size": 4 * L.sc, "Scene Depth": 5000, "Speed": 4000 * L.sp, "Wind": 500, "Variation % (Wind)": 10, "Opacity": 70, "Influence %": 0, "Transfer Mode": 2, "Random Seed": L.seed });
+    FX.add(s, "CC Rainfall", { "Drops": 2500 * L.am * Math.min(1.5, Math.max(0.4, L.fps / 30)), "Size": 4 * L.sc, "Scene Depth": 5000, "Speed": 4000 * L.sp, "Wind": 500, "Variation % (Wind)": 10, "Opacity": 70, "Influence %": 0, "Transfer Mode": 2, "Random Seed": L.seed });
     FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
   } },
 
@@ -93,7 +93,7 @@ d=clamp(d*1.12*am,0.,1.);A=d;return mix(c1,c2,l)*d;`,
   d: 'Bông tuyết rơi lững lờ, hạt gần to và mờ, hạt xa nhỏ và nét.',
   ln: 'CC Snowfall sinh hạt ngẫu nhiên, dùng crossfade. Kéo D dài 6 giây trở lên cho tự nhiên.',
   st: [['CC Snowfall', 'Flakes, Size, Wiggle để đung đưa'], ['Tint', 'Nhuộm màu tuyết']],
-  g: `float d=0.;for(int i=0;i<6;i++){float f=float(i);vec2 q=p;q.x+=.03*sin(t*sp*(.8+f*.2)+p.y*3.+f*4.);q*=(3.+f*2.)/sc;q.y+=t*sp*(.85+f*.12);q+=f*vec2(5.3,2.1);vec2 g=floor(q),u=fract(q)-.5;float r=h(g+f*17.);vec2 o=(vec2(h(g+5.),h(g+11.))-.5)*.7;float s=.05+.09*h(g+2.);d+=step(1.-.6*am,r)*smoothstep(s,s*mix(.1,.6,f/5.),length(u-o))*(.45+f*.1);}ST(1,d) return mix(c1,c2,d)*d;`,
+  g: `float d=0.;for(int i=0;i<6;i++){float f=float(i);vec2 q=p;q.x+=.03*sin(t*sp*(.8+f*.2)+p.y*3.+f*4.);q*=(3.+f*2.)/sc;q.y+=t*sp*(.6+f*.09);q+=f*vec2(5.3,2.1);vec2 g=floor(q),u=fract(q)-.5;float r=h(g+f*17.);vec2 o=(vec2(h(g+5.),h(g+11.))-.5)*.7;float s=.05+.09*h(g+2.);d+=step(1.-.6*am,r)*smoothstep(s,s*mix(.1,.6,f/5.),length(u-o))*(.45+f*.1);}ST(1,d) return mix(c1,c2,d)*d;`,
   ae: function (c, L) {
     var s = FX.solid(c, "Tuyet");
     FX.add(s, "CC Snowfall", { "Flakes": 2500 * L.am, "Size": 11 * L.sc, "Variation % (Size)": 80, "Scene Depth": 5000, "Speed": 220 * L.sp, "Wind": 25, "Amount": 40, "Frequency": 1, "Opacity": 90, "Flake Flatness %": 0, "Influence %": 0, "Random Seed": L.seed });
@@ -131,10 +131,10 @@ vec3 c=c2*v+c1*gl;ST(2,c) return c*(.35+.9*h(vec2(s,77.)));`,
   d: 'Bay nhanh qua trường sao như vào siêu không gian.',
   ln: 'CC Star Burst không có chu kỳ. Crossfade là cách sạch nhất vì sao luôn chuyển động nhanh.',
   st: [['CC Star Burst', 'Scatter 300, Speed âm để bay về phía mình'], ['CC Radial Fast Blur', 'Amount 80, Zoom Brightest: kéo sao thành vệt'], ['Tint + Glow', 'Màu và quầng']],
-  g: `vec3 c=vec3(0.);for(int i=0;i<14;i++){float f=float(i);float w=f/14.+t*sp*.14;float k=floor(w),z=1.-fract(w);vec2 q=p*(z*7.+.12)/sc+f*3.1;vec2 g=floor(q),u=fract(q)-.5;float r=h(g+vec2(f,k)*7.);vec2 o=(vec2(h(g+k+4.),h(g+k+6.))-.5)*.7;vec2 e=u-o;float L=uS>1.5?.12*(1.-z)+.02:0.;vec2 dir=normalize(p+1e-4);float a=clamp(dot(e,dir),-L,L);float d=length(e-dir*a);float s=.035;float v=step(.55-.3*am,r)*smoothstep(s,0.,d)*smoothstep(1.,.6,z)*smoothstep(0.,.08,z);c+=uS>2.5?mix(c1,c2,v)*v*1.2:vec3(v);}return c;`,
+  g: `vec3 c=vec3(0.);for(int i=0;i<14;i++){float f=float(i);float w=f/14.+t*sp*.07;float k=floor(w),z=1.-fract(w);vec2 q=p*(z*7.+.12)/sc+f*3.1;vec2 g=floor(q),u=fract(q)-.5;float r=h(g+vec2(f,k)*7.);vec2 o=(vec2(h(g+k+4.),h(g+k+6.))-.5)*.7;vec2 e=u-o;float L=uS>1.5?.12*(1.-z)+.02:0.;vec2 dir=normalize(p+1e-4);float a=clamp(dot(e,dir),-L,L);float d=length(e-dir*a);float s=.035;float v=step(.55-.3*am,r)*smoothstep(s,0.,d)*smoothstep(1.,.6,z)*smoothstep(0.,.08,z);c+=uS>2.5?mix(c1,c2,v)*v*1.2:vec3(v);}return c;`,
   ae: function (c, L) {
     var u = L.u, s = FX.solid(c, "Sao", [1, 1, 1]), a;
-    FX.add(s, "CC Star Burst", { "Scatter": 300, "Speed": -0.7 * L.sp, "Phase": L.seed * 30, "Grid Spacing": Math.max(2, 10 / L.am), "Size": 80 * L.sc, "Blend w. Original": 0 });
+    FX.add(s, "CC Star Burst", { "Scatter": 300, "Speed": -0.7 * L.sp, "Phase": L.seed * 30, "Grid Spacing": Math.max(2, 10 * u / L.am), "Size": 80 * u * L.sc, "Blend w. Original": 0 });
     FX.add(s, "CC Radial Fast Blur", { "Center": [L.cx, L.cy], "Amount": 80, "Zoom": 2 });
     a = FX.adj(c, "Mau + Glow"); FX.add(a, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 }); FX.glow(a, 20, 8 * u, 3);
     FX.solid(c, "Nen den").moveToEnd();
@@ -304,7 +304,7 @@ for(int i=1;i<5;i++){float f=float(i);vec2 g=p+s*(f*.45-.3)*1.6;float r=.03+.022
   ln: 'Vệt sáng vào từ ngoài mép trái và ra khỏi mép phải, nên frame đầu và frame cuối đều chỉ có hình gốc.',
   st: [['Hình gốc', 'Logo hoặc chữ có khối sáng tối'], ['Vệt trắng nghiêng', 'Shape Layer mảnh, chạy đều từ trái qua phải'], ['Displacement Map', 'Bản xám tăng tương phản của hình bẻ cong vệt sáng'], ['Set Matte + Glow', 'Vệt chỉ hiện trong hình, blend Add']],
   g: `vec2 q=p/sc;vec3 q0=tx(q);A=q0.r;vec2 e=vec2(.007,0.);float gx=tx(q+e.xy).g-tx(q-e.xy).g,gy=tx(q+e.yx).g-tx(q-e.yx).g;float bv=clamp((gy-gx)*1.1,-1.,1.),L=clamp(.5+bv*.62+(q.y)*.9,0.,1.);
-vec3 base=mix(c1*.42,c1*1.12,smoothstep(0.,.55,L));base=mix(base,mix(c1,c2,.75),smoothstep(.62,1.,L));base*=q0.r;ST(1,base)
+vec3 base=mix(c1*.42,c1*1.12,smoothstep(0.,.55,L));base=mix(base,mix(c1,c2,.75),smoothstep(.62,1.,L));base*=q0.r;if(uIs>1.5)base=pic(q);ST(1,base)
 float n=revs(1.),u=fract(T*(cyc>.5?n:n+.37)),x=mix(-1.25,1.25,u);float d0=p.x-p.y*.58-x;float w=.03*sc;ST(2,max(base*.35,vec3(smoothstep(w,w*.7,abs(d0)))))
 float d=d0+(L-.5)*.16*am;float s=smoothstep(w,w*.55,abs(d))+.5*smoothstep(w*.35,w*.1,abs(d+w*1.9));ST(3,max(base*.35,vec3(s)))
 s*=q0.r;return base+c2*s*.95+c2*(exp(-abs(d)*16.)*.28*q0.r+exp(-abs(d)*13.)*.35*q0.g*(1.-q0.r))*am;`,
