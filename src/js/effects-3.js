@@ -103,20 +103,6 @@ float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(
     FX.shape(c, "Vo bong bong", body); FX.shape(c, "Dom sang", hi);
   } },
 
-{ id: 'clouds', n: 'Mây trời', tags: ['amb', 'trans'], c: ['#2f74c0', '#ffffff'], D: 10, nat: true, full: true,
-  d: 'Bầu trời xanh với mây xốp đổi hình chậm. Đổi màu cam tím để ra hoàng hôn.',
-  ln: 'Mây chỉ đổi hình tại chỗ bằng Evolution có cycle. Kéo D dài cho mây chậm lại.',
-  st: [['Fractal Noise', 'Kéo ngang, Contrast cao'], ['Tint', 'Đen thành màu trời, trắng thành mây'], ['Gradient Ramp', 'Trời đậm ở trên, nhạt về chân trời']],
-  g: `float z=ev(1.);vec2 q=p/sc;float n=fbm(q*vec2(1.7,3.2)+2.,z);n=n*.8+.2*fbm(q*vec2(6.,9.),z);float v=smoothstep(.39,.39+.3/am,n);ST(1,v) vec3 sky=c1;ST(2,mix(sky,c2,v)) sky=mix(mix(c1,c2,.35),c1*.72,smoothstep(-.5,.5,p.y));float sh=smoothstep(.45,.8,fbm((q+vec2(0.,.03))*vec2(1.7,3.2)+2.,z));return mix(sky,mix(c2,mix(c1,c2,.62),sh*.55),v);`,
-  ae: function (c, L) {
-    var b = FX.solid(c, "Troi"), s;
-    FX.ramp(b, [L.cx, 0], [L.c1[0] * 0.72, L.c1[1] * 0.72, L.c1[2] * 0.72], [L.cx, L.h], [L.c1[0] * 0.65 + L.c2[0] * 0.35, L.c1[1] * 0.65 + L.c2[1] * 0.35, L.c1[2] * 0.65 + L.c2[2] * 0.35]);
-    s = FX.solid(c, "May");
-    FX.noise(s, L, { "Fractal Type": 1, "Contrast": 230 * L.am, "Brightness": -22, "Complexity": 8, W: 420, H: 210 }, 1);
-    FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
-    FX.blend(s, "SCREEN");
-  } },
-
 { id: 'aurora', n: 'Cực quang', tags: ['amb', 'light'], c: ['#12d18e', '#8a5cff'], D: 8, nat: true,
   d: 'Rèm sáng phương Bắc uốn lượn, mép dưới sắc, tan dần lên trên và đổi màu.',
   ln: 'Rèm uốn theo sóng có số vòng nguyên, sọc sáng đổi bằng Evolution có cycle.',
@@ -136,23 +122,6 @@ float sm=fbm(dsp(q-vec2(0.,t*.16),.3,.12,z)*5.,z);sm=smoothstep(.42,.85,sm)*min(
       FX.add(l, "ADBE Wave Warp", { "Wave Type": 1, "Wave Height": 30 * u, "Wave Width": (520 + 170 * i) * u * L.sc, "Direction": 90, "Wave Speed": (i ? 1 : -1) * L.turn(1) });
     }
     FX.glow(FX.adj(c, "Glow"), 40, 60 * u, 0.5 * L.am);
-  } },
-
-{ id: 'petals', n: 'Cánh hoa rơi', tags: ['amb', 'coin'], c: ['#ff7fab', '#ffe3ee'], D: 6, nat: true, alpha: true,
-  d: 'Cánh hoa anh đào chao nghiêng rơi xuống. Đổi sang vàng cam để ra lá mùa thu.',
-  ln: 'Mỗi cánh rơi một số lượt nguyên trong D giây rồi vào lại từ mép trên.',
-  st: [['Shape Layer ×30', 'Cánh hoa vẽ bằng Path'], ['Position expression', 'Rơi bằng phép chia dư, chao theo sin'], ['Rotation và Scale expression', 'Xoay và lật cánh theo cos']],
-  g: `vec3 c=vec3(0.);A=0.;for(int i=0;i<30;i++){float f=float(i)+1.;float k=1.+floor(h(vec2(f,4.))*1.7),r=(.02+.03*h(vec2(f,5.)))*sc;float u=uS>1.5?fract(turn(1.)*k+h(vec2(f,3.))):h(vec2(f,3.));vec2 o=vec2((h(vec2(f,1.))-.5)*2.+.06*sin(u*12.57+f)-.22*(u-.5),.56-1.12*u);vec2 q=p-o;if(dot(q,q)<.01*sc*sc){float a=f+(uS>2.5?u*6.283*(1.+floor(h(vec2(f,6.))*2.)):0.);q=rot(a)*q/r;if(uS>2.5)q.x/=.35+.65*abs(cos(u*12.57+f*2.));float y=q.y*.5+.5;float w=.95*pow(max(y,0.),.6)*pow(max(1.12-y,0.),.45);float v=smoothstep(.1,-.02,abs(q.x)-w*.72)*step(0.,y)*step(y,1.)*(1.-smoothstep(.12,.06,abs(q.x)-(y-.86)*1.2)*step(.86,y));c=mix(c,mix(c1,c2,clamp(y*.7+h(vec2(f,8.))*.4,0.,1.)),v);A=max(A,v);}}ST(1,c) return c;`,
-  ae: function (c, L) {
-    var k = 1080 * L.u, i, r, U, m, list = [], t, col;
-    for (i = 1; i <= 30; i++) {
-      r = (0.02 + 0.03 * L.rnd(i)) * k * L.sc; U = FX.u(L, 1 + Math.floor(L.rnd(i + 40) * 1.7), L.rnd(i + 80)); t = L.rnd(i + 120); m = 1 + Math.floor(L.rnd(i + 160) * 2);
-      col = [L.c1[0] + (L.c2[0] - L.c1[0]) * t, L.c1[1] + (L.c2[1] - L.c1[1]) * t, L.c1[2] + (L.c2[2] - L.c1[2]) * t];
-      list.push({ path: [[0, r, 0, 0, 0, 0], [-r * 0.62, -r * 0.35, 0, r * 0.6, 0, -r * 0.4], [-r * 0.16, -r, -r * 0.2, 0, 0, 0], [0, -r * 0.78, 0, 0, 0, 0], [r * 0.16, -r, 0, 0, r * 0.2, 0], [r * 0.62, -r * 0.35, 0, -r * 0.4, 0, r * 0.6]], fill: col, op: Math.min(100, 60 + 40 * L.am),
-        pos: FX.x(U + "[" + ((L.rnd(i + 200) - 0.5) * L.w * 1.1) + "+Math.sin(u*12.566+" + i + ")*" + (0.06 * k) + "+(u-0.5)*" + (0.22 * k) + ",(u*1.12-0.56)*" + k + "]"),
-        rot: FX.x(U + "u*360*" + m + "+" + (i * 57)), scale: FX.x(U + "[35+65*Math.abs(Math.cos(u*12.566+" + (i * 2) + ")),100]") });
-    }
-    FX.shape(c, "Canh hoa", list);
   } },
 
 { id: 'stars', n: 'Trời sao lấp lánh', tags: ['amb', 'light'], c: ['#5e7dff', '#ffffff'], D: 6, nat: true,

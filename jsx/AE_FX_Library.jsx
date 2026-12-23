@@ -80,28 +80,6 @@ var FX = (function () {
     var dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value;
     d.applyFill = false; d.applyStroke = true; d.strokeColor = col; d.strokeWidth = w; dp.setValue(d); return l;
   };
-  /* gõ từng ký tự: Source Text cắt theo expression k (số ký tự), chữ neo mép trái. Trả về vị trí x mép trái */
-  F.typing = function (c, l, str, k) {
-    var tp = l.property("ADBE Text Properties"), dp = tp.property("ADBE Text Document"), r = l.sourceRectAtTime(0, false), d = dp.value, x = c.width / 2 - r.width / 2, y = c.height / 2;
-    d.justification = ParagraphJustification.LEFT_JUSTIFY; dp.setValue(d); r = l.sourceRectAtTime(0, false);
-    F.tr(l, { anchor: [r.left, r.top + r.height / 2], pos: [x, y] });
-    F.set(dp, F.x(k + "\"" + str.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\".substr(0,k)"), l.name + " > Source Text");
-    return x;
-  };
-  /* Animator dời từng ký tự [dx,dy], lượng 0..100 theo expression (dùng được textIndex) */
-  F.hop = function (l, off, amount) {
-    if (F.pic) { F.tr(l, { pos: F.x("a=" + amount.replace(/textIndex/g, "1") + "/100; [value[0]+" + off[0] + "*a,value[1]+" + off[1] + "*a]") }); return l; }
-    var a = l.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator"), s;
-    a.property("ADBE Text Animator Properties").addProperty("ADBE Text Position 3D").setValue([off[0], off[1], 0]);
-    s = a.property("ADBE Text Selectors").addProperty("ADBE Text Expressible Selector");
-    F.set(s.property("ADBE Text Expressible Amount"), F.x(amount), l.name + " > Amount"); return l;
-  };
-  /* solid cao dư, che mask nửa trên: mép trên nằm đúng tâm layer, Wave Warp không bị cắt đỉnh sóng */
-  F.slab = function (c, name, col, w, h) {
-    var s = F.solid(c, name, col, w, 2 * h), m = s.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"), g = new Shape();
-    h = Math.round(h); w = Math.round(w);
-    g.vertices = [[-9, h], [w + 9, h], [w + 9, 2 * h + 9], [-9, 2 * h + 9]]; g.closed = true; m.property("ADBE Mask Shape").setValue(g); return s;
-  };
   F.ellMask = function (l, cx, cy, rx, ry, feather, mode) {
     var m = l.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"), s = new Shape(), k = 0.5523;
     s.vertices = [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]];
@@ -278,12 +256,40 @@ var FX = (function () {
     r = sel.sourceRectAtTime(sel.inPoint, false); s = sel.property("ADBE Transform Group").property("ADBE Scale").value;
     o.art = c; o.pw = Math.abs(r.width * s[0] / 100); o.ph = Math.abs(r.height * s[1] / 100);
   };
-  /* đồng xu: S = đường kính, ang = biểu thức góc lật (radian), head = đầu expression */
-  F.coin = function (S, ang, head, C1, C2, i) {
-    var a = head + "a=" + ang + "; ", sx = F.x(a + "[Math.max(9,Math.abs(Math.cos(a))*100),100]"), m = function (c, k) { return [c[0] * k, c[1] * k, c[2] * k]; };
-    return [{ star: [4, S * 0.24], scale: sx, fill: C2 }, { size: [S * 0.8, S * 0.8], scale: sx, fill: m(C1, 0.8), stroke: C1, width: S * 0.03 },
-      { size: [S, S], scale: sx, fill: F.x(a + "k=0.62+0.38*Math.sin(a+" + i + "); [" + [0, 1, 2].join("|").replace(/\d/g, function (n) { return C1[n] + "*(1-k)+" + C2[n] + "*k"; }).replace(/\|/g, ",") + ",1]") },
-      { size: [S, S], scale: sx, pos: F.x(a + "[" + (0.1 * S) + "*Math.sin(a)*(Math.cos(a)<0?1:-1),0]"), fill: m(C1, 0.45) }];
+  /* Chữ khối vàng của logo slot: viền tối, vành vàng vát cạnh, rãnh tối, mặt chữ vát cạnh. Có hình người dùng thì đặt hình.
+     src: expression cho Source Text (số chạy). Trả về {w,h} của nội dung */
+  F.logo = function (c, str, size, L, src) {
+    var m = function (a, k) { return [Math.min(1, a[0] * k), Math.min(1, a[1] * k), Math.min(1, a[2] * k)]; }, r, h, fs, y = c.height / 2,
+      T = function (name, col, w) {
+        var l = F.text(c, str, size, col), dp = l.property("ADBE Text Properties").property("ADBE Text Document"), d = dp.value;
+        l.name = name; fs = d.fontSize; r = l.sourceRectAtTime(0, false);
+        if (w) { d.applyStroke = true; d.strokeColor = col; d.strokeWidth = w * fs; d.strokeOverFill = true; dp.setValue(d); }
+        F.tr(l, { anchor: [r.left + r.width / 2, -0.358 * fs] });
+        if (src) { F.set(dp, F.x(src), name + " > Source Text"); }
+        h = 0.358 * fs; return l;
+      }, l, top, bot, w;
+    if (F.pic) { l = c.layers.add(F.pic); l.name = "Hinh"; return { w: L.pw, h: L.ph }; }
+    T("Vien toi", m(L.c1, 0.16), 0.17); w = r.width + 0.17 * fs;
+    l = T("Vanh vang", L.c1, 0.115); top = [c.width / 2, y - h]; bot = [c.width / 2, y + h];
+    F.ramp(l, top, L.c2, bot, m(L.c1, 0.8)); F.add(l, "ADBE Bevel Alpha", { "Edge Thickness": 0.026 * fs, "Light Angle": -37, "Light Intensity": 0.6 });
+    T("Ranh toi", m(L.c1, 0.22), 0.035);
+    l = T("Mat chu", L.c1, 0); F.ramp(l, top, L.c2, [c.width / 2, y + 0.1 * h], m(L.c1, 0.8)); F.add(l, "ADBE Bevel Alpha", { "Edge Thickness": 0.04 * fs, "Light Angle": -37, "Light Intensity": 0.55 });
+    l = T("Anh hat duoi", L.c1, 0); F.ramp(l, [c.width / 2, y + 0.1 * h], [0, 0, 0], bot, m(L.c2, 0.55)); F.blend(l, "ADD");
+    return { w: w, h: 0.886 * fs };
+  };
+  F.amount = function (s) { return parseInt(s.replace(/[^0-9]/g, "").substr(0, 7), 10) || 1250000; };
+  /* light sweep: vệt trắng sắc cạnh bị kênh đỏ/lục của hình bẻ gãy, cắt gọn trong hình. x: expression ra vị trí ngang (px, 0 = giữa hình) */
+  F.sweep = function (c, a, L, H, x, col) {
+    var y = 0.8 * L.h, d = 0.584 * y, w = 0.125 * H, s = F.shape(c, "Vet sang", [{ path: [[d - w, -y], [d + w, -y], [-d + w, y], [-d - w, y]], fill: col, pos: F.x(x) }]);
+    F.add(s, "ADBE Displacement Map", { "Displacement Map Layer": a.index, "Use For Horizontal Displacement": 1, "Max Horizontal Displacement": 0.27 * H * L.am, "Use For Vertical Displacement": 2, "Max Vertical Displacement": 0.37 * H * L.am });
+    F.matte(s, a, 4); return s;
+  };
+  /* symbol mẫu số i, S = cạnh ô: trả về nhóm cho F.shape */
+  F.sym = function (i, S, L) {
+    var C = [L.c1, L.c2, [0.16, 0.42, 0.9], [0.2, 0.72, 0.3], [0.86, 0.16, 0.2], [0.62, 0.25, 0.85]][i],
+      o = [{ size: [0.64 * S, 0.64 * S] }, { star: [4, 0.36 * S] }, { rect: true, size: [0.53 * S, 0.53 * S], round: 0.03 * S }, { star: [3, 0.4 * S] }, { star: [5, 0.37 * S, 0.23 * S] }, { star: [4, 0.38 * S, 0.15 * S] }][i];
+    o.fill = [C[0] * 0.92, C[1] * 0.92, C[2] * 0.92]; o.stroke = [1, 0.93, 0.72]; o.width = 0.035 * S;
+    return [{ size: [0.28 * S, 0.19 * S], pos: [0, -0.11 * S], fill: [1, 1, 1], op: 32 }, o];
   };
   F.matte = function (l, from, use, inv) {   // use: 4 = alpha, 5 = độ sáng
     return F.add(l, "ADBE Set Matte3", { "Take Matte From Layer": from.index, "Use For Matte": use, "Invert Matte": inv ? 1 : 0 });
@@ -291,7 +297,7 @@ var FX = (function () {
 
   /* ---------- dựng 1 hiệu ứng: src -> (loop) -> (khử đen) ---------- */
   F.build = function (def, o, black) {
-    var L = {}, k, pre = def.pre || 0, echo = o.loop === "echo", X = echo ? o.D : (o.loop === "cross" || o.loop === "saber") ? Math.min(o.D * 0.5, 2) : 0, src, out, a, b, mid;
+    var L = {}, k, pre = def.pre || 0, echo = o.loop === "echo", X = echo ? o.D : ((o.loop === "cross" || o.loop === "saber") ? Math.min(o.D * 0.5, 2) : 0), src, out, a, b, mid;
     for (k in o) { if (o.hasOwnProperty(k)) { L[k] = o[k]; } }
     if (o.loop === "saber") { L.loop = "native"; }   /* Saber: phần quay khép tròn vòng, chỉ phần nhiễu cần hòa hai đầu */
     L.c1 = F.hex(o.c1); L.c2 = F.hex(o.c2);
@@ -361,7 +367,7 @@ var FX = (function () {
       one = target && target.selectedLayers && target.selectedLayers.length === 1 ? target.selectedLayers[0] : null;
       for (i = 0; i < job.items.length; i++) {      /* hình cho từng hiệu ứng: gói sẵn, layer đang chọn, hoặc chọn file */
         it = job.items[i]; q = it.o.src; if (!it.def.txt || it.def.noimg) { continue; }
-        if (one && (q === "layer" || (!multi && it.def.art && !q && it.o.text === "AE FX"))) {
+        if (one && (q === "layer" || (!multi && it.def.art && !q && it.o.text === (it.def.say || "AE FX")))) {
           if (!multi) { sel = one; for (k = 0; k < 2; k++) { c = k ? o : it.o; c.w = target.width; c.h = target.height; } }
           F.grab(one, it.o);
         } else if (q === "layer" || q === "img") {
@@ -410,40 +416,6 @@ var LIB = [
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 55, 60 * u, 0.8);
   }
 } },
-{ tags: ",fire,amb,", D: 6, nat: false, saber: false, c1: "#1b1f27", c2: "#cfd6df", def: {
-  id: "smoke", name: "Kh\u00f3i b\u1ed1c", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, up = FX.x("[" + L.cx + "," + L.cy + "-time*" + (216 * u * L.sp) + "]"), m = FX.comp("Do day khoi", L, L.dur), s, a, d;
-    s = FX.solid(m, "Cum khoi"); FX.noise(s, L, { "Fractal Type": 1, "Contrast": 165, "Brightness": 14, "Complexity": 9, "Sub Influence (%)": 80, "Sub Scaling": 58, W: 170, H: 185, "Offset Turbulence": up }, 1); d = FX.displace(s, L, 40 * L.am, 130, 1); if (d) { FX.set(d.property("Offset (Turbulence)"), up, "Offset"); }
-    a = FX.blend(FX.shape(m, "Cot khoi", [{ path: [[-0.1 * k, 0.56 * k, 0, 0, -0.05 * k, -0.3 * k], [-0.36 * k, -0.44 * k, 0.02 * k, 0.4 * k, 0.1 * k, -0.18 * k], [0.36 * k, -0.44 * k, -0.1 * k, -0.18 * k, -0.02 * k, 0.4 * k], [0.1 * k, 0.56 * k, 0.05 * k, -0.3 * k, 0, 0]], fill: [1, 1, 1] }]), "MULTIPLY");
-    FX.solid(m, "Nen den").moveToEnd();
-    FX.blur(a, 38 * u * L.sc); d = FX.displace(a, L, 65 * L.am, 130, 1, 1); if (d) { FX.set(d.property("Offset (Turbulence)"), up, "Offset"); }
-    /* cột là nét trắng trên nền trong suốt nên phải nhân bằng nền đen riêng */
-    a.blendingMode = BlendingMode.NORMAL; a.moveAfter(s); FX.blend(s, "MULTIPLY");
-    a = FX.adj(m, "Tach cum"); FX.add(a, "ADBE Easy Levels2", { "Input Black": 0.08, "Input White": 0.8 });
-    a = FX.adj(m, "Tan o dinh"); a.adjustmentLayer = false; FX.blend(a, "MULTIPLY"); FX.ramp(a, [L.cx, L.h * 0.75], [1, 1, 1], [L.cx, 0], [0, 0, 0]);
-    d = c.layers.add(m); d.name = "Do day (matte)"; d.enabled = false;
-    s = c.layers.add(m); s.name = "Than khoi"; FX.add(s, "ADBE Tint", { "Map Black To": L.c1, "Map White To": L.c2, "Amount to Tint": FX.pct(100) }); FX.matte(s, d, 5);
-    s = FX.blend(c.layers.add(m), "OVERLAY"); s.name = "Anh sang xien"; FX.blur(s, 7 * u); FX.add(s, "ADBE Emboss", { "Direction": 325, "Relief": 16 * u * L.sc, "Contrast": 135 }); FX.blur(s, 6 * u); FX.matte(s, d, 5); FX.tr(s, { op: 75 });
-  }
-} },
-{ tags: ",amb,fire,", D: 8, nat: false, saber: false, c1: "#3b4a58", c2: "#e4edf2", def: {
-  id: "fog", name: "S\u01b0\u01a1ng m\u00f9", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, i, s, m, k, N = ["Suong xa", "Suong giua", "Suong gan"];
-    for (i = 0; i < 3; i++) {
-      k = 1 / (1 - 0.3 * i); m = FX.comp("Do day " + N[i], L, L.dur);
-      s = FX.solid(m, N[i]);
-      FX.noise(s, L, { "Fractal Type": 1, "Contrast": 170 - 20 * i, "Brightness": 2 + 6 * i, "Complexity": 8, "Sub Influence (%)": 72, "Sub Scaling": 55, "Random Seed": L.seed + 11 * i, W: 400 * k, H: 150 * k, "Offset Turbulence": FX.x("[" + L.cx + "+time*" + ((54 + 65 * i) * k * 0.8 * u * L.sp) + "," + L.cy + "]") }, 1);
-      FX.displace(s, L, 30, 210 * k, 1);
-      if (i) { FX.blur(s, 7 * i * u); }
-      s = FX.blend(FX.solid(m, "Dam o duoi"), "MULTIPLY"); FX.ramp(s, [L.cx, L.h * (0.72 + 0.1 * i)], [1, 1, 1], [L.cx, L.h * (0.12 + 0.17 * i)], [0, 0, 0]); FX.displace(s, L, 60, 260, 1);
-      s = c.layers.add(m); s.name = N[i] + " (matte)"; s.enabled = false;
-      m = c.layers.add(m); m.name = N[i]; FX.add(m, "ADBE Tint", { "Map Black To": L.c1, "Map White To": L.c2, "Amount to Tint": FX.pct(100) }); FX.matte(m, s, 5);
-      FX.tr(m, { op: Math.min(100, (92 - 10 * i) * L.am) });
-    }
-  }
-} },
 { tags: ",fire,amb,", D: 5, nat: false, saber: false, c1: "#ff6a1a", c2: "#ffd98a", def: {
   id: "embers", name: "T\u00e0n l\u1eeda bay", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 4,
   make: function (c, L) {
@@ -453,48 +425,12 @@ var LIB = [
     a = FX.adj(c, "Glow"); FX.glow(a, 20, 22 * u, 1.6);
   }
 } },
-{ tags: ",amb,", D: 3, nat: false, saber: false, c1: "#8fb3d1", c2: "#e6f3ff", def: {
-  id: "rain", name: "M\u01b0a", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var s = FX.solid(c, "Mua");
-    FX.add(s, "CC Rainfall", { "Drops": 2500 * L.am * Math.min(1.5, Math.max(0.4, L.fps / 30)), "Size": 4 * L.sc, "Scene Depth": 5000, "Speed": 4000 * L.sp, "Wind": 500, "Variation % (Wind)": 10, "Opacity": 70, "Influence %": 0, "Transfer Mode": 2, "Random Seed": L.seed });
-    FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
-  }
-} },
 { tags: ",amb,", D: 6, nat: false, saber: false, c1: "#b9d3ea", c2: "#ffffff", def: {
   id: "snow", name: "Tuy\u1ebft r\u01a1i", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
     var s = FX.solid(c, "Tuyet");
     FX.add(s, "CC Snowfall", { "Flakes": 2500 * L.am, "Size": 11 * L.sc, "Variation % (Size)": 80, "Scene Depth": 5000, "Speed": 220 * L.sp, "Wind": 25, "Amount": 40, "Frequency": 1, "Opacity": 90, "Flake Flatness %": 0, "Influence %": 0, "Random Seed": L.seed });
     FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
-  }
-} },
-{ tags: ",amb,light,", D: 6, nat: true, saber: false, c1: "#0a7f9c", c2: "#d8fff6", def: {
-  id: "caustics", name: "V\u00e2n n\u01b0\u1edbc", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var s = FX.solid(c, "Gan sang"), a;
-    FX.noise(s, L, { "Fractal Type": 4, "Invert": 1, "Contrast": 200, "Brightness": -10 + 10 * L.am, "Complexity": 3, W: 230, H: 230 }, 2);
-    FX.displace(s, L, 40, 130, 2);
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 50, 30 * L.u, 0.9);
-  }
-} },
-{ tags: ",energy,", D: 2, nat: true, saber: false, c1: "#4f7dff", c2: "#eef4ff", def: {
-  id: "lightning", name: "Tia s\u00e9t", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, s = FX.solid(c, "Set"), st = L.step(12);
-    FX.add(s, "ADBE Lightning 2", { "Lightning Type": 2, "Origin": [L.cx, -20 * u], "ADBE Lightning 2-0003": FX.x("seedRandom(" + st + "+" + L.seed + ",true); [" + L.cx + "+random(-1,1)*" + (L.w * 0.18) + "," + (L.h * 1.05) + "]"), "Conductivity State": FX.x(st + "*7.3+" + L.seed), "Core Radius": 3.5 * u * L.am, "Core Color": L.c2, "Glow Radius": 30 * u * L.am, "Glow Opacity": 20, "Glow Color": L.c1, "Turbulence": 1.3, "Forking": 0.28, "Decay": 0.35 });
-    FX.tr(s, { op: FX.x("seedRandom(" + st + "+99,true); random(35,100)") });
-    FX.glow(FX.adj(c, "Glow"), 30, 60 * u, 1);
-  }
-} },
-{ tags: ",amb,trans,", D: 5, nat: false, saber: false, c1: "#7f9cff", c2: "#ffffff", def: {
-  id: "starwarp", name: "Bay xuy\u00ean sao", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, s = FX.solid(c, "Sao", [1, 1, 1]), a;
-    FX.add(s, "CC Star Burst", { "Scatter": 300, "Speed": -0.7 * L.sp, "Phase": L.seed * 30, "Grid Spacing": Math.max(2, 10 * u / L.am), "Size": 80 * u * L.sc, "Blend w. Original": 0 });
-    FX.add(s, "CC Radial Fast Blur", { "Center": [L.cx, L.cy], "Amount": 80, "Zoom": 2 });
-    a = FX.adj(c, "Mau + Glow"); FX.add(a, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 }); FX.glow(a, 20, 8 * u, 3);
-    FX.solid(c, "Nen den").moveToEnd();
   }
 } },
 { tags: ",win,energy,", D: 2, nat: true, saber: false, c1: "#3aa0ff", c2: "#eafcff", def: {
@@ -524,17 +460,6 @@ var LIB = [
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 70 * u, 1.2);
   }
 } },
-{ tags: ",energy,magic,", D: 4, nat: true, saber: false, c1: "#8a2bff", c2: "#d9f3ff", def: {
-  id: "orb", name: "C\u1ea7u plasma", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, s, a;
-    FX.solid(c, "Nen den");
-    s = FX.solid(c, "Mat cau");
-    FX.noise(s, L, { "Fractal Type": 5, "Invert": 1, "Contrast": 220, "Brightness": 60 + 30 * L.am, "Complexity": 4, W: 120, H: 120 }, 3);
-    FX.add(s, "CC Sphere", { "Radius": 320 * u * L.sc, "Offset": [L.cx, L.cy], "Light Intensity": 150, "Light Height": 100, "Ambient": 100, "Diffuse": 60, "Specular": 0 });
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 40, 25 * u, 1); FX.glow(a, 30, 140 * u, 0.9);
-  }
-} },
 { tags: ",energy,magic,", D: 3, nat: false, saber: false, c1: "#ffb400", c2: "#fffbd6", def: {
   id: "aura", name: "H\u00e0o quang", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -546,19 +471,6 @@ var LIB = [
     FX.ellMask(s, L.cx, L.h * 0.62, 170 * u * L.sc, 330 * u * L.sc, 220 * u, "SUBTRACT");
     FX.displace(s, L, 70, 80, 3);
     a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 40, 60 * u, 0.4);
-  }
-} },
-{ tags: ",energy,frame,", D: 3, nat: true, saber: false, c1: "#00b7ff", c2: "#f0fdff", def: {
-  id: "ering", name: "V\u00f2ng \u0111i\u1ec7n", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, i, s, a, d = 690 * u * L.sc;
-    FX.solid(c, "Nen den");
-    for (i = 0; i < 3; i++) {
-      s = FX.shape(c, "Soi " + (i + 1), [{ size: [d, d], stroke: L.c2, width: 5 * u }]);
-      FX.blend(s, "ADD");
-      FX.add(s, "ADBE Turbulent Displace", FX.cycle({ "Amount": 85 * L.am, "Size": 55 * u, "Complexity": 4, "Random Seed": L.seed + i * 17 }, L, 3));
-    }
-    a = FX.adj(c, "Glow"); FX.add(a, "ADBE Glo2", { "Glow Radius": 45 * u, "Glow Intensity": 2 * L.am, "Glow Colors": 2, "Color A": L.c2, "Color B": L.c1 });
   }
 } },
 { tags: ",magic,", D: 6, nat: true, saber: false, c1: "#5b2bd9", c2: "#9ff5ff", def: {
@@ -584,19 +496,6 @@ var LIB = [
     m = FX.blend(FX.solid(c, "Yeu dan"), "MULTIPLY"); FX.ramp(m, p, [L.am, L.am, L.am], [L.w * 0.95, L.h * 1.05], [0, 0, 0], true);
   }
 } },
-{ tags: ",light,amb,", D: 6, nat: true, saber: false, c1: "#ff8a5c", c2: "#ffe3b0", def: {
-  id: "bokeh", name: "Bokeh", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var i, s, w = 2 * Math.PI * L.turn(1), hd;
-    FX.solid(c, "Nen den");
-    for (i = 1; i <= 26; i++) {
-      hd = "seedRandom(" + (i + L.seed * 100) + ",true); k=1+Math.floor(random(2)); ph=random(6.283); w=time*" + w + "*k+ph; ";
-      s = FX.shape(c, "Dom " + i, [{ size: FX.x("seedRandom(" + (i + 500 + L.seed * 100) + ",true); d=random(" + (65 * L.u * L.sc) + "," + (250 * L.u * L.sc) + "); [d,d]"), fill: i % 2 ? L.c1 : L.c2 }]);
-      FX.tr(s, { pos: FX.x(hd + "[random(" + L.w + ")+Math.sin(w)*" + (75 * L.u) + ",random(" + L.h + ")+Math.cos(w)*" + (75 * L.u) + "]"), op: FX.x(hd + "clamp((12+20*(1+Math.sin(w+ph*2)))*" + L.am + ",0,100)") });
-      FX.blur(s, 7 * L.u); FX.blend(s, "ADD");
-    }
-  }
-} },
 { tags: ",light,", D: 5, nat: true, saber: false, c1: "#2f7bff", c2: "#ffffff", def: {
   id: "flare", name: "L\u00f3e s\u00e1ng anamorphic", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -612,21 +511,12 @@ var LIB = [
     a = FX.adj(c, "Glow"); FX.add(a, "ADBE Glo2", { "Glow Radius": 120 * u, "Glow Intensity": 1.6 * L.am, "Glow Colors": 2, "Color A": L.c2, "Color B": L.c1 });
   }
 } },
-{ tags: ",light,text,frame,win,", D: 2, nat: true, saber: false, c1: "#d98a1e", c2: "#fff6d2", def: {
-  id: "sweep", name: "Light sweep theo h\u00ecnh", alpha: true, full: false, art: true, txt: true, noimg: false, pre: 0,
+{ tags: ",light,text,frame,win,", D: 1, nat: true, saber: false, c1: "#e0620c", c2: "#ffe27a", def: {
+  id: "sweep", name: "Light sweep theo h\u00ecnh", alpha: true, full: false, art: true, txt: true, noimg: false, say: "FREE SPIN", pre: 0,
   make: function (c, L) {
-    var u = L.u, k = u * L.sc, art = FX.art(L, function (a) {
-      var t = FX.text(a, L.text, 380 * k, L.c1), r = 190 * k;
-      FX.ramp(t, [L.cx, L.cy - r], [L.c1[0] * 0.5 + L.c2[0] * 0.5, L.c1[1] * 0.5 + L.c2[1] * 0.5, L.c1[2] * 0.5 + L.c2[2] * 0.5], [L.cx, L.cy + r], [L.c1[0] * 0.55, L.c1[1] * 0.55, L.c1[2] * 0.55]);
-      FX.add(t, "ADBE Bevel Alpha", { "Edge Thickness": 9 * k, "Light Angle": -45, "Light Intensity": 0.6 });
-    }), a = c.layers.add(art), m = FX.comp("Ban do khoi noi", L, L.dur), s, x = "u=(time*" + L.turn(1) + ")%1; [linear(u,0,1," + (-0.72 * L.w) + "," + (0.72 * L.w) + "),0]", y = 0.62 * L.h, d = y * 0.58, w = 32 * k;
-    a.name = "Hinh goc";
-    s = m.layers.add(art); FX.add(s, "ADBE Tint", { "Amount to Tint": FX.pct(100) }); FX.add(s, "ADBE Easy Levels2", { "Input Black": 0.15, "Input White": 0.8 }); FX.blur(s, 2 * u);
-    s = FX.solid(m, "Nen xam", [0.5, 0.5, 0.5]); s.moveToEnd();
-    m = c.layers.add(m); m.name = "Ban do khoi noi"; m.enabled = false;
-    s = FX.shape(c, "Vet sang", [{ path: [[d - w, -y], [d + w, -y], [-d + w, y], [-d - w, y]], fill: L.c2, pos: FX.x(x) }, { path: [[d - 3 * w, -y], [d - 2.5 * w, -y], [-d - 2.5 * w, y], [-d - 3 * w, y]], fill: L.c2, pos: FX.x(x), op: 50 }]);
-    FX.add(s, "ADBE Displacement Map", { "Displacement Map Layer": m.index, "Use For Horizontal Displacement": 5, "Max Horizontal Displacement": 82 * k * L.am, "Use For Vertical Displacement": 5, "Max Vertical Displacement": 60 * k * L.am });
-    FX.blur(s, 2 * u); FX.glow(s, 40, 40 * u, 0.7 * L.am); FX.matte(s, a, 4); FX.blend(s, "ADD");
+    var B = null, art = FX.art(L, function (a) { B = FX.logo(a, L.text, 394 * L.u * L.sc, L); }), a = c.layers.add(art), H, X;
+    a.name = "Hinh goc"; B = B || { w: L.pw, h: L.ph }; H = Math.min(B.h, 0.32 * L.h * L.sc); X = B.w / 2 + 0.92 * H;
+    FX.sweep(c, a, L, H, "u=(time*" + L.turn(4) + ")%1; [(u*2-1)*" + X + ",0]", [0.85 + 0.15 * L.c2[0], 0.85 + 0.15 * L.c2[1], 0.85 + 0.15 * L.c2[2]]);
   }
 } },
 { tags: ",win,trans,", D: 1, nat: true, saber: false, c1: "#ffffff", c2: "#ffffff", def: {
@@ -650,20 +540,6 @@ var LIB = [
     FX.add(t, "ADBE Glo2", { "Glow Based On": 2, "Glow Radius": 110 * u, "Glow Intensity": 1.4 * L.am, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
     FX.tr(t, { op: FX.x("seedRandom(" + st + "+" + (L.seed * 60) + ",true); random()<0.16?random(25,55):random(94,100)") });
     if (FX.pic) { t.name = "Den"; FX.tr(FX.text(c, "", 0, null, true), { op: FX.x("thisComp.layer(\"Den\").transform.opacity") }); }   /* hình gốc nằm trên quầng, chớp cùng nhịp */
-  }
-} },
-{ tags: ",text,fire,", D: 3, nat: false, saber: false, c1: "#ff4d00", c2: "#fff1b0", def: {
-  id: "firetext", name: "Ch\u1eef b\u1ed1c ch\u00e1y", alpha: false, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, t, a, i, sz = 250 * u * L.sc;
-    FX.solid(c, "Nen den");
-    for (i = 0; i < 2; i++) {
-      t = FX.text(c, L.text, sz, [1, 1, 1]); t.name = "Nguon lua " + (i + 1); FX.tr(t, { pos: [L.cx, L.cy - 50 * u * i] }); FX.blend(t, "SCREEN");
-      FX.add(t, "ADBE Motion Blur", { "Direction": 0, "Blur Length": (45 + 35 * i) * u * L.am });
-      FX.add(t, "ADBE Turbulent Displace", FX.cycle({ "Displacement": 1, "Amount": (70 + 40 * i) * L.am, "Size": (45 + 25 * i) * u, "Complexity": 3, "Offset (Turbulence)": FX.x("[" + L.cx + "," + L.cy + "-time*" + (560 * u * L.sp) + "]") }, L, 3));
-    }
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 45 * u, 1);
-    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2], true); t.name = "Chu doc duoc"; FX.tr(t, { op: FX.pic ? 100 : 80 });
   }
 } },
 { tags: ",light,win,", D: 5, nat: true, saber: false, c1: "#ff9d1c", c2: "#ffe08a", def: {
@@ -764,17 +640,6 @@ var LIB = [
     FX.shape(c, "Vo bong bong", body); FX.shape(c, "Dom sang", hi);
   }
 } },
-{ tags: ",amb,trans,", D: 10, nat: true, saber: false, c1: "#2f74c0", c2: "#ffffff", def: {
-  id: "clouds", name: "M\u00e2y tr\u1eddi", alpha: false, full: true, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var b = FX.solid(c, "Troi"), s;
-    FX.ramp(b, [L.cx, 0], [L.c1[0] * 0.72, L.c1[1] * 0.72, L.c1[2] * 0.72], [L.cx, L.h], [L.c1[0] * 0.65 + L.c2[0] * 0.35, L.c1[1] * 0.65 + L.c2[1] * 0.35, L.c1[2] * 0.65 + L.c2[2] * 0.35]);
-    s = FX.solid(c, "May");
-    FX.noise(s, L, { "Fractal Type": 1, "Contrast": 230 * L.am, "Brightness": -22, "Complexity": 8, W: 420, H: 210 }, 1);
-    FX.add(s, "ADBE Tint", { "Map Black To": [0, 0, 0], "Map White To": L.c2 });
-    FX.blend(s, "SCREEN");
-  }
-} },
 { tags: ",amb,light,", D: 8, nat: true, saber: false, c1: "#12d18e", c2: "#8a5cff", def: {
   id: "aurora", name: "C\u1ef1c quang", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -791,20 +656,6 @@ var LIB = [
       FX.add(l, "ADBE Wave Warp", { "Wave Type": 1, "Wave Height": 30 * u, "Wave Width": (520 + 170 * i) * u * L.sc, "Direction": 90, "Wave Speed": (i ? 1 : -1) * L.turn(1) });
     }
     FX.glow(FX.adj(c, "Glow"), 40, 60 * u, 0.5 * L.am);
-  }
-} },
-{ tags: ",amb,coin,", D: 6, nat: true, saber: false, c1: "#ff7fab", c2: "#ffe3ee", def: {
-  id: "petals", name: "C\u00e1nh hoa r\u01a1i", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var k = 1080 * L.u, i, r, U, m, list = [], t, col;
-    for (i = 1; i <= 30; i++) {
-      r = (0.02 + 0.03 * L.rnd(i)) * k * L.sc; U = FX.u(L, 1 + Math.floor(L.rnd(i + 40) * 1.7), L.rnd(i + 80)); t = L.rnd(i + 120); m = 1 + Math.floor(L.rnd(i + 160) * 2);
-      col = [L.c1[0] + (L.c2[0] - L.c1[0]) * t, L.c1[1] + (L.c2[1] - L.c1[1]) * t, L.c1[2] + (L.c2[2] - L.c1[2]) * t];
-      list.push({ path: [[0, r, 0, 0, 0, 0], [-r * 0.62, -r * 0.35, 0, r * 0.6, 0, -r * 0.4], [-r * 0.16, -r, -r * 0.2, 0, 0, 0], [0, -r * 0.78, 0, 0, 0, 0], [r * 0.16, -r, 0, 0, r * 0.2, 0], [r * 0.62, -r * 0.35, 0, -r * 0.4, 0, r * 0.6]], fill: col, op: Math.min(100, 60 + 40 * L.am),
-        pos: FX.x(U + "[" + ((L.rnd(i + 200) - 0.5) * L.w * 1.1) + "+Math.sin(u*12.566+" + i + ")*" + (0.06 * k) + "+(u-0.5)*" + (0.22 * k) + ",(u*1.12-0.56)*" + k + "]"),
-        rot: FX.x(U + "u*360*" + m + "+" + (i * 57)), scale: FX.x(U + "[35+65*Math.abs(Math.cos(u*12.566+" + (i * 2) + ")),100]") });
-    }
-    FX.shape(c, "Canh hoa", list);
   }
 } },
 { tags: ",amb,light,", D: 6, nat: true, saber: false, c1: "#5e7dff", c2: "#ffffff", def: {
@@ -926,32 +777,6 @@ var LIB = [
     FX.add(l, "CC Light Sweep", { "Center": FX.x("[" + (-0.2 * L.w) + "+((time*" + L.turn(1) + ")%1)*" + (1.4 * L.w) + "," + L.cy + "]"), "Direction": -25, "Width": 90 * u, "Sweep Intensity": 85 * L.am, "Edge Intensity": 60 });
   }
 } },
-{ tags: ",text,win,", D: 2, nat: true, saber: false, c1: "#ffcf33", c2: "#ff6a3d", def: {
-  id: "hop", name: "Ch\u1eef nh\u1ea3y t\u1eebng k\u00fd t\u1ef1", alpha: true, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, i, t, e = "100*Math.pow(Math.max(0,Math.sin(time*" + (2 * Math.PI * L.turn(2)) + "-(textIndex-1)*0.7)),1.5)";
-    for (i = 4; i >= 0; i--) {
-      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1, !i);
-      t.name = i ? "Khoi " + i : "Chu chinh"; FX.hop(t, [0, -140 * u * L.am * L.sc], e);
-      FX.tr(t, { pos: [L.cx + 3.8 * u * i * L.sc, L.cy + 4.9 * u * i * L.sc] });
-    }
-  }
-} },
-{ tags: ",text,trans,", D: 5, nat: true, saber: false, c1: "#ffd9a0", c2: "#ff8a3c", def: {
-  id: "dust", name: "Ch\u1eef tan th\u00e0nh b\u1ee5i", alpha: true, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1, true), r = FX.box(t, L), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
-    t.name = "Chu nguyen"; FX.add(t, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p,0,100)"), "Wipe Angle": 90, "Feather": 90 * u });
-    for (i = 0; i < 3; i++) {
-      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)], true); b.name = "Bui " + (i + 1);
-      FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p-" + (9 * (i + 1)) + ",0,100)"), "Wipe Angle": 90, "Feather": 160 * u });
-      FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(100-p+" + (9 * i) + ",0,100)"), "Wipe Angle": 270, "Feather": 160 * u });
-      FX.add(b, "ADBE Turbulent Displace", { "Displacement": 1, "Amount": (35 + 45 * i) * L.am, "Size": 90 * u, "Complexity": 3, "Random Seed": L.seed + i });
-      FX.add(b, "ADBE Scatter", { "Scatter Amount": (30 + 75 * i) * u * L.am, "Grain": 1 });
-      FX.tr(b, { pos: [L.cx + (25 + 75 * i) * u * L.am, L.cy - (8 + 36 * i) * u * L.am], op: 95 - 20 * i });
-    }
-  }
-} },
 { tags: ",frame,light,", D: 3, nat: true, saber: false, c1: "#7a3cff", c2: "#e9dcff", def: {
   id: "runline", name: "Ch\u1eef vi\u1ec1n ch\u1ea1y s\u00e1ng", alpha: false, full: false, art: false, txt: true, noimg: false, pre: 0,
   make: function (c, L) {
@@ -1046,18 +871,6 @@ var LIB = [
     FX.tr(s, { op: FX.x("u=(time%" + L.D + ")/" + L.D + "; seedRandom(" + st + "+" + L.seed + ",true); u<0.3?(random()>0.45?100:12):92+8*Math.sin(time*" + (2 * Math.PI * L.turn(4)) + ")") });
   }
 } },
-{ tags: ",plug,energy,", D: 3, nat: false, saber: true, c1: "#3a6bff", c2: "#b44dff", def: {
-  id: "saberbolt", name: "D\u00f2ng \u0111i\u1ec7n Saber", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, i, s;
-    for (i = 0; i < 2; i++) {
-      s = FX.solid(c, "Saber dien " + (i + 1));
-      FX.plug(s, "VIDEOCOPILOT LightSaber", { "0006": [L.cx - 756 * u, L.cy], "0007": [L.cx + 756 * u, L.cy], "0003": i ? L.c2 : L.c1, "0004": 40 * L.am, "0005": 3 * u, "0120": L.seed + 9 * i, "0018": 30, "0094": 60 * L.sc, "1094": (70 + 50 * i) * L.sc * u, "1085": Math.min(5, 1.6 * L.sp), "0085": Math.min(5, 1.2 * L.sp) });
-      FX.displace(s, L, 60 + 45 * i, 95 - 30 * i, 3);
-      FX.blend(s, "ADD");
-    }
-  }
-} },
 { tags: ",plug,magic,", D: 5, nat: false, saber: false, c1: "#2a8cff", c2: "#ffd27a", def: {
   id: "porbit", name: "V\u1ec7t h\u1ea1t l\u01b0\u1ee3n Particular", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 3,
   make: function (c, L) {
@@ -1108,15 +921,6 @@ var LIB = [
     FX.tritone(s, L);
   }
 } },
-{ tags: ",plug,text,light,", D: 5, nat: true, saber: false, c1: "#ff9a2e", c2: "#fff4dc", def: {
-  id: "shinetext", name: "Ch\u1eef t\u1ecfa tia Shine", alpha: false, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, w = 2 * Math.PI * L.turn(1), t, a;
-    a = FX.pic ? 0.35 : 1; FX.text(c, L.text, 330 * u * L.sc, [a, a, a]); t = FX.adj(c, "Shine");
-    FX.plug(t, "tc Shine", { "0001": FX.x("[" + L.cx + "+Math.sin(time*" + w + ")*" + (670 * u) + "," + L.cy + "-Math.cos(time*" + w + ")*" + (108 * u) + "]"), "0002": 6, "0003": 2.2 * L.am, "0005": 1, "0015": 0 });
-    FX.tritone(t, L); a = FX.text(c, L.text, 330 * u * L.sc, L.c2, true); a.name = "Chu goc";
-  }
-} },
 { tags: ",plug,light,coin,", D: 4, nat: true, saber: false, c1: "#4d8dff", c2: "#ffc46b", def: {
   id: "starglow", name: "Sao l\u1ea5p l\u00e1nh Starglow", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -1147,68 +951,6 @@ var LIB = [
       FX.blend(s, "ADD");
     }
     FX.add(FX.adj(c, "Glow mau"), "ADBE Glo2", { "Glow Based On": 2, "Glow Threshold": 20, "Glow Radius": 60 * u, "Glow Intensity": 1.3 * L.am, "Glow Colors": 2, "Color A": L.c1, "Color B": L.c1 });
-  }
-} },
-{ tags: ",energy,magic,", D: 4, nat: true, saber: false, c1: "#1e6bff", c2: "#eaf6ff", def: {
-  id: "energy", name: "N\u0103ng l\u01b0\u1ee3ng \u0111i\u1ec7n", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, i, s;
-    for (i = 0; i < 3; i++) {
-      s = FX.solid(c, "Soi dien " + (i + 1)); FX.ellMask(s, L.cx, L.cy, 900 * u, (150 + 50 * i) * u * L.sc, 150 * u);
-      FX.noise(s, L, { "Fractal Type": 1, "Noise Type": 3, "Contrast": 1500, "Brightness": 0, "Complexity": 2, W: 560, H: 130, "Random Seed": L.seed + 31 * i }, 1); FX.add(s, "ADBE Find Edges", { "Invert": 1 });
-      FX.displace(s, L, 65, 170, 1); if (i) { FX.tr(s, { scale: i === 1 ? [100, -100] : [-100, 100], op: 100 - 20 * i }); } FX.blend(s, "ADD");
-    }
-    s = FX.adj(c, "Mau"); FX.add(s, "ADBE Tritone", { "Highlights": L.c2, "Midtones": L.c1, "Shadows": [0, 0, 0] }); FX.glow(s, 25, 60 * u, 1.3 * L.am);
-  }
-} },
-{ tags: ",text,trans,", D: 3, nat: true, saber: false, c1: "#9fd4ff", c2: "#ffffff", def: {
-  id: "shatter", name: "Ch\u1eef v\u1ee1 nh\u01b0 k\u00ednh", alpha: true, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, t = FX.text(c, L.text, 330 * u * L.sc, L.c2, true), a = FX.adj(c, "Shatter"), T0 = L.D * 0.3;
-    if (!FX.pic) { FX.ramp(t, [L.cx, L.cy - 130 * u * L.sc], L.c2, [L.cx, L.cy + 130 * u * L.sc], L.c1); }
-    a = FX.add(a, "APC Shatter", { "View": 1, "Pattern": 5, "Repetitions": 16 / L.sc, "Origin": [L.cx, L.cy], "Extrusion Depth": 0.08, "Gravity": 2.4, "Rotation Speed": 0.5, "Randomness": 0.4, "Viscosity": 0.02 });
-    if (a) {                                /* Force 1 và Force 2 trùng tên tham số nên gọi theo số thứ tự */
-      FX.set(a.property(13), [L.cx, L.cy], "Force 1 > Position"); FX.set(a.property(15), FX.x("time<" + T0 + "?0:1"), "Force 1 > Radius"); FX.set(a.property(16), 2.4 * L.am, "Force 1 > Strength");
-    }
-    FX.tr(t, { op: FX.x("ease(time,0," + (L.D * 0.08) + ",0,100)") });
-  }
-} },
-{ tags: ",text,", D: 4, nat: true, saber: false, c1: "#00e0ff", c2: "#ff3df0", def: {
-  id: "vegas", name: "Vi\u1ec1n ch\u1eef ch\u1ea1y \u0111\u00e8n", alpha: false, full: false, art: false, txt: true, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, sz = 330 * u * L.sc, t = FX.text(c, L.text, sz, [(L.c1[0] + L.c2[0]) * 0.05, (L.c1[1] + L.c2[1]) * 0.05, (L.c1[2] + L.c2[2]) * 0.05], true), i, s, v;
-    t.name = "Chu mo"; s = FX.pic ? FX.comp("Bong hinh", L, c.duration) : c; t = FX.text(s, L.text, sz, [1, 1, 1]); if (FX.pic) { t = c.layers.add(s); }
-    t.name = "Chu nguon";   /* Vegas đọc layer trước khi có effect nên hình phải tô trắng trong comp riêng */
-    for (i = 0; i < 2; i++) {
-      s = FX.solid(c, "Vegas " + (i + 1));
-      v = FX.add(s, "APC Vegas", { "Stroke": 1, "Input Layer": t.index, "Length": 0.7, "Rotation": FX.x("-time*" + (360 * L.turn(1)) + "+" + (90 * i)), "Blend Mode": 1, "Color": i ? L.c2 : L.c1, "Width": 6 * u, "Hardness": 0.5, "Start Opacity": 0, "Mid-point Opacity": 0.5, "End Opacity": 1 });
-      if (v) { FX.set(v.property(18), 2, "Vegas > Segments"); }   /* tên "Segments" trùng với nhóm chứa nó */
-      if (FX.pic) { FX.glow(s, 20, 36 * u, 1.4 * L.am); }   /* có hình thì chỉ viền phát sáng, không làm cháy màu hình */
-      FX.blend(s, "ADD");
-    }
-    t.enabled = false; if (!FX.pic) { FX.glow(FX.adj(c, "Glow"), 20, 36 * u, 1.4 * L.am); }
-  }
-} },
-{ tags: ",coin,win,", D: 4, nat: true, saber: false, c1: "#d98a14", c2: "#fff0a6", def: {
-  id: "coinrain", name: "M\u01b0a xu v\u00e0ng", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var k = 1080 * L.u, i, z, S, H, s;
-    for (i = 1; i <= 34; i++) {
-      z = i / 34; S = 2 * (0.028 + 0.047 * z * z) * k * L.sc; H = FX.u(L, 1 + Math.floor(z * 2.99), L.rnd(i));
-      s = FX.shape(c, "Xu " + i, FX.coin(S, "(" + i + "+u*6.28319*" + (1 + Math.floor(L.rnd(i + 90) * 3)) + ")", H, L.c1, L.c2, i));
-      FX.tr(s, { pos: FX.x(H + "[" + (L.cx + (L.rnd(i + 40) - 0.5) * 1.05 * L.w) + "," + L.cy + "+(u*1.2-0.6)*" + k + "]"), rot: (L.rnd(i + 140) - 0.5) * 80 });
-    }
-  }
-} },
-{ tags: ",coin,win,", D: 2.5, nat: true, saber: false, c1: "#d98a14", c2: "#fff0a6", def: {
-  id: "coinburst", name: "Xu phun tr\u00e0o", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var k = 1080 * L.u, i, S, H, s;
-    for (i = 1; i <= 36; i++) {
-      S = 2 * (0.026 + 0.034 * L.rnd(i)) * k * L.sc; H = "u=Math.max(0,(time*" + (2.5 / L.D) + "-" + (L.rnd(i + 30) * 0.35) + ")*" + (0.8 + 0.2 * L.sp) + "); ";
-      s = FX.shape(c, "Xu " + i, FX.coin(S, "(" + i + "+u*" + (5 + 7 * L.rnd(i + 60)) + ")", H, L.c1, L.c2, i));
-      FX.tr(s, { pos: FX.x(H + "[" + L.cx + "+" + ((L.rnd(i + 90) - 0.5) * 1.5 * L.am * k) + "*u," + L.cy + "+(0.58-" + (1.35 + 0.75 * L.rnd(i + 120)) + "*u+1.15*u*u)*" + k + "]"), rot: i * 57 });
-    }
   }
 } },
 { tags: ",win,light,frame,", D: 1.6, nat: true, saber: false, c1: "#ff9a1f", c2: "#fff3c4", def: {
@@ -1254,20 +996,6 @@ var LIB = [
     s = FX.adj(c, "Glow"); FX.glow(s, 35, 26 * L.u, 1 * L.am); FX.glow(s, 45, 90 * L.u, 0.7 * L.am);
   }
 } },
-{ tags: ",frame,fire,win,", D: 3, nat: false, saber: false, c1: "#ff4d0a", c2: "#ffe79a", def: {
-  id: "firebox", name: "Khung l\u1eeda", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, up = function (v) { return FX.x("[" + L.cx + "," + L.cy + "-time*" + (v * u * L.sp) + "]"); }, i, s, e, a, box = function (n, w) { return FX.shape(c, n, [{ rect: true, size: [0.6 * k, 0.6 * k], round: 0.05 * k, pos: [0, 0.045 * k], stroke: [1, 1, 1], width: w * k }]); };
-    for (i = 0; i < 4; i++) {
-      s = box("Luoi lua " + (i + 1), 0.05 - 0.009 * i); FX.blur(s, 9 * u); FX.tr(s, { pos: [L.cx, L.cy - 0.034 * k * i * L.am], op: 100 - 20 * i });
-      e = FX.displace(s, L, (30 + 22 * i) * L.am, 42 + 14 * i, 3); if (e) { FX.set(e.property("Offset (Turbulence)"), up(594), "Offset"); } FX.blend(s, "LIGHTEN");
-    }
-    s = FX.blend(FX.solid(c, "Noise khoet lua"), "MULTIPLY"); FX.noise(s, L, { "Fractal Type": 1, "Contrast": 210, "Brightness": 32, W: 55, H: 110, "Offset Turbulence": up(594) }, 3);
-    s = box("Vien nong", 0.008); FX.tr(s, { op: 70 }); FX.blend(s, "ADD");
-    FX.solid(c, "Nen den").moveToEnd();
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 50 * u, 0.9 * L.am);
-  }
-} },
 { tags: ",frame,light,win,", D: 2, nat: true, saber: false, c1: "#ff8a00", c2: "#fff2b8", def: {
   id: "bulbs", name: "B\u00f3ng \u0111\u00e8n ch\u1ea1y vi\u1ec1n", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -1281,26 +1009,6 @@ var LIB = [
     s = FX.adj(c, "Glow"); FX.glow(s, 40, 22 * L.u, 1 * L.am); FX.glow(s, 45, 75 * L.u, 0.6 * L.am);
   }
 } },
-{ tags: ",frame,win,", D: 1, nat: true, saber: false, c1: "#e8a21c", c2: "#c8262e", def: {
-  id: "reelspin", name: "Reel quay m\u1edd t\u1ed1c \u0111\u1ed9", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
-  make: function (c, L) {
-    var u = L.u, k = 1080 * u * L.sc, w = Math.round(0.384 * k), h = Math.round(0.31 * k), S = FX.comp("Dai symbol (thay hinh o day)", { w: w, h: h * 6, fps: L.fps }, L.dur), i, s, y, l = [], W = [1, 0.95, 0.8], r = h, a, m,
-      C = [L.c1, L.c2, [L.c1[0] * 0.45 + 0.05, L.c1[1] * 0.45 + 0.2, Math.min(1, L.c1[2] * 0.45 + 0.5)], [(L.c1[0] + 1) / 2, (L.c1[1] + 1) / 2, (L.c1[2] + 1) / 2], [0.25, 0.55, 0.2], [(L.c1[0] + L.c2[0]) / 2, (L.c1[1] + L.c2[1]) / 2, (L.c1[2] + L.c2[2]) / 2]];
-    for (i = 0; i < 6; i++) {
-      y = (i - 2.5) * h; s = i === 0 ? { size: [0.62 * r, 0.62 * r] } : i === 1 ? { star: [4, 0.35 * r] } : i === 2 ? { rect: true, size: [0.52 * r, 0.52 * r], round: 0.05 * r } : i === 3 ? { star: [3, 0.38 * r] } : i === 4 ? { star: [5, 0.38 * r, 0.24 * r] } : { star: [4, 0.4 * r, 0.14 * r] };
-      s.pos = [0, y]; s.fill = C[i]; s.stroke = W; s.width = 0.04 * r; l.push(s);
-    }
-    FX.solid(S, "Nen reel", [0.135, 0.095, 0.21]); FX.shape(S, "Symbol", l);
-    for (i = 0; i < 3; i++) {
-      m = FX.comp("Cot " + (i + 1), { w: w, h: h * 6, fps: L.fps }, L.dur); s = m.layers.add(S);
-      FX.add(s, "ADBE Offset", { "Shift Center To": FX.x("[" + (w / 2) + "," + (3 * h) + "+((time*" + (L.turn(1) * (i + 1)) + "+" + (i / 3) + ")%1)*" + (6 * h) + "]") });
-      FX.add(s, "ADBE Motion Blur", { "Direction": 0, "Blur Length": 56 * u * L.am * L.sc });
-      s = c.layers.add(m); s.name = "Cot " + (i + 1); FX.tr(s, { pos: [L.cx + (i - 1) * 0.4 * k, L.cy] });
-      a = s.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"); y = 0.46 * k; a.property("ADBE Mask Shape").setValue(FX.path([[-1, 3 * h - y], [w + 1, 3 * h - y], [w + 1, 3 * h + y], [-1, 3 * h + y]]));
-      l = FX.solid(c, "Bong tren duoi", [1, 1, 1], w, Math.round(0.92 * k)); FX.tr(l, { pos: [L.cx + (i - 1) * 0.4 * k, L.cy] }); FX.ramp(l, [w / 2, 0.46 * k], [1, 1, 1], [w / 2, 0], [0.12, 0.12, 0.12]); FX.add(l, "ADBE Mirror", { "Reflection Center": [w / 2, 0.46 * k], "Reflection Angle": -90 }); FX.blend(l, "MULTIPLY");
-    }
-  }
-} },
 { tags: ",plug,frame,energy,", D: 3, nat: false, saber: true, c1: "#ff6a14", c2: "#ffd36b", def: {
   id: "saberframe", name: "Khung Saber ch\u1ea1y vi\u1ec1n", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
   make: function (c, L) {
@@ -1310,6 +1018,184 @@ var LIB = [
       m.property("ADBE Mask Shape").setValue(FX.path([[x - h + r, y - h, -b, 0, 0, 0], [x + h - r, y - h, 0, 0, b, 0], [x + h, y - h + r, 0, -b, 0, 0], [x + h, y + h - r, 0, 0, 0, b], [x + h - r, y + h, b, 0, 0, 0], [x - h + r, y + h, 0, 0, -b, 0], [x - h, y + h - r, 0, b, 0, 0], [x - h, y - h + r, 0, 0, 0, -b]]));
       FX.plug(s, "VIDEOCOPILOT LightSaber", { "0109": 2, "0003": i ? L.c2 : L.c1, "0004": 45 * L.am, "0005": 3.4 * u, "0111": 0, "0008": 100, "0010": 0, "0011": 54, "0119": FX.x("time*" + (360 * L.turn(1)) + "+" + (180 * i)), "0018": 22 * L.am, "0094": 45 * L.sc, "1094": 22 * L.sc * u, "1085": Math.min(5, 1.1 * L.sp), "0085": Math.min(5, 1.1 * L.sp), "0120": L.seed + 9 * i }); FX.blend(s, "ADD");
     }
+  }
+} },
+{ tags: ",win,text,light,", D: 3, nat: true, saber: false, c1: "#e0620c", c2: "#ffe27a", def: {
+  id: "wintext", name: "Ch\u1eef th\u1eafng \u0111\u1eadp xu\u1ed1ng", alpha: true, full: false, art: false, txt: true, noimg: false, say: "BIG WIN", pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, G = FX.comp("Logo", L, L.dur), B = FX.logo(G, L.text, 394 * L.u * L.sc, L), W = FX.comp("Logo + vet sang", L, L.dur), a = W.layers.add(G), H = Math.min(B.h, 0.32 * k), X = B.w / 2 + 0.92 * H, s, m, i, b, g, l = [],
+      U = "a=time*" + (0.6 + 0.4 * L.sp) + "; k=a-0.2; z=" + L.D + "-time; ", S = U + "s=k<0?3.2-2.2*Math.pow(a/0.2,2):1+" + (0.13 * L.am) + "*Math.exp(-k*7)*Math.sin(k*30+1.6)+0.012*Math.sin(k*5); if(z<0.25){s*=Math.max(0.001,z/0.25*(1+1.6*(1-z/0.25)))}; ",
+      P = FX.x(U + "d=k<0?0:Math.exp(-k*9)*" + (0.016 * L.am * k) + "; [" + L.cx + "+Math.sin(k*71)*d," + L.cy + "-Math.cos(k*57)*d]"), Z = FX.x(S + "[s*100,s*100]"), C = [(3 * L.c1[0] + 7 * L.c2[0]) / 10, (3 * L.c1[1] + 7 * L.c2[1]) / 10, (3 * L.c1[2] + 7 * L.c2[2]) / 10];
+    FX.sweep(W, a, L, H, "u=clamp((time/" + L.D + "-0.36)/0.3,0,1); [(u*2-1)*" + X + ",0]", [0.85 + 0.15 * L.c2[0], 0.85 + 0.15 * L.c2[1], 0.85 + 0.15 * L.c2[2]]);
+    for (i = 0; i < 2; i++) {
+      s = FX.shape(c, i ? "Vong xung" : "Quang vong xung", [{ size: FX.x(U + "r=k<0?0:(0.25+0.95*(1-Math.exp(-k*5)))*" + (2 * k) + "; [r,r/1.55]"), stroke: i ? C : L.c1, width: FX.x(U + "k<0?0:" + ((i ? 0.022 : 0.09) * k) + "*Math.exp(-k*5.5)+" + ((i ? 3 : 10) * L.u)) }]);
+      FX.blur(s, (i ? 3 : 34) * L.u); FX.tr(s, { op: FX.x(U + "k<0?0:" + Math.min(100, i ? 100 : 100 * L.am) + "*Math.exp(-k*" + (i ? 5.5 : 4) + ")") }); FX.blend(s, "ADD");
+    }
+    for (i = 1; i <= 30; i++) {
+      b = 2 * Math.PI * (i + L.rnd(i) * 0.8) / 30; g = (0.45 + 0.5 * L.rnd(i + 40)) * (0.6 + 0.4 * L.am) * k;
+      l.push({ rect: true, size: [0.055 * k, 0.009 * k], round: 9, fill: C, pos: FX.x(U + "k=Math.max(0,k); e=1-Math.exp(-k*5); [" + (Math.cos(b) * B.w * 0.42) + "+e*" + (g * Math.cos(b)) + "," + (-Math.sin(b) * 0.62 * B.h * 0.5) + "-e*" + (g * Math.sin(b) * 0.62) + "+" + (0.35 * k) + "*k*k]"),
+        rot: FX.x(U + "k=Math.max(0,k); f=Math.exp(-k*5)*3; radiansToDegrees(Math.atan2(" + (-Math.sin(b) * 0.62) + "*f+0.7*k," + Math.cos(b) + "*f))") });
+    }
+    s = FX.shape(c, "Tia lua", l); FX.tr(s, { op: FX.x(U + "k<0?0:100*clamp(1.4-k*1.7,0,1)") }); FX.glow(s, 40, 30 * L.u, 0.8 * L.am);
+    s = c.layers.add(G); s.name = "Quang sau chu"; FX.add(s, "ADBE Fill", { "Color": L.c1 }); FX.blur(s, 34 * L.u); FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "k<0?0:Math.min(100," + (100 * L.am) + "*(Math.exp(-k*3)+0.18))") });
+    s = c.layers.add(W); s.name = "Chu"; FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "100*clamp(a/0.12,0,1)") });
+    s = c.layers.add(G); s.name = "Loe trang"; FX.add(s, "ADBE Fill", { "Color": [1, 1, 1] }); FX.tr(s, { pos: P, scale: Z, op: FX.x(U + "k<0?0:100*Math.exp(-k*11)") });
+  }
+} },
+{ tags: ",win,text,coin,", D: 3, nat: true, saber: false, c1: "#e0620c", c2: "#ffe27a", def: {
+  id: "count", name: "S\u1ed1 ti\u1ec1n th\u1eafng ch\u1ea1y", alpha: true, full: false, art: false, txt: true, noimg: true, say: "1,250,000", pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, N = FX.amount(L.text), F = String(N).replace(/\B(?=(\d{3})+$)/g, ","), v = 0.7 + 0.3 * L.sp, U = "u=clamp(time/" + (L.D * 0.72) + "*" + v + ",0,1); k=time-" + (L.D * 0.72 / v) + "; ", G = FX.comp("So tien", L, L.dur), B, s, i, l = [], S, P = Math.max(0.5, L.sp) * 1.3;
+    B = FX.logo(G, F, 394 * L.u * L.sc, L, U + "n=String(Math.floor(" + N + "*(1-Math.pow(1-u,3))+0.001)); r=''; for(i=0;i<n.length;i++){if(i>0&&(n.length-i)%3==0){r+=','}; r+=n.charAt(i)}; r");
+    S = FX.x(U + "s=u<1?1+0.012*Math.sin(time*40):1+" + (0.16 * L.am) + "*Math.exp(-k*6)*Math.cos(k*17); [s*100,s*100]");
+    s = c.layers.add(G); s.name = "Quang sau so"; FX.add(s, "ADBE Fill", { "Color": L.c1 }); FX.blur(s, 40 * L.u); FX.tr(s, { scale: S, op: FX.x(U + "Math.min(100," + (100 * L.am) + "*(0.35*u+(u<1?0:Math.exp(-k*4))))") });
+    s = c.layers.add(G); s.name = "So tien"; FX.tr(s, { scale: S });
+    s = c.layers.add(G); s.name = "Loe trang"; FX.add(s, "ADBE Fill", { "Color": [1, 1, 1] }); FX.tr(s, { scale: S, op: FX.x(U + "u<1?0:90*Math.exp(-k*7)") });
+    for (i = 1; i <= 9; i++) {
+      U = "p=time*" + P + "+" + L.rnd(i) + "; n=Math.floor(p); z=p-n; ";
+      l.push({ star: [4, 0.075 * k, 0.005 * k], fill: [0.4 * L.c2[0] + 0.6, 0.4 * L.c2[1] + 0.6, 0.4 * L.c2[2] + 0.6], pos: FX.x(U + "seedRandom(n*31+" + (i * 7 + L.seed) + ",true); [(random()-0.5)*" + (B.w * 1.02) + ",(random()-0.5)*" + (B.h * 0.9) + "]"), scale: FX.x(U + "k=Math.pow(Math.sin(z*Math.PI),2)*" + (100 * L.am) + "; [k,k]") });
+    }
+    s = FX.shape(c, "Lap lanh", l); FX.glow(s, 40, 20 * L.u, 0.8 * L.am);
+  }
+} },
+{ tags: ",win,frame,light,", D: 2.4, nat: true, saber: false, c1: "#ff8a1c", c2: "#fff2b0", def: {
+  id: "payline", name: "\u0110\u01b0\u1eddng th\u1eafng", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, G = 0.27 * k, v = 2.4 * (0.7 + 0.3 * L.sp), Y = [0, -1, 0, 1, 0], P = [], i, s, l = [], g = [], h = [], q, W = FX.comp("Duong thang (sua path o day)", L, L.dur),
+      U = "T=time/" + L.D + "; u=clamp(T*" + v + ",0,1); k=Math.max(0,T-" + (1 / v) + ")*" + L.D + "; b=u<1?1:0.62+0.38*Math.cos(k*11); f=linear(T,0.88,1,1,0); ";
+    for (i = 0; i < 5; i++) { P.push([(i - 2) * G, Y[i] * G]); }
+    FX.shape(W, "Duong thang", [{ path: P, open: true, stroke: L.c2, width: 0.012 * k, cap: 2, trim: [0, FX.x(U + "u*100")] }, { path: P, open: true, stroke: L.c1, width: 0.024 * k, cap: 2, trim: [0, FX.x(U + "u*100")], op: 45 }]);
+    q = FX.shape(W, "Quang duong", [{ path: P, open: true, stroke: L.c1, width: 0.06 * k, cap: 2, trim: [0, FX.x(U + "u*100")] }]); FX.blur(q, 34 * L.u); FX.tr(q, { op: Math.min(100, 90 * L.am) }); FX.blend(q, "ADD");
+    for (i = 0; i < 5; i++) {
+      s = U + "e=Math.max(0,(u-" + (i / 4) + ")*" + (L.D / v) + ")+k; ";
+      l.push({ rect: true, size: [0.23 * k, 0.23 * k], round: 0.02 * k, stroke: L.c2, width: 0.009 * k, pos: P[i], scale: FX.x(s + "z=100+16*Math.exp(-e*9)*Math.cos(e*20); [z,z]"), op: FX.x(s + "u<" + (i / 4) + "?0:100") });
+      g.push({ rect: true, size: [0.23 * k, 0.23 * k], round: 0.02 * k, fill: [L.c1[0] * 0.4 + L.c2[0] * 0.6, L.c1[1] * 0.4 + L.c2[1] * 0.6, L.c1[2] * 0.4 + L.c2[2] * 0.6], pos: P[i], op: FX.x(s + "u<" + (i / 4) + "?0:7+60*Math.exp(-e*7)") });
+      h.push({ rect: true, size: [0.23 * k, 0.23 * k], round: 0.02 * k, stroke: L.c1, width: 0.03 * k, pos: P[i], op: FX.x(s + "u<" + (i / 4) + "?0:100") });
+    }
+    FX.blend(FX.shape(W, "Loe trong o", g), "ADD"); q = FX.shape(W, "Quang o", h); FX.blur(q, 20 * L.u); FX.tr(q, { op: Math.min(100, 80 * L.am) }); FX.blend(q, "ADD"); FX.shape(W, "Khung o", l);
+    s = U + "x=(u*4-2)*" + G + "; n=Math.min(3,Math.floor(u*4)); w=u*4-n; y=[0,-1,0,1,0]; [x,(y[n]+(y[n+1]-y[n])*w)*" + G + "]";
+    s = FX.shape(W, "Dau tia", [{ size: [0.045 * k, 0.045 * k], fill: L.c2, pos: FX.x(s) }]); FX.tr(s, { op: FX.x(U + "u<1?100:0") }); FX.blend(s, "ADD");
+    FX.glow(s, 35, 40 * L.u, 1.1 * L.am);
+    s = c.layers.add(W); s.name = "Nhay va tat"; FX.tr(s, { op: FX.x(U + "100*b*f") });
+  }
+} },
+{ tags: ",win,frame,light,", D: 4, nat: true, saber: false, c1: "#b3121f", c2: "#ffd257", def: {
+  id: "wheel", name: "V\u00f2ng quay may m\u1eafn", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, R = 0.4 * k, W = FX.comp("Mat vong quay (thay hinh o day)", L, L.dur), i, a, l = [], m = [], b = [], N = L.revs(4) + 2, t = Math.PI / 12, C, s, M = function (x, y, q) { return [x[0] + (y[0] - x[0]) * q, x[1] + (y[1] - x[1]) * q, x[2] + (y[2] - x[2]) * q]; }, w = [1, 1, 1],
+      dark = M([L.c1[0] * 0.28, L.c1[1] * 0.28, L.c1[2] * 0.28], [0.1, 0.04, 0.16], 0.5), D2 = [L.c2[0] * 0.35, L.c2[1] * 0.35, L.c2[2] * 0.35], O = R * 1.045;
+    for (i = 0; i < 12; i++) {
+      C = [L.c1, dark, M(L.c2, [1, 0.96, 0.85], 0.35)][i % 3]; a = -30 * i;
+      m.push({ star: [5, 0.041 * k, 0.023 * k], fill: i % 3 < 2 ? L.c2 : L.c1, pos: [0.29 * k * Math.sin(a * Math.PI / 180), -0.29 * k * Math.cos(a * Math.PI / 180)], rot: a });
+      l.push({ path: [[0, 0], [-O * Math.sin(t), -O * Math.cos(t)], [0, -O * 1.03], [O * Math.sin(t), -O * Math.cos(t)]], fill: C, stroke: [L.c2[0] * 0.8, L.c2[1] * 0.8, L.c2[2] * 0.8], width: 0.007 * k, rot: a });
+    }
+    FX.shape(W, "12 o mau", m.concat(l)); s = FX.solid(W, "Toi o tam", w); FX.ramp(s, [L.cx, L.cy], [0.6, 0.6, 0.6], [L.cx, L.cy + R], w, true); FX.blend(s, "MULTIPLY"); FX.ellMask(s, L.cx, L.cy, R, R, 0);
+    s = c.layers.add(W); s.name = "Vong quay"; FX.ellMask(s, L.cx, L.cy, R, R, 0); s.motionBlur = true; c.motionBlur = true; c.shutterAngle = Math.min(720, Math.round(15 * L.fps)); c.shutterPhase = -Math.round(Math.min(720, 15 * L.fps) / 2);
+    FX.tr(s, { rot: FX.x("w=Math.min(1,(time%" + L.D + ")/" + (0.8 * L.D) + "); e=w<0.25?w*w*2.285714:1-Math.pow((1-w)/0.75,3)*0.857143; " + (-360 * N) + "*e") });
+    s = FX.shape(c, "Loe o thang", [{ path: [[0, 0], [-R * Math.sin(t), -R * Math.cos(t)], [0, -R], [R * Math.sin(t), -R * Math.cos(t)]], fill: L.c2 }]); FX.tr(s, { op: FX.x("T=(time%" + L.D + ")/" + L.D + "; T<0.8?0:" + Math.min(100, 60 * L.am) + "*(0.5-0.5*Math.cos((T-0.8)/0.2*6.28319*3))") }); FX.blend(s, "ADD");
+    s = FX.solid(c, "Vanh vang", L.c2); FX.ellMask(s, L.cx, L.cy, 0.45 * k, 0.45 * k, 0); FX.ellMask(s, L.cx, L.cy, R, R, 0, "SUBTRACT"); FX.ramp(s, [L.cx - 0.1 * k, L.cy - R], M(L.c2, w, 0.25), [L.cx + 0.1 * k, L.cy + R], D2); FX.add(s, "ADBE Bevel Alpha", { "Edge Thickness": 0.01 * k, "Light Angle": -30, "Light Intensity": 0.35 });
+    for (i = 0; i < 24; i++) {
+      a = 2 * Math.PI * i / 24; C = [0.425 * k * Math.sin(a), -0.425 * k * Math.cos(a)];
+      b.push({ size: [0.022 * k, 0.022 * k], pos: C, fill: [1, 0.97, 0.82], op: FX.x("n=" + i + "-Math.floor((time%" + L.D + ")*" + (24 * L.revs(4) / L.D) + "+0.001); ((n%3)+3)%3<0.5?100:12") });
+    }
+    for (i = 0, l = []; i < 24; i++) { a = 2 * Math.PI * i / 24; l.push({ size: [0.022 * k, 0.022 * k], pos: [0.425 * k * Math.sin(a), -0.425 * k * Math.cos(a)], fill: [L.c1[0] * 0.5, L.c1[1] * 0.5, L.c1[2] * 0.5] }); }
+    FX.shape(c, "Bong tat", l); s = FX.shape(c, "Bong sang", b); FX.glow(s, 40, 18 * L.u, 0.9 * L.am);
+    s = FX.solid(c, "Tam vang", L.c2); FX.ellMask(s, L.cx, L.cy, 0.077 * k, 0.077 * k, 0); FX.ramp(s, [L.cx, L.cy - 0.07 * k], M(L.c2, w, 0.3), [L.cx, L.cy + 0.07 * k], D2);
+    s = FX.solid(c, "Tam do", L.c1); FX.ellMask(s, L.cx, L.cy, 0.056 * k, 0.056 * k, 0); FX.ramp(s, [L.cx, L.cy - 0.06 * k], [L.c1[0] * 0.4, L.c1[1] * 0.4, L.c1[2] * 0.4], [L.cx, L.cy + 0.06 * k], M(L.c1, w, 0.12));
+    a = [[-0.046 * k, -0.49 * k], [0.046 * k, -0.49 * k], [0, -0.375 * k]];
+    FX.shape(c, "Kim", [{ path: [[-0.03 * k, -0.477 * k], [0.03 * k, -0.477 * k], [0, -0.402 * k]], fill: L.c1 }, { path: a, fill: M(L.c2, w, 0.2), stroke: D2, width: 0.003 * k }]);
+  }
+} },
+{ tags: ",win,frame,", D: 2.4, nat: true, saber: false, c1: "#e8a21c", c2: "#38c8f0", def: {
+  id: "tumble", name: "Symbol r\u01a1i n\u1ea3y", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, G = 0.29 * k, i, j, s, U, v = 0.75 + 0.25 * L.sp;
+    for (i = 0; i < 5; i++) { for (j = 0; j < 3; j++) {
+      s = FX.shape(c, "Symbol cot " + (i + 1) + " hang " + (3 - j), FX.sym(Math.floor(L.rnd(i * 3 + j + 1) * 5.99), G, L));
+      U = "a=time*" + v + "-" + (i * 0.09 + j * 0.07) + "; b=" + (L.D - 0.02 - (4 - i) * 0.05 - j * 0.03) + "-time; w=a-0.36; q=w<0?0:Math.exp(-w*8)*" + L.am + "; ";
+      FX.tr(s, { anchor: [0, 0.4 * G], pos: FX.x(U + "y=" + (L.cy - (j - 1.4) * G) + "; if(w<0){m=Math.max(a,0)/0.36; y-=" + (1.25 * k) + "*(1-m*m)}else{y-=Math.abs(Math.sin(w*11))*" + (0.055 * k) + "*q}; if(b<0.36){m=1-Math.max(b,0)/0.36; y+=" + (1.3 * k) + "*m*m}; [" + (L.cx + (i - 2) * G) + ",y]"),
+        scale: FX.x(U + "s=w<0?1-0.08*Math.max(a,0)/0.36:1+0.2*q*Math.cos(w*22); [s*100,(2-s)*100]") });
+    } }
+  }
+} },
+{ tags: ",frame,energy,light,win,", D: 2, nat: true, saber: false, c1: "#ff5a1f", c2: "#ffe48a", def: {
+  id: "anticip", name: "Reel h\u1ed3i h\u1ed9p", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, n = 2 * L.revs(4) + (L.loop === "native" ? 0 : 0.37), U = "w=(time*" + (n / L.D) + ")%1; h=Math.exp(-w*5)+(w>0.25?0.6*Math.exp(-((w+0.75)%1)*6):0); ", i, a, l = [], s, H, m, e, C = [(6 * L.c1[0] + 4 * L.c2[0]) / 10, (6 * L.c1[1] + 4 * L.c2[1]) / 10, (6 * L.c1[2] + 4 * L.c2[2]) / 10], halo = function (n, w, b, o) { var q = FX.shape(c, n, [{ rect: true, size: [0.34 * k, 0.88 * k], round: 0.03 * k, stroke: L.c1, width: w * k }]); FX.blur(q, b * L.u); FX.tr(q, { op: FX.x(U + "Math.min(100," + (o * L.am) + "*(0.45+0.8*h))") }); FX.blend(q, "ADD"); }, box = { rect: true, size: [0.34 * k, 0.88 * k], round: 0.03 * k };
+    s = FX.solid(c, "Sang trong cot", L.c1, 0.34 * k, 0.88 * k); FX.tr(s, { op: FX.x(U + "7+12*h") });
+    for (i = 1; i <= 40; i++) {
+      a = L.rnd(i) * 2 - 1; a = (a < 0 ? -1 : 1) * (1 - a * a * 0.9); H = FX.u(L, L.revs(4) / L.revs(1) * (1 + Math.floor(L.rnd(i + 50) * 3)), L.rnd(i + 100)); m = (0.05 + 0.13 * L.rnd(i + 150)) * k;
+      l.push({ size: [0.0055 * k, 2 * m], fill: C, pos: FX.x(H + "[" + (a * 0.155 * k) + ",(0.62-1.24*u)*" + k + "]"), op: 30 + 70 * Math.abs(a) });
+    }
+    s = FX.shape(c, "Vet sang doc", l); FX.blur(s, 5 * L.u, 3); FX.tr(s, { op: Math.min(100, 85 * L.am) }); FX.blend(s, "ADD");
+    m = s.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"); m.property("ADBE Mask Shape").setValue(FX.path([[-0.17 * k, -0.44 * k], [0.17 * k, -0.44 * k], [0.17 * k, 0.44 * k], [-0.17 * k, 0.44 * k]]));
+    halo("Quang rong", 0.12, 90, 45); halo("Quang sat vien", 0.04, 22, 85); box.stroke = [(L.c1[0] + 3 * L.c2[0]) / 4, (L.c1[1] + 3 * L.c2[1]) / 4, (L.c1[2] + 3 * L.c2[2]) / 4]; box.width = 0.01 * k; s = FX.shape(c, "Khung cot", [box]); FX.tr(s, { op: FX.x(U + "Math.min(100,55+45*h)") }); FX.blend(s, "ADD");
+    for (i = 0, l = []; i < 6; i++) {
+      H = FX.u(L, L.revs(4) / L.revs(1), Math.floor(i / 2) / 3); a = (i % 2 ? 1 : -1) * 0.17 * k; e = FX.x(H + "100*Math.sin(u*Math.PI)");
+      l.push({ size: [0.03 * k, 0.03 * k], fill: L.c2, pos: FX.x(H + "[" + a + ",(1-2*u)*" + (0.4136 * k) + "]"), op: e }); l.push({ size: [0.012 * k, 0.24 * k], fill: C, pos: FX.x(H + "[" + a + ",(1-2*u)*" + (0.4136 * k) + "+" + (0.08 * k) + "]"), op: FX.x(H + "60*Math.pow(Math.sin(u*Math.PI),2)") });
+    }
+    s = FX.shape(c, "Dom chay mep", l); FX.glow(s, 35, 30 * L.u, 0.8 * L.am); FX.blend(s, "ADD");
+  }
+} },
+{ tags: ",magic,light,win,", D: 3, nat: true, saber: false, c1: "#ff9d1e", c2: "#fff4c2", def: {
+  id: "pillar", name: "C\u1ed9t s\u00e1ng tri\u1ec7u h\u1ed3i", alpha: false, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, y = L.cy + 0.34 * k, i, s, l = [], H, r, z, PU = "0.88+0.12*Math.sin(time*" + (6.28319 * L.turn(4)) + ")", C = [(3 * L.c1[0] + 7 * L.c2[0]) / 10, (3 * L.c1[1] + 7 * L.c2[1]) / 10, (3 * L.c1[2] + 7 * L.c2[2]) / 10],
+      beam = function (n, w1, w2, col, bl, op, o) { o = L.cx + (o || 0) * k; var q = FX.solid(c, n, col), m = q.property("ADBE Mask Parade").addProperty("ADBE Mask Atom"); m.property("ADBE Mask Shape").setValue(FX.path([[o - w1 * k, y], [o + w1 * k, y], [o + w2 * k, y - 0.88 * k], [o - w2 * k, y - 0.88 * k]])); FX.ramp(q, [L.cx, y - 0.02 * k], col, [L.cx, y - 0.82 * k], [0, 0, 0]); FX.blur(q, bl * k, 2); FX.tr(q, { op: FX.x(Math.min(100, op * L.am) + "*(" + PU + ")") }); FX.blend(q, "ADD"); };
+    beam("Cot rong", 0.13, 0.17, L.c1, 0.03, 38); beam("Vach trai", 0.016, 0.02, L.c1, 0.014, 60, -0.12); beam("Vach phai", 0.016, 0.02, L.c1, 0.014, 60, 0.12); beam("Loi sang", 0.022, 0.03, C, 0.016, 62);
+    for (i = 0; i < 4; i++) {
+      H = FX.u(L, L.revs(2) / L.revs(1), i / 4);
+      l.push({ size: FX.x(H + "w=" + (2 * k) + "*(0.12+0.17*Math.sqrt(u)); [w,w/4.6]"), stroke: C, width: 0.011 * k, pos: FX.x(H + "[0," + (0.34 * k) + "-u*" + (0.66 * k) + "]"), op: FX.x(H + "80*Math.pow(Math.sin(u*Math.PI),0.8)*(1-u*0.5)") });
+    }
+    FX.blend(FX.shape(c, "Vong bay len", l), "ADD");
+    for (i = 1, l = []; i <= 44; i++) {
+      z = L.rnd(i) - 0.5; r = i >= 26; H = FX.u(L, 1 + Math.floor(L.rnd(i + 50) * 2.99) + (r ? 1 : 0), L.rnd(i + 100)); s = (0.007 + 0.01 * L.rnd(i + 150)) * k;
+      l.push({ size: r ? [0.005 * k, 0.15 * k] : [s, s], fill: r ? C : L.c2, pos: FX.x(H + "[" + (z * (r ? 0.24 : 0.5) * k) + "*(1+0.35*u)" + (r ? "" : "+" + (0.02 * k) + "*Math.sin(u*12.566+" + i + ")") + "," + (0.34 * k) + "-u*" + ((r ? 0.95 : 0.8) * k) + "]"), op: FX.x(H + (r ? 70 : 100) + "*Math.sin(u*Math.PI)" + (r ? "" : "*(0.55+0.45*Math.sin(u*40+" + i + "))")) });
+    }
+    FX.blend(FX.shape(c, "Vet va bui", l), "ADD");
+    s = FX.solid(c, "Loe chan cot", L.c1); FX.ellMask(s, L.cx, y, 0.2 * k, 0.045 * k, 0.13 * k); FX.tr(s, { op: FX.x(Math.min(100, 90 * L.am) + "*(" + PU + ")") }); FX.blend(s, "ADD");
+    s = FX.shape(c, "Vong chan cot", [{ size: [0.16 * k, 0.035 * k], fill: L.c2, pos: [0, 0.34 * k] }, { size: [0.5 * k, 0.5 * k / 4.4], stroke: L.c2, width: 0.007 * k, pos: [0, 0.34 * k], op: 70 }]); FX.blend(s, "ADD");
+    s = FX.adj(c, "Glow"); FX.glow(s, 60, 50 * L.u, 0.45 * L.am);
+  }
+} },
+{ tags: ",frame,light,", D: 2, nat: true, saber: false, c1: "#12a04a", c2: "#ffe08a", def: {
+  id: "spinbtn", name: "N\u00fat Spin", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc, w = [1, 1, 1], M = function (a, b, q) { return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q]; }, X = function (a, q) { return [Math.min(1, a[0] * q), Math.min(1, a[1] * q), Math.min(1, a[2] * q)]; }, s, l = [], i, j, b = FX.comp("Nut", L, L.dur), f, m, t = 360 * L.turn(2),
+      disc = function (n, r, top, bot) { var q = FX.solid(b, n, top), g = r * k; FX.ellMask(q, L.cx, L.cy, g, g, 0); if (bot) { FX.ramp(q, [L.cx, L.cy - g], top, [L.cx, L.cy + g], bot); } return q; };
+    disc("Vanh ngoai", 0.34, M(L.c2, w, 0.35), X(L.c2, 0.32)); disc("Vanh trong", 0.318, X(L.c2, 0.4), M(L.c2, w, 0.2)); disc("Ranh toi", 0.29, X(L.c1, 0.14)); disc("Mat nut", 0.275, M(L.c1, w, 0.12), X(L.c1, 0.5));
+    s = FX.solid(b, "Hat sang duoi", L.c1); FX.ellMask(s, L.cx, L.cy + 0.15 * k, 0.12 * k, 0.09 * k, 0.12 * k); FX.tr(s, { op: 55 }); FX.blend(s, "ADD");
+    s = FX.solid(b, "Bong kinh", w); FX.ellMask(s, L.cx, L.cy - 0.125 * k, 0.2 * k, 0.125 * k, 0); FX.add(s, "ADBE Linear Wipe", { "Transition Completion": 45, "Wipe Angle": 0, "Feather": 190 * L.u * L.sc }); FX.tr(s, { op: 42 });
+    for (j = 0; j < 2; j++) {
+      f = j ? M(L.c2, w, 0.7) : X(L.c1, 0.12);
+      s = FX.shape(b, j ? "Mui ten" : "Bong mui ten", [
+        { path: [[0.074 * k, -0.075 * k], [0.196 * k, -0.075 * k], [0.135 * k, 0.012 * k]], fill: f }, { path: [[-0.074 * k, 0.075 * k], [-0.196 * k, 0.075 * k], [-0.135 * k, -0.012 * k]], fill: f },
+        { size: [0.27 * k, 0.27 * k], stroke: f, width: 0.04 * k, trim: [0, 40, -67] }, { size: [0.27 * k, 0.27 * k], stroke: f, width: 0.04 * k, trim: [0, 40, 113] }]);
+      FX.tr(s, { rot: FX.x("time*" + t), op: j ? 100 : 60, pos: [L.cx, L.cy + (j ? 0 : 0.008 * k)] });
+    }
+    m = FX.comp("Vet loe", L, L.dur); s = FX.shape(m, "Vet loe", [{ rect: true, size: [0.085 * k, 0.9 * k], fill: w, op: 50 }, { rect: true, size: [0.022 * k, 0.9 * k], pos: [-0.078 * k, 0], fill: w, op: 40 }]);
+    FX.tr(s, { rot: 24, pos: FX.x("u=Math.min(1,((time*" + ((L.loop === "native" ? L.revs(4) : 1.37) / L.D) + ")%1)*1.7); [" + L.cx + "+(u*1.5-0.75)*" + k + "," + L.cy + "]") });
+    s = b.layers.add(m); FX.ellMask(s, L.cx, L.cy, 0.275 * k, 0.275 * k, 0);
+    s = c.layers.add(b); s.name = "Nut"; f = FX.x("s=100+2*Math.sin(time*" + (6.28319 * L.turn(4)) + "); [s,s]"); FX.tr(s, { scale: f });
+    for (j = 0; j < 2; j++) { for (i = 0; i < 6; i++) { l.push({ size: [0.658 * k, 0.658 * k], stroke: i > 3 ? M(L.c2, w, 0.7) : L.c2, width: (0.012 + 0.002 * i) * k, cap: 2, trim: [50 * j + 4.8 * i, 50 * j + 30, FX.x("time*" + t + "-108")], op: 14 + 14 * i }); } }
+    s = FX.shape(c, "Dom chay quanh vanh", l); FX.tr(s, { scale: f, op: Math.min(100, 100 * L.am) }); FX.glow(s, 35, 24 * L.u, 1 * L.am); FX.blend(s, "ADD");
+  }
+} },
+{ tags: ",magic,light,win,", D: 3, nat: true, saber: false, c1: "#1450d8", c2: "#9fe8ff", def: {
+  id: "gem", name: "\u0110\u00e1 qu\u00fd l\u1ea5p l\u00e1nh", alpha: true, full: false, art: false, txt: false, noimg: false, pre: 0,
+  make: function (c, L) {
+    var k = 1080 * L.u * L.sc * 0.36, R = [1, 0.74, 0.44, 0], ap = 0.92388, l = [], e = [], g = [], s, j, d, v, id, ph, A, Z, F, P = function (r, a) { return [r * k * Math.cos(a), -r * k * Math.sin(a)]; }, i, u, K = [0.8, 0.95, 0.62], O = [0.05, 0.05, 0.2], m = Math.PI / 8;
+    for (v = 0; v < 3; v++) { for (s = 0; s < 8; s++) { for (j = 0; j < 2; j++) {
+      id = s * 2 + j + v * 16; A = s * 2 * m; Z = A + (j ? m : -m);
+      F = v < 2 ? [P(R[v] * ap, A), P(R[v], Z), P(R[v + 1], Z), P(R[v + 1] * ap, A)] : [P(R[2] * ap, A), P(R[2], Z), [0, 0]];
+      ph = (s + j * 0.5) / 8 * 6.28319 * [1, -2, 1][v] + v * 2.1 + L.rnd(id) * 1.3; d = 0.12 * 0.7 * (R[v] + R[v + 1]) / 2 * Math.sin((A + Z) / 2);
+      l.push({ path: F, fill: FX.x("b=Math.pow(0.5+0.5*Math.sin(time*" + (6.28319 * L.turn(4)) + "+" + ph + "),1.6)*" + K[v] + "+" + (O[v] + d) + "; a=[" + L.c1.join(",") + "]; z=[" + L.c2.join(",") + "]; w=0.35*linear(b,0.75,1,0,1); o=[]; for(i=0;i<3;i++){o[i]=b<0.5?a[i]*(0.16+0.84*Math.max(0,b*2)):a[i]+(z[i]+(1-z[i])*w-a[i])*Math.min(1,b*2-1)}; [o[0],o[1],o[2],1]") });
+      if (v < 2) { e.push({ path: [P(R[v], Z), P(R[v + 1], Z)], open: true, stroke: L.c2, width: 0.01 * k, op: 40 }); } if (!j) { e.push({ path: [P(R[v] * ap, A), P(R[v + 1] * ap, A)], open: true, stroke: L.c2, width: 0.01 * k, op: 40 }); }
+    } } }
+    for (i = 0; i < 3; i++) { for (F = [], s = 0; s < 8; s++) { F.push(P(R[i], (2 * s + 1) * m)); } e.push({ path: F, stroke: L.c2, width: 0.012 * k, op: 45 }); if (!i) { u = FX.shape(c, "Quang vien da", [{ path: F, fill: L.c1 }]); FX.blur(u, 30 * L.u); FX.tr(u, { op: Math.min(100, 60 * L.am) }); } }
+    FX.shape(c, "Cac mat cat", l); FX.shape(c, "Canh", e);
+    for (i = 0; i < 6; i++) { s = P(i < 3 ? 0.98 : 0.74, (Math.floor(L.rnd(i + 80) * 8) * 2 + 1) * m); g.push({ star: [4, 0.42 * k, 0.022 * k], fill: [0.3 * L.c2[0] + 0.7, 0.3 * L.c2[1] + 0.7, 0.3 * L.c2[2] + 0.7], pos: s, scale: FX.x(FX.u(L, L.revs(4) / L.revs(1), i / 6) + "e=100*Math.pow(Math.max(0,1-Math.abs(u-0.5)*5),1.5); [e,e]") }); }
+    s = FX.shape(c, "Sao chop", g); FX.glow(s, 30, 30 * L.u, 1.1 * L.am);
   }
 } }
 ];
@@ -1363,7 +1249,7 @@ var TAGS = [["win", "Th\u1eafng l\u1edbn"], ["frame", "Khung & vi\u1ec1n symbol"
   function show(s) { s = snap(s); ui.D.text = String(Math.round(s * 1000) / 1000); ui.fr.text = String(Math.round(s * rate())); }
   function opts(it, D) {
     var a = app.project ? app.project.activeItem : null, use = a && a instanceof CompItem, tx = ui.text.text || "AE FX", sr = ["", "layer", "img"][ui.src.selection.index], lp = LOOPS[ui.loop.selection.index][0];
-    if (lp === "auto" || (lp === "native" && !it.nat) || (lp === "saber" && !it.saber)) { lp = it.nat ? "native" : it.saber ? "saber" : "cross"; }
+    if (lp === "auto" || (lp === "native" && !it.nat) || (lp === "saber" && !it.saber)) { lp = it.nat ? "native" : (it.saber ? "saber" : "cross"); }
     return { w: use ? a.width : 1920, h: use ? a.height : 1080, fps: rate(), D: D, loop: lp, sp: val(ui.sp, 1), sc: val(ui.sc, 1), am: val(ui.am, 1), seed: val(ui.seed, 1), c1: ui.own.value ? c1 : it.c1, c2: ui.own.value ? c2 : it.c2, text: tx, src: sr || (tx === "AE FX" ? "" : "text"), img: sr === "img" ? pic : null };
   }
   function go(list, name) {

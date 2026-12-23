@@ -1,11 +1,11 @@
 /* Sinh mã .jsx. Chạy được cả trong trình duyệt lẫn Node (tools/build.js). */
 var Exporter = (function () {
   function str(s) { return JSON.stringify(String(s)).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }); }
-  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', art: ' + !!fx.art + ', txt: ' + !!fx.txt + ', noimg: ' + !!fx.noimg + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
+  function def(fx) { return '{\n  id: ' + str(fx.id) + ', name: ' + str(fx.n) + ', alpha: ' + !!fx.alpha + ', full: ' + !!fx.full + ', art: ' + !!fx.art + ', txt: ' + !!fx.txt + ', noimg: ' + !!fx.noimg + (fx.say ? ', say: ' + str(fx.say) : '') + ', pre: ' + (fx.pre || 0) + ',\n  make: ' + fx.ae.toString() + '\n}'; }
   function num(v) { return String(Math.round(v * 1e4) / 1e4); }
   function opt(s, x, f, pic) {
     /* D làm tròn xuống: dư một chút là time % D rơi vào sau frame cuối, chớp trống một frame */
-    var D = String(Math.floor(s.D * 1e6 + .5e-3) / 1e6), k = !f || !f.txt || f.noimg ? '' : s.src === 'img' ? (s.img ? 'img' : 'layer') : s.src === 'text' && !(f.art && !f.mau && (s.text || 'AE FX') === 'AE FX') ? 'text' : '';
+    var D = String(Math.floor(s.D * 1e6 + .5e-3) / 1e6), k = !f || !f.txt || f.noimg ? '' : s.src === 'img' ? (s.img ? 'img' : 'layer') : s.src === 'text' && !(f.art && !f.mau && (s.text || 'AE FX') === (f.say || 'AE FX')) ? 'text' : '';
     return '{ w: ' + x.w + ', h: ' + x.h + ', fps: ' + num(x.fps) + ', D: ' + D + ', loop: ' + str(s.loop) + ', sp: ' + num(s.sp) + ', sc: ' + num(s.sc) + ', am: ' + num(s.am) +
       ', seed: ' + num(s.sd) + ', c1: ' + str(s.c1) + ', c2: ' + str(s.c2) + ', text: ' + str(s.text || 'AE FX') + (k ? ', src: ' + str(k) : '') + (k === 'img' ? ', img: ' + pic(s.img) : '') + ' }';
   }

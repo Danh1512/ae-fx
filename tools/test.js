@@ -3,12 +3,15 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), acorn = require(process.argv[2]), B = require('./build.js');
 let bad = 0; const err = (...a) => { bad++; console.log('LOI', ...a); };
 for (const k in B.out) try { acorn.parse(B.out[k].replace(/^\ufeff/, ''), { ecmaVersion: 3 }); } catch (e) { err(k, e.message); }
+/* ExtendScript hieu a ? b : c ? d : e la (a ? b : c) ? d : e, nen phai co ngoac o ve sau */
+const chain = (n, s, w) => { if (!n || typeof n !== 'object') return; if (n.type === 'ConditionalExpression' && n.alternate.type === 'ConditionalExpression' && !/\(\s*$/.test(s.slice(n.consequent.end, n.alternate.start))) err(w, '?: long nhau thieu ngoac', s.slice(n.start, n.end).slice(0, 90)); for (const k in n) if (k !== 'type') chain(n[k], s, w); };
+for (const k in B.out) { const s = B.out[k].replace(/^\ufeff/, ''); chain(acorn.parse(s, { ecmaVersion: 3 }), s, k); }
 const used = {}, exprs = new Set();
 function evalExpr(s, w) {
   exprs.add(s);
   const r = (...a) => { const f = (lo, hi) => (lo + hi) / 2; return a.length === 0 ? .5 : a.length === 1 ? a[0] / 2 : f(a[0], a[1]); };
   for (const time of [0, .5, 1.93]) {
-    let v; try { v = vm.runInNewContext(s, { time, startTime: 0, value: [1, 1], seedRandom() {}, textIndex: 2, textTotal: 5, thisComp: { layer: () => ({ sourceRectAtTime: () => ({ left: 0, top: 0, width: 100, height: 50 }), transform: { opacity: 100 } }) }, random: r, posterizeTime() {}, ease: (t, a, b, c, d) => t <= a ? c : t >= b ? d : c + (d - c) * (t - a) / (b - a), linear: (t, a, b, c, d) => t <= a ? c : t >= b ? d : c + (d - c) * (t - a) / (b - a), clamp: (v, a, b) => Math.min(b, Math.max(a, v)), loopOut: () => 1 }); } catch (e) { return err(w, 'expression', s, e.message); }
+    let v; try { v = vm.runInNewContext(s, { time, startTime: 0, value: [1, 1], seedRandom() {}, textIndex: 2, textTotal: 5, thisComp: { layer: () => ({ sourceRectAtTime: () => ({ left: 0, top: 0, width: 100, height: 50 }), transform: { opacity: 100 } }) }, random: r, posterizeTime() {}, ease: (t, a, b, c, d) => t <= a ? c : t >= b ? d : c + (d - c) * (t - a) / (b - a), linear: (t, a, b, c, d) => t <= a ? c : t >= b ? d : c + (d - c) * (t - a) / (b - a), clamp: (v, a, b) => Math.min(b, Math.max(a, v)), radiansToDegrees: x => x * 180 / Math.PI, loopOut: () => 1 }); } catch (e) { return err(w, 'expression', s, e.message); }
     if (typeof v !== 'string' && ![].concat(v).every(Number.isFinite)) return err(w, 'expression ra', v, s);
   }
 }
@@ -29,7 +32,8 @@ function run(name, src, more, after, sel) {
   function File(p) { this.p = p; this.exists = false; this.length = 0; this.open = () => true; this.close = this.remove = () => {}; this.write = s => { this.data = (this.data || '') + s; return true; }; } File.openDialog = () => { const f = new File('x'); f.name = 'x.png'; return f; };
   function Folder(p) { this.fsName = p; this.exists = true; } Folder.myDocuments = { fsName: 'docs' }; function ImportOptions(f) { this.f = f; }
   const G = { File, Folder, ImportOptions, decodeURI, app: { project: proj, preferences: { getPrefAsLong: () => 1 }, beginUndoGroup() {}, endUndoGroup() {} }, CompItem, BlendingMode: { ADD: 1, SCREEN: 2, NORMAL: 3, MULTIPLY: 4 }, MaskMode: { SUBTRACT: 1 }, LightType: { POINT: 1 }, ParagraphJustification: {}, Shape: function () {}, alert: m => warn = m, ...more };
-  try { vm.runInNewContext(src.replace(/^\ufeff/, ''), G); if (after) after(); } catch (e) { err(name, e.message); } if (warn) err(name, warn);
+  /* AE bao 'invalid numeric result' khi noi chuoi voi mang: phai join truoc */
+  try { vm.runInNewContext("Array.prototype.toString=function(){throw new Error('noi chuoi voi mang')};" + src.replace(/^\ufeff/, ''), G); if (after) after(); } catch (e) { err(name, e.message); } if (warn) err(name, warn);
   return io;
 }
 let n = 0; for (const k in B.out) if (k !== 'AE_FX_Library') { run(k, B.out[k]); n++; }

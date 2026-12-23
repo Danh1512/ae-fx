@@ -31,23 +31,6 @@ PX=90.;float e=.27+.2*ns(vec2(a.x*90.,s*3.+40.),1.);v*=smoothstep(e,e+.22,a.y);S
     if (FX.pic) { t.name = "Den"; FX.tr(FX.text(c, "", 0, null, true), { op: FX.x("thisComp.layer(\"Den\").transform.opacity") }); }   /* hình gốc nằm trên quầng, chớp cùng nhịp */
   } },
 
-{ id: 'firetext', n: 'Chữ bốc cháy', tags: ['text', 'fire'], c: ['#ff4d00', '#fff1b0'], D: 3, nat: false, txt: true,
-  d: 'Lửa liếm lên từ nét chữ, lòng chữ vẫn đọc được.',
-  ln: 'Lửa trôi lên nên cần crossfade, giống hiệu ứng Lửa cháy.',
-  st: [['Text layer', 'Chữ trắng làm nguồn lửa'], ['Directional Blur', 'Kéo chữ theo chiều dọc'], ['Turbulent Displace', 'Offset trôi lên: xé thành lưỡi lửa'], ['Tritone + Glow', 'Lên màu lửa'], ['Text phía trên', 'Chữ sắc nét để đọc']],
-  g: `vec2 q=p/sc;float b=tx(q).r;ST(1,b) float z=ev(3.);float v=0.;vec2 o=vec2(0.);if(uS>2.5)o=vec2(fbm(vec2(q.x*7.,q.y*5.-t*sp*2.6),z)-.5,fbm(vec2(q.x*9.+9.,q.y*4.-t*sp*2.9),z)-.5)*vec2(.12,.3)*am;for(int i=0;i<12;i++){float f=float(i)/11.;vec2 w=q+o*(f+.15)-vec2(0.,f*.24*am);v+=(tx(w).r*.55+tx(w).g*.45)*(1.-f)*.21;}ST(2,v) ST(3,v) vec3 c=tri(v*1.05)*1.1+c1*tx(q).b*.35;ST(4,c) return mix(c,own(q,c2*.35+c1*.12*(1.+v)),b*(IM>.5?1.:.88));`,
-  ae: function (c, L) {
-    var u = L.u, t, a, i, sz = 250 * u * L.sc;
-    FX.solid(c, "Nen den");
-    for (i = 0; i < 2; i++) {
-      t = FX.text(c, L.text, sz, [1, 1, 1]); t.name = "Nguon lua " + (i + 1); FX.tr(t, { pos: [L.cx, L.cy - 50 * u * i] }); FX.blend(t, "SCREEN");
-      FX.add(t, "ADBE Motion Blur", { "Direction": 0, "Blur Length": (45 + 35 * i) * u * L.am });
-      FX.add(t, "ADBE Turbulent Displace", FX.cycle({ "Displacement": 1, "Amount": (70 + 40 * i) * L.am, "Size": (45 + 25 * i) * u, "Complexity": 3, "Offset (Turbulence)": FX.x("[" + L.cx + "," + L.cy + "-time*" + (560 * u * L.sp) + "]") }, L, 3));
-    }
-    a = FX.adj(c, "Mau + Glow"); FX.tritone(a, L); FX.glow(a, 45, 45 * u, 1);
-    t = FX.text(c, L.text, sz, [L.c1[0] * 0.3, L.c1[1] * 0.2, L.c1[2] * 0.2], true); t.name = "Chu doc duoc"; FX.tr(t, { op: FX.pic ? 100 : 80 });
-  } },
-
 /* ================= NỀN ================= */
 { id: 'sunburst', n: 'Tia quạt quay', tags: ['light', 'win'], c: ['#ff9d1c', '#ffe08a'], D: 5, nat: true, full: true,
   d: 'Nền tia quạt quay chậm sau chữ hoặc sản phẩm. Kiểu poster và game show.',

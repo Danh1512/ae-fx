@@ -1,6 +1,6 @@
 /* Dữ liệu trang "Copilot & Trapcode" */
 var PLUGS = [
-  { n: 'Saber', by: 'Video Copilot, miễn phí', st: ['ok', 'Đã chạy thử trên AE 2024'], d: 'Vẽ lõi sáng kèm quầng chạy theo đường thẳng, mask hoặc viền chữ. Làm kiếm ánh sáng, neon, tia điện, vòng lửa.', ids: ['sabersword', 'saberring', 'saberframe', 'sabertext', 'saberbolt'],
+  { n: 'Saber', by: 'Video Copilot, miễn phí', st: ['ok', 'Đã chạy thử trên AE 2024'], d: 'Vẽ lõi sáng kèm quầng chạy theo đường thẳng, mask hoặc viền chữ. Làm kiếm ánh sáng, neon, tia điện, vòng lửa.', ids: ['sabersword', 'saberring', 'saberframe', 'sabertext'],
     how: ['Tạo Solid đen, thêm Effect > Video Copilot > Saber.', 'Customize Core > Core Type: chọn Saber (đường thẳng), Layer Masks (theo mask) hoặc Text Layer (theo chữ).', 'Chọn Preset cho gần ý, rồi chỉnh Glow Color, Glow Intensity và Core Size.', 'Muốn hình tự vẽ ra: đặt key End Offset từ 100% về 0%.', 'Lửa và điện nằm ở Glow Distortion, Core Distortion.'],
     p: [['Core Size', 'Độ dày lõi trắng'], ['Start Size / End Size', 'Hai đầu to nhỏ khác nhau, đặt 0 là nhọn'], ['Start Offset / End Offset', 'Cắt bớt đường từ đầu hoặc cuối'], ['Mask Evolution', 'Đẩy đoạn sáng chạy vòng quanh mask'], ['Glow / Core Distortion', 'Làm viền rung như lửa hoặc điện']],
     loop: 'Mask kín thì cho Mask Evolution chạy đúng một vòng (360°) mỗi chu kỳ. Phần nhiễu trong Distortion không có nút Cycle, nên chọn kiểu loop Saber: vừa quay tròn vòng, vừa hòa hai đầu cho lớp nhiễu khép lại.', loopx: 'time*360*n/D   // Mask Evolution',
@@ -10,7 +10,7 @@ var PLUGS = [
     p: [['Particles/sec', 'Số hạt sinh mỗi giây'], ['Velocity, Velocity from Motion', 'Hạt văng mạnh hay bám theo đường bay'], ['Life, Life Random', 'Độ dài vệt và độ lởm chởm ở đuôi'], ['Gravity, Air Resistance', 'Rơi xuống và hãm dần'], ['Turbulence > Affect Position', 'Làm hạt cuộn như khói'], ['Blend Mode', 'Add cho lửa và sáng, Normal cho khói']],
     loop: 'Hạt sinh ngẫu nhiên nên không tự khép. Cho phát sớm trước frame 0 ít nhất bằng Life, rồi Crossfade. Riêng vụ nổ chỉ cần mọi hạt chết trước frame cuối.', loopx: 'D dài hơn Life của hạt\nRender dư X giây → Crossfade',
     black: 'Đặt trên Solid riêng là có alpha sẵn. Hạt sáng thì vẫn nên để blend Add cho rực.' },
-  { n: 'Trapcode Shine', by: 'Maxon Red Giant, trả phí', st: ['ok', 'Đã chạy thử trên AE 2024'], d: 'Kéo dài vùng sáng thành tia ra từ một điểm. Dùng cho chữ toả tia, nắng xuyên mây.', ids: ['shinetext'],
+  { n: 'Trapcode Shine', by: 'Maxon Red Giant, trả phí', st: ['ok', 'Đã chạy thử trên AE 2024'], d: 'Kéo dài vùng sáng thành tia ra từ một điểm. Dùng cho chữ toả tia, nắng xuyên mây.', ids: [],
     how: ['Đặt Shine lên Adjustment Layer nằm trên chữ và nền đen. Đặt thẳng lên chữ trong suốt dễ bị xám.', 'Cho Source Point chạy ngang qua chữ.', 'Bật Shimmer để tia có sọc, cho Phase chạy để tia rung.', 'Colorize: chọn bộ 3 màu, hoặc None để giữ màu gốc.'],
     p: [['Source Point', 'Điểm toả tia'], ['Ray Length', 'Độ dài tia'], ['Boost Light', 'Độ gắt của tia'], ['Shimmer', 'Sọc lấp lánh trong tia'], ['Colorize', 'Bảng màu của tia']],
     loop: 'Cho Source Point đi theo sin và cos là khép. Phase của Shimmer cũng cho quay số vòng nguyên.', loopx: 'w = time*2*Math.PI/D;\n[cx + Math.sin(w)*500, cy]',
@@ -28,11 +28,9 @@ var PLUGS = [
 ];
 /* Kiểu dựng của Video Copilot làm lại bằng effect có sẵn */
 var VCWAYS = [
-  ['energy', 'Fractal Noise tương phản cực cao, lấy viền, bẻ bằng Turbulent Displace. Lật vài bản chồng lên nhau rồi Glow.'],
-  ['dust', 'Quét một mask mềm qua chữ. Chỗ mask đi qua bị Scatter và Displace thổi bay.'],
   ['shock', 'Vòng tròn nở nhanh rồi chậm dần, kèm một lớp Displacement bẻ cong nền.'],
-  ['shatter', 'Effect Shatter có sẵn, điểm nổ đặt giữa chữ.'],
-  ['vegas', 'Vegas chạy đoạn sáng quanh viền chữ, có thể thay Saber khi cần viền chạy.']
+  ['laser', 'Solid kéo dài làm lõi, sợi quấn quanh bằng Turbulent Displace, chồng nhiều lớp Glow.'],
+  ['burn', 'Fractal Noise làm mặt nạ cháy lan, viền than hồng lấy từ mép của mặt nạ.']
 ];
 var PLUGSRC = [
   ['Saber: trang giới thiệu', 'https://www.videocopilot.net/tutorials/saber_plug-in/'], ['Electric Energy, Video Copilot', 'https://www.videocopilot.net/blog/2008/09/electric-energy/'], ['Shockwaves, Video Copilot', 'https://www.videocopilot.net/blog/2014/07/new-tutorial-shockwaves-in-after-effects'], ['Sci-Fi Weapon FX, Video Copilot', 'https://www.videocopilot.net/blog/2014/07/new-tutorial-sci-fi-weapon-fx'], ['Procedural Disintegration, Video Copilot', 'https://www.videocopilot.net/blog/2009/04/procedural-disintegration'], ['Smoke Trails, Video Copilot', 'https://www.videocopilot.net/tutorials/smoke_trails/'],

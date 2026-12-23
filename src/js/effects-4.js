@@ -16,38 +16,6 @@ FXS.push(
     FX.add(l, "CC Light Sweep", { "Center": FX.x("[" + (-0.2 * L.w) + "+((time*" + L.turn(1) + ")%1)*" + (1.4 * L.w) + "," + L.cy + "]"), "Direction": -25, "Width": 90 * u, "Sweep Intensity": 85 * L.am, "Edge Intensity": 60 });
   } },
 
-{ id: 'hop', n: 'Chữ nhảy từng ký tự', tags: ['text', 'win'], c: ['#ffcf33', '#ff6a3d'], D: 2, nat: true, alpha: true, txt: true,
-  d: 'Từng chữ cái nảy lên lần lượt như sóng, có bóng khối phía sau. Vui, hợp phụ đề và tiêu đề.',
-  ln: 'Mỗi ký tự nảy một số lần nguyên trong D giây, lệch pha theo thứ tự.',
-  st: [['Text Animator: Position', 'Khoảng nảy lên'], ['Expression Selector', 'Amount theo textIndex và thời gian'], ['Bản sao màu phụ', 'Lệch xuống tạo khối']],
-  g: `vec2 q=p/sc;vec3 c=vec3(0.);A=0.;float w=turn(2.)*2.*PI,n=uTi.x;for(int j=4;j>-1;j--)for(int i=0;i<31;i++){if(float(i)>=n)break;float x0=uTc[i]-uTi.y*.5,x1=uTc[i+1]-uTi.y*.5;float f=float(j);vec2 k=q+vec2(-.0035,.0045)*f;if(k.x<x0||k.x>x1)continue;if(uS>1.5||uS<.5)k.y-=.13*am*pow(max(sin(w-float(i)*.7),0.),1.5);float a=tx(k).r;if(uS>.5&&uS<2.5&&j>0)a=0.;c=mix(c,j>0?c2*(j>2?.75:.9):own(k,c1),a);A=max(A,a);}ST(1,c) ST(2,c) return c;`.replace('for(int j=4;j>-1;j--)', 'for(int jj=0;jj<5;jj++)').replace(/\bj>/g, '4-jj>').replace('float(j)', 'float(4-jj)'),
-  ae: function (c, L) {
-    var u = L.u, i, t, e = "100*Math.pow(Math.max(0,Math.sin(time*" + (2 * Math.PI * L.turn(2)) + "-(textIndex-1)*0.7)),1.5)";
-    for (i = 4; i >= 0; i--) {
-      t = FX.text(c, L.text, 250 * u * L.sc, i ? [L.c2[0] * (i > 2 ? 0.75 : 0.9), L.c2[1] * (i > 2 ? 0.75 : 0.9), L.c2[2] * (i > 2 ? 0.75 : 0.9)] : L.c1, !i);
-      t.name = i ? "Khoi " + i : "Chu chinh"; FX.hop(t, [0, -140 * u * L.am * L.sc], e);
-      FX.tr(t, { pos: [L.cx + 3.8 * u * i * L.sc, L.cy + 4.9 * u * i * L.sc] });
-    }
-  } },
-
-{ id: 'dust', n: 'Chữ tan thành bụi', tags: ['text', 'trans'], c: ['#ffd9a0', '#ff8a3c'], D: 5, nat: true, alpha: true, txt: true,
-  d: 'Chữ rã thành hạt bụi từ trái sang phải, bụi bị gió cuốn bay đi.',
-  ln: 'Tan rồi tụ lại theo cos. Chọn "Không loop" để chỉ tan một chiều.',
-  st: [['Text + Linear Wipe', 'Phần chữ còn nguyên'], ['Bản sao trong dải hẹp', 'Hai Linear Wipe chỉ giữ vùng đang tan'], ['Scatter + Turbulent Displace', 'Rã thành hạt và cuốn theo gió']],
-  g: `vec2 q=p/sc;float k=cyc>.5?.5-.5*cos(turn(1.)*2.*PI):min(T,1.);float n=fbm(q*4.,.5);float W=uTi.y*.5+.15;float f=(k*1.55-.12)*2.*W-W;float d=clamp((f-q.x+(n-.5)*.3)/.55,0.,1.);float a=tx(q).r*step(d,.001+.12*h(floor(q*260.)));A=a;vec3 F=own(q,c1);ST(1,F*a) vec3 c=F*a,bc=vec3(0.);float b=0.;for(int i=1;i<9;i++){float e=float(i)/9.;vec2 o=vec2(.42*e*e,.2*e*e)*am+.16*e*(vec2(fbm(q*3.+7.,.5),fbm(q*3.+31.,.5))-.5);vec2 s=q-o;vec2 g=floor(s*240.);float D2=clamp((f-s.x+(fbm3(s*4.,.5)-.5)*.3)/.55,0.,1.);float w1=tx(s).r*step(abs(D2-e),.07)*step(.35+.6*e,h(g+float(i)))*(1.-e);b+=w1;bc+=own(s,c1)*w1;}bc/=max(b,.001);b=min(b,1.);A=max(a,b);ST(2,mix(c,IM>.5?bc:c2,b*(1.-a))) return mix(F*a,(IM>.5?bc:mix(c1,c2,.6))*b,step(a,.01));`,
-  ae: function (c, L) {
-    var u = L.u, k = L.loop === "native" ? "(0.5-0.5*Math.cos(time*" + (2 * Math.PI * L.turn(1)) + "))" : "Math.min(time/" + L.D + ",1)", s = 250 * u * L.sc, t = FX.text(c, L.text, s, L.c1, true), r = FX.box(t, L), a = (L.cx - r.width / 2) / L.w * 100 - 9, z = 118 - 2 * (a + 9) + 9, P = "k=" + k + "; p=" + a + "+k*" + z + "; ", i, b;
-    t.name = "Chu nguyen"; FX.add(t, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p,0,100)"), "Wipe Angle": 90, "Feather": 90 * u });
-    for (i = 0; i < 3; i++) {
-      b = FX.text(c, L.text, s, [L.c1[0] + (L.c2[0] - L.c1[0]) * (0.3 + 0.3 * i), L.c1[1] + (L.c2[1] - L.c1[1]) * (0.3 + 0.3 * i), L.c1[2] + (L.c2[2] - L.c1[2]) * (0.3 + 0.3 * i)], true); b.name = "Bui " + (i + 1);
-      FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(p-" + (9 * (i + 1)) + ",0,100)"), "Wipe Angle": 90, "Feather": 160 * u });
-      FX.add(b, "ADBE Linear Wipe", { "Transition Completion": FX.x(P + "clamp(100-p+" + (9 * i) + ",0,100)"), "Wipe Angle": 270, "Feather": 160 * u });
-      FX.add(b, "ADBE Turbulent Displace", { "Displacement": 1, "Amount": (35 + 45 * i) * L.am, "Size": 90 * u, "Complexity": 3, "Random Seed": L.seed + i });
-      FX.add(b, "ADBE Scatter", { "Scatter Amount": (30 + 75 * i) * u * L.am, "Grain": 1 });
-      FX.tr(b, { pos: [L.cx + (25 + 75 * i) * u * L.am, L.cy - (8 + 36 * i) * u * L.am], op: 95 - 20 * i });
-    }
-  } },
-
 { id: 'runline', n: 'Chữ viền chạy sáng', tags: ['frame', 'light'], c: ['#7a3cff', '#e9dcff'], D: 3, nat: true, txt: true,
   d: 'Chữ rỗng, ánh sáng chạy vòng quanh theo nét viền.',
   ln: 'Dải sáng quay trọn số vòng nguyên quanh tâm chữ.',
